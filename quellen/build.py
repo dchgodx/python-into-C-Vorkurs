@@ -21,27 +21,26 @@ C = {  # Catppuccin Mocha
     "mauve": "#cba6f7", "blue": "#89b4fa", "peach": "#fab387", "lavender": "#b4befe",
     "red": "#f38ba8", "green": "#a6e3a1",
 }
-SHAPES = {
-    "term": f'shape=box, style="rounded,filled", fillcolor="{C["surface0"]}", color="{C["mauve"]}"',
-    "io": f'shape=parallelogram, style=filled, fillcolor="{C["surface0"]}", color="{C["blue"]}"',
-    "dec": f'shape=diamond, style=filled, fillcolor="{C["surface0"]}", color="{C["peach"]}"',
-    "proc": f'shape=box, style=filled, fillcolor="{C["surface0"]}", color="{C["lavender"]}"',
-    "try": f'shape=box, style="rounded,dashed,filled", fillcolor="{C["surface0"]}", color="{C["red"]}"',
+SHAPES = {  # klassischer, gut lesbarer Flowchart-Stil (hell)
+    "term": 'shape=box, style="rounded,filled", fillcolor="#d8f5d0", color="#2e7d32"',
+    "io": 'shape=parallelogram, style=filled, fillcolor="#dbe9ff", color="#1e5bb8"',
+    "dec": 'shape=diamond, style=filled, fillcolor="#fff1c2", color="#b7791f"',
+    "proc": 'shape=box, style=filled, fillcolor="#ffffff", color="#333333"',
+    "try": 'shape=box, style="rounded,dashed,filled", fillcolor="#ffe0e0", color="#c62828"',
 }
 
 
 def render_flow(dot_src):
     src = re.sub(r"t=(term|io|dec|proc|try)", lambda m: SHAPES[m.group(1)], dot_src)
-    head = (f'bgcolor="transparent"; pad=0.2; nodesep=0.35; ranksep=0.4;\n'
-            f'node [fontname="Inter,Helvetica,Arial", fontsize=12, fontcolor="{C["text"]}", penwidth=1.6, margin="0.15,0.06"];\n'
-            f'edge [fontname="Inter,Helvetica,Arial", fontsize=11, color="{C["overlay2"]}", fontcolor="{C["subtext0"]}", arrowsize=0.7, penwidth=1.2];\n')
+    head = ('bgcolor="white"; pad=0.3; nodesep=0.45; ranksep=0.5;\n'
+            'node [fontname="Helvetica,Arial,sans-serif", fontsize=15, fontcolor="#111111", penwidth=2, margin="0.2,0.1"];\n'
+            'edge [fontname="Helvetica,Arial,sans-serif", fontsize=14, fontcolor="#111111", color="#444444", arrowsize=0.9, penwidth=1.6];\n')
     src = src.replace("{", "{\n" + head, 1)
     svg = subprocess.run(["dot", "-Tsvg"], input=src, capture_output=True, text=True, check=True).stdout
     svg = svg[svg.index("<svg"):]
     svg = re.sub(r"<!--.*?-->", "", svg, flags=re.S)
     svg = re.sub(r'<svg width="[^"]+" height="[^"]+"', '<svg class="flow-svg"', svg)
     svg = re.sub(r"<title>.*?</title>", "", svg)
-    svg = svg.replace('fill="white"', 'fill="none"')
     return svg
 
 

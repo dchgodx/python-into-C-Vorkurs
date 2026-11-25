@@ -51,7 +51,7 @@ for t in tasks:
         data = json.load(open(os.path.join(HERE, "dist", "kurs.json"), encoding="utf-8"))
         flow_svg = next(x["flow"] for x in data["tasks"] if x["id"] == t["id"])
         flow_svg = flow_svg.replace('<svg class="flow-svg"',
-                                    '<svg xmlns="http://www.w3.org/2000/svg" style="background:#1e1e2e"')
+                                    '<svg xmlns="http://www.w3.org/2000/svg" style="background:#ffffff"')
         open(os.path.join(ziel, "flowchart.svg"), "w", encoding="utf-8").write(flow_svg)
         flow = "![Ablaufdiagramm](flowchart.svg)\n\n"
     readme = f"""# {t['title']}

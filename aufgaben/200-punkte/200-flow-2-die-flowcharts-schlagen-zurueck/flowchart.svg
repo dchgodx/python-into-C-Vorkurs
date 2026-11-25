@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="background:#1e1e2e"
+ viewBox="0.00 0.00 796.15 630.80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 616.4)">
+
+
+<g id="node1" class="node">
+
+<path fill="#313244" stroke="#cba6f7" stroke-width="1.6" d="M547.12,-602C547.12,-602 517.12,-602 517.12,-602 511.12,-602 505.12,-596 505.12,-590 505.12,-590 505.12,-578 505.12,-578 505.12,-572 511.12,-566 517.12,-566 517.12,-566 547.12,-566 547.12,-566 553.12,-566 559.12,-572 559.12,-578 559.12,-578 559.12,-590 559.12,-590 559.12,-596 553.12,-602 547.12,-602"/>
+<text text-anchor="middle" x="532.12" y="-580.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Start</text>
+</g>
+
+<g id="node2" class="node">
+
+<polygon fill="#313244" stroke="#89b4fa" stroke-width="1.6" points="666.58,-535 452.68,-535 397.65,-499 611.56,-499 666.58,-535"/>
+<text text-anchor="middle" x="532.12" y="-513.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Lies Wahl des Spielers</text>
+</g>
+
+<g id="edge1" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M532.12,-565.92C532.12,-558.81 532.12,-550.42 532.12,-542.66"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="534.57,-542.19 532.12,-535.19 529.67,-542.19 534.57,-542.19"/>
+</g>
+
+<g id="node3" class="node">
+
+<polygon fill="#313244" stroke="#fab387" stroke-width="1.6" points="427.12,-468 326.89,-450 427.12,-432 527.35,-450 427.12,-468"/>
+<text text-anchor="middle" x="427.12" y="-446.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Wahl == &quot;exit&quot; ?</text>
+</g>
+
+<g id="edge2" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M504.53,-498.92C489.22,-489.44 470.23,-477.69 454.89,-468.19"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="455.8,-465.87 448.56,-464.27 453.22,-470.04 455.8,-465.87"/>
+</g>
+
+<g id="node4" class="node">
+
+<polygon fill="#313244" stroke="#b4befe" stroke-width="1.6" points="509.12,-390 345.12,-390 345.12,-354 509.12,-354 509.12,-390"/>
+<text text-anchor="middle" x="427.12" y="-375.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Computer wählt zufällig</text>
+<text text-anchor="middle" x="427.12" y="-362.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">schere, stein oder papier</text>
+</g>
+
+<g id="edge4" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M427.12,-431.75C427.12,-421.55 427.12,-408.47 427.12,-397.24"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="429.57,-397.18 427.12,-390.18 424.67,-397.18 429.57,-397.18"/>
+<text text-anchor="middle" x="439.12" y="-408.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">nein</text>
+</g>
+
+<g id="node11" class="node">
+
+<path fill="#313244" stroke="#cba6f7" stroke-width="1.6" d="M308.12,-390C308.12,-390 278.12,-390 278.12,-390 272.12,-390 266.12,-384 266.12,-378 266.12,-378 266.12,-366 266.12,-366 266.12,-360 272.12,-354 278.12,-354 278.12,-354 308.12,-354 308.12,-354 314.12,-354 320.12,-360 320.12,-366 320.12,-366 320.12,-378 320.12,-378 320.12,-384 314.12,-390 308.12,-390"/>
+<text text-anchor="middle" x="293.12" y="-368.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Ende</text>
+</g>
+
+<g id="edge3" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M404.08,-435.94C382.79,-423.86 350.89,-405.76 326.75,-392.07"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="327.77,-389.84 320.47,-388.52 325.35,-394.1 327.77,-389.84"/>
+<text text-anchor="middle" x="373.12" y="-408.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">ja</text>
+</g>
+
+<g id="node5" class="node">
+
+<polygon fill="#313244" stroke="#89b4fa" stroke-width="1.6" points="529.06,-323 350.99,-323 305.18,-255 483.25,-255 529.06,-323"/>
+<text text-anchor="middle" x="417.12" y="-292.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Gib Wahl des</text>
+<text text-anchor="middle" x="417.12" y="-279.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Computers aus</text>
+</g>
+
+<g id="edge5" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M425,-353.82C424.14,-346.86 423.11,-338.49 422.08,-330.15"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="424.5,-329.83 421.21,-323.18 419.64,-330.43 424.5,-329.83"/>
+</g>
+
+<g id="node6" class="node">
+
+<polygon fill="#313244" stroke="#fab387" stroke-width="1.6" points="409.12,-224 287.36,-206 409.12,-188 530.88,-206 409.12,-224"/>
+<text text-anchor="middle" x="409.12" y="-202.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Wahl == Computer ?</text>
+</g>
+
+<g id="edge6" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M413.82,-254.59C413.04,-246.74 412.23,-238.53 411.51,-231.18"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="413.94,-230.89 410.81,-224.17 409.06,-231.37 413.94,-230.89"/>
+</g>
+
+<g id="node7" class="node">
+
+<polygon fill="#313244" stroke="#89b4fa" stroke-width="1.6" points="294.36,-130 60.13,-130 -0.12,-94 234.1,-94 294.36,-130"/>
+<text text-anchor="middle" x="147.12" y="-108.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Gib &quot;Unentschieden&quot; aus</text>
+</g>
+
+<g id="edge7" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M374.87,-192.97C331.06,-177.59 254.64,-150.76 202.51,-132.45"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="203.06,-130.05 195.64,-130.04 201.43,-134.67 203.06,-130.05"/>
+<text text-anchor="middle" x="322.12" y="-164.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">ja</text>
+</g>
+
+<g id="node8" class="node">
+
+<polygon fill="#313244" stroke="#fab387" stroke-width="1.6" points="425.12,-146 319.12,-112 425.12,-78 531.12,-112 425.12,-146"/>
+<text text-anchor="middle" x="425.12" y="-115.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Spieler schlägt</text>
+<text text-anchor="middle" x="425.12" y="-102.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Computer?</text>
+</g>
+
+<g id="edge8" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M412.05,-188.13C413.85,-177.8 416.22,-164.14 418.46,-151.3"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="420.89,-151.6 419.68,-144.28 416.06,-150.76 420.89,-151.6"/>
+<text text-anchor="middle" x="428.12" y="-164.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">nein</text>
+</g>
+
+<g id="edge11" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M159.24,-130.07C170.69,-147.88 186.12,-177.07 186.12,-205 186.12,-451 186.12,-451 186.12,-451 186.12,-498.9 315.82,-512.51 416.4,-515.87"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="416.52,-518.32 423.59,-516.09 416.67,-513.42 416.52,-518.32"/>
+</g>
+
+<g id="node9" class="node">
+
+<polygon fill="#313244" stroke="#89b4fa" stroke-width="1.6" points="506.25,-36 300.83,-36 247.98,0 453.41,0 506.25,-36"/>
+<text text-anchor="middle" x="377.12" y="-14.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Gib &quot;Gewonnen!&quot; aus</text>
+</g>
+
+<g id="edge9" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M410.33,-82.65C403.63,-69.82 395.81,-54.83 389.44,-42.62"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="391.48,-41.23 386.07,-36.16 387.14,-43.5 391.48,-41.23"/>
+<text text-anchor="middle" x="404.12" y="-54.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">ja</text>
+</g>
+
+<g id="node10" class="node">
+
+<polygon fill="#313244" stroke="#89b4fa" stroke-width="1.6" points="767.59,-36 579.13,-36 530.65,0 719.11,0 767.59,-36"/>
+<text text-anchor="middle" x="649.12" y="-14.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Gib &quot;Verloren!&quot; aus</text>
+</g>
+
+<g id="edge10" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M470.45,-92.38C508.39,-76.8 562.39,-54.62 601.08,-38.73"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="602.09,-40.96 607.63,-36.04 600.23,-36.43 602.09,-40.96"/>
+<text text-anchor="middle" x="582.12" y="-54.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">nein</text>
+</g>
+
+<g id="edge12" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M500.8,-32.24C523.73,-36.84 543.26,-42.95 552.12,-51 572.63,-69.64 569.12,-83.28 569.12,-111 569.12,-451 569.12,-451 569.12,-451 569.12,-466.37 561.21,-481.42 552.7,-493.17"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="550.55,-491.94 548.24,-498.99 554.44,-494.92 550.55,-491.94"/>
+</g>
+
+<g id="edge13" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M646.12,-36.23C643.17,-54.67 639.12,-84.81 639.12,-111 639.12,-451 639.12,-451 639.12,-451 639.12,-471.7 624.31,-485.99 605.71,-495.78"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="604.49,-493.66 599.28,-498.93 606.64,-498.06 604.49,-493.66"/>
+</g>
+</g>
+</svg>

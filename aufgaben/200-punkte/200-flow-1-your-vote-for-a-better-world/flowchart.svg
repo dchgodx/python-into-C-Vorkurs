@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="background:#1e1e2e"
+ viewBox="0.00 0.00 741.75 485.80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 471.4)">
+
+
+<g id="node1" class="node">
+
+<path fill="#313244" stroke="#cba6f7" stroke-width="1.6" d="M474.95,-457C474.95,-457 444.95,-457 444.95,-457 438.95,-457 432.95,-451 432.95,-445 432.95,-445 432.95,-433 432.95,-433 432.95,-427 438.95,-421 444.95,-421 444.95,-421 474.95,-421 474.95,-421 480.95,-421 486.95,-427 486.95,-433 486.95,-433 486.95,-445 486.95,-445 486.95,-451 480.95,-457 474.95,-457"/>
+<text text-anchor="middle" x="459.95" y="-435.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Start</text>
+</g>
+
+<g id="node2" class="node">
+
+<polygon fill="#313244" stroke="#b4befe" stroke-width="1.6" points="549.95,-390 369.95,-390 369.95,-354 549.95,-354 549.95,-390"/>
+<text text-anchor="middle" x="459.95" y="-375.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">stimmen = {Kandidat: 0, ...}</text>
+<text text-anchor="middle" x="459.95" y="-362.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">ungueltig = 0</text>
+</g>
+
+<g id="edge1" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M459.95,-420.92C459.95,-413.81 459.95,-405.42 459.95,-397.66"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="462.4,-397.19 459.95,-390.19 457.5,-397.19 462.4,-397.19"/>
+</g>
+
+<g id="node3" class="node">
+
+<polygon fill="#313244" stroke="#fab387" stroke-width="1.6" points="459.95,-323 316.95,-289 459.95,-255 602.95,-289 459.95,-323"/>
+<text text-anchor="middle" x="459.95" y="-292.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Noch ein Stimmzettel</text>
+<text text-anchor="middle" x="459.95" y="-279.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">im Stapel?</text>
+</g>
+
+<g id="edge2" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M459.95,-353.82C459.95,-346.93 459.95,-338.66 459.95,-330.4"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="462.4,-330.18 459.95,-323.18 457.5,-330.18 462.4,-330.18"/>
+</g>
+
+<g id="node4" class="node">
+
+<polygon fill="#313244" stroke="#89b4fa" stroke-width="1.6" points="680.42,-213 466.52,-213 411.49,-177 625.39,-177 680.42,-213"/>
+<text text-anchor="middle" x="545.95" y="-191.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Lies Stimmzettel name</text>
+</g>
+
+<g id="edge3" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M485.29,-260.89C497.95,-247.35 513.08,-231.17 525.07,-218.35"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="527,-219.86 529.99,-213.08 523.42,-216.52 527,-219.86"/>
+<text text-anchor="middle" x="519.95" y="-231.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">ja</text>
+</g>
+
+<g id="node7" class="node">
+
+<polygon fill="#313244" stroke="#b4befe" stroke-width="1.6" points="311.95,-213 165.95,-213 165.95,-177 311.95,-177 311.95,-213"/>
+<text text-anchor="middle" x="238.95" y="-198.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Sieger = Kandidat mit</text>
+<text text-anchor="middle" x="238.95" y="-185.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">den meisten Stimmen</text>
+</g>
+
+<g id="edge8" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M403.65,-268.29C380.89,-260.01 354.49,-249.98 330.95,-240 313.84,-232.74 295.29,-224.03 279.36,-216.29"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="280.07,-213.91 272.7,-213.04 277.91,-218.31 280.07,-213.91"/>
+<text text-anchor="middle" x="342.95" y="-231.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">nein</text>
+</g>
+
+<g id="node5" class="node">
+
+<path fill="#313244" stroke="#f38ba8" stroke-width="1.6" stroke-dasharray="5,2" d="M610.45,-130C610.45,-130 481.45,-130 481.45,-130 475.45,-130 469.45,-124 469.45,-118 469.45,-118 469.45,-106 469.45,-106 469.45,-100 475.45,-94 481.45,-94 481.45,-94 610.45,-94 610.45,-94 616.45,-94 622.45,-100 622.45,-106 622.45,-106 622.45,-118 622.45,-118 622.45,-124 616.45,-130 610.45,-130"/>
+<text text-anchor="middle" x="545.95" y="-115.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">try:</text>
+<text text-anchor="middle" x="545.95" y="-102.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">stimmen.at(name) += 1</text>
+</g>
+
+<g id="edge4" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M545.95,-176.82C545.95,-165.33 545.95,-150.04 545.95,-137.31"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="548.4,-137.15 545.95,-130.15 543.5,-137.15 548.4,-137.15"/>
+</g>
+
+<g id="edge5" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M611.7,-130C662.83,-146.57 720.76,-174.83 692.95,-213 665.7,-250.41 619.45,-269.56 575.31,-279.22"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="574.61,-276.87 568.25,-280.69 575.6,-281.66 574.61,-276.87"/>
+<text text-anchor="middle" x="706.45" y="-192.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">ok</text>
+</g>
+
+<g id="node6" class="node">
+
+<polygon fill="#313244" stroke="#b4befe" stroke-width="1.6" points="494.95,-36 360.95,-36 360.95,0 494.95,0 494.95,-36"/>
+<text text-anchor="middle" x="427.95" y="-21.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">catch out_of_range:</text>
+<text text-anchor="middle" x="427.95" y="-8.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">ungueltig += 1</text>
+</g>
+
+<g id="edge6" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" stroke-dasharray="5,2" d="M524.04,-93.91C504.78,-78.9 476.67,-56.99 455.83,-40.73"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="457.18,-38.68 450.16,-36.31 454.17,-42.55 457.18,-38.68"/>
+<text text-anchor="middle" x="509.45" y="-54.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">Exception</text>
+</g>
+
+<g id="edge7" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M420.01,-36.14C405.18,-70.62 376.72,-150.43 398.95,-213 404.61,-228.91 415.24,-243.9 426.06,-256.23"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="424.51,-258.17 431.03,-261.7 428.14,-254.87 424.51,-258.17"/>
+</g>
+
+<g id="node8" class="node">
+
+<polygon fill="#313244" stroke="#89b4fa" stroke-width="1.6" points="335.86,-146 68.76,-146 0.05,-78 267.15,-78 335.86,-146"/>
+<text text-anchor="middle" x="167.95" y="-115.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Gib alle Ergebnisse,</text>
+<text text-anchor="middle" x="167.95" y="-102.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">ungueltig und Sieger aus</text>
+</g>
+
+<g id="edge9" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M223.9,-176.82C217.42,-169.44 209.58,-160.49 201.83,-151.65"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="203.49,-149.83 197.04,-146.18 199.81,-153.06 203.49,-149.83"/>
+</g>
+
+<g id="node9" class="node">
+
+<path fill="#313244" stroke="#cba6f7" stroke-width="1.6" d="M182.95,-36C182.95,-36 152.95,-36 152.95,-36 146.95,-36 140.95,-30 140.95,-24 140.95,-24 140.95,-12 140.95,-12 140.95,-6 146.95,0 152.95,0 152.95,0 182.95,0 182.95,0 188.95,0 194.95,-6 194.95,-12 194.95,-12 194.95,-24 194.95,-24 194.95,-30 188.95,-36 182.95,-36"/>
+<text text-anchor="middle" x="167.95" y="-14.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Ende</text>
+</g>
+
+<g id="edge10" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M167.95,-77.79C167.95,-66.44 167.95,-53.96 167.95,-43.43"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="170.4,-43.16 167.95,-36.16 165.5,-43.16 170.4,-43.16"/>
+</g>
+</g>
+</svg>

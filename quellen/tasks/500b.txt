@@ -1,0 +1,1647 @@
+=== TASK 500-req-1
+tier: 500
+cat: Daten & APIs (offline)
+title: Mach es besser als Timo (2024)
+orig: Mach es besser als Timo (2024)
+skript: 12.5.2 | 14.1.1 | 12.7.1 | 5.2.2 | 5.3.5
+terms: Refaktorisierung|refactoring; Parser|parser; Dateisystem|filesystem (std::filesystem); Verzeichnis|directory; Single-Responsibility-Prinzip|single responsibility principle
+--- desc
+Timo hat ein Programm geschrieben, das Katzenrassen aus einer API lädt (hier: offline als CSV-Text), nach Lebenserwartung filtert und pro Rasse einen Ordner mit Bildern anlegt. Es funktioniert – irgendwie. Überarbeite es:
+
+1. Ergänze fehlenden Code (`parse_age` ist unvollständig, Bilder werden nicht gespeichert).
+2. Mache alle Typen sichtbar und setze `const`/Referenzen korrekt.
+3. Verwende **sinnvolle Namen** für Variablen, Klassen und Funktionen.
+4. Verbessere die Struktur: Klassen und Teilfunktionen mit je **einer** Aufgabe (*Single Responsibility*, Skript 12.7.1).
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+// "API-Antwort" (offline): id;name;life_span
+const std::string api = R"(abys;Abyssinian;14 - 15
+beng;Bengal;12 - 15
+bure;Burmese;15 - 16
+sphy;Sphynx;12 - 14
+siam;Siamese;12 - 15
+ragd;Ragdoll;12 - 17
+munc;Munchkin;10 - 15)";
+
+class Kadse {
+public:
+    std::string b;
+    int a;
+    std::string e;
+    Kadse(std::string x, std::string y, std::string z) {
+        b = y; e = x; a = parse_age(z);
+    }
+    int parse_age(std::string s) {
+        // liest die erste Zahl ... TODO
+    }
+};
+
+std::vector<Kadse> get_all_the_breedz() {
+    std::vector<Kadse> k;
+    std::string zeile = "";
+    for(int i = 0; i < api.size(); i++) {
+        if(api[i] == '\n') {
+            auto p1 = zeile.find(';'); auto p2 = zeile.find(';', p1 + 1);
+            k.push_back(Kadse(zeile.substr(0, p1), zeile.substr(p1 + 1, p2 - p1 - 1), zeile.substr(p2 + 1)));
+            zeile = "";
+        } else { zeile += api[i]; }
+    }
+    return k;
+}
+
+std::vector<Kadse> filter_all_my_cats(std::vector<Kadse> k, int m) {
+    std::vector<Kadse> r;
+    for(int i = 0; i < k.size(); i++) if(k[i].a >= m) r.push_back(k[i]);
+    return r;
+}
+
+int main() {
+    auto k = filter_all_my_cats(get_all_the_breedz(), 15);
+    for(auto x : k) std::cout << x.b << " " << x.a << std::endl;
+    // TODO: pro Rasse Ordner <id>/ anlegen und darin "bild_1.txt" ... "bild_3.txt" speichern
+}
+```
+
+**Hinweise:** Der Code hat außerdem einen **Bug**: Eine Rasse geht beim Parsen verloren. Welche und warum? Für Ordner nutze `std::filesystem::create_directories` (`<filesystem>`) – das wirft keinen Fehler, wenn der Ordner schon existiert.
+--- hint Erste Zahl parsen
+`std::stoi("14 - 15")` liest automatisch die führende Zahl `14` und hört beim ersten Nicht-Ziffer-Zeichen auf.
+--- hint Zeilen lesen
+`std::istringstream stream(api); std::string zeile; while(std::getline(stream, zeile)) { ... }` – dann geht auch die letzte Zeile ohne `\n` nicht verloren.
+--- hint Struktur-Vorschlag
+`struct Katzenrasse { std::string id; std::string name; int lebenserwartung_min; };`, `Katzenrasse parse_zeile(const std::string&)`, `std::vector<Katzenrasse> lade_rassen(const std::string&)`, `filtere_nach_alter(...)`, `speichere_bilder(...)`.
+--- scaffold
+// Code aus der Aufgabenstellung übernehmen und überarbeiten.
+--- tests
+Mit Mindestalter 15 bleiben: `Burmese 15`. Mit Mindestalter 14: `Abyssinian`, `Burmese`. Nach dem Lauf existieren die Ordner `abys/` bzw. `bure/` mit je 3 Dateien – auch beim zweiten Start ohne Fehler.
+--- solution
+#include <cassert>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+const std::string api_antwort = R"(abys;Abyssinian;14 - 15
+beng;Bengal;12 - 15
+bure;Burmese;15 - 16
+sphy;Sphynx;12 - 14
+siam;Siamese;12 - 15
+ragd;Ragdoll;12 - 17
+munc;Munchkin;10 - 15)";
+
+struct Katzenrasse {
+    std::string id;
+    std::string name;
+    int lebenserwartung_min;
+};
+
+// Zerlegt eine Zeile "id;name;life_span" in eine Katzenrasse.
+Katzenrasse parse_zeile(const std::string& zeile) {
+    std::istringstream stream(zeile);
+    std::string id, name, lebensspanne;
+    std::getline(stream, id, ';');
+    std::getline(stream, name, ';');
+    std::getline(stream, lebensspanne);
+    return {id, name, std::stoi(lebensspanne)};  // stoi liest die erste Zahl
+}
+
+// Der alte Code verlor die letzte Zeile, weil sie nicht mit '\n' endet.
+std::vector<Katzenrasse> lade_rassen(const std::string& antwort) {
+    std::vector<Katzenrasse> rassen;
+    std::istringstream stream(antwort);
+    std::string zeile;
+    while(std::getline(stream, zeile)) {
+        if(!zeile.empty()) {
+            rassen.push_back(parse_zeile(zeile));
+        }
+    }
+    return rassen;
+}
+
+std::vector<Katzenrasse> filtere_nach_alter(const std::vector<Katzenrasse>& rassen, int mindestalter) {
+    std::vector<Katzenrasse> ergebnis;
+    for(const auto& rasse : rassen) {
+        if(rasse.lebenserwartung_min >= mindestalter) {
+            ergebnis.push_back(rasse);
+        }
+    }
+    return ergebnis;
+}
+
+void speichere_bilder(const Katzenrasse& rasse, int anzahl) {
+    const std::filesystem::path ordner = rasse.id;
+    std::filesystem::create_directories(ordner);  // kein Fehler, wenn vorhanden
+    for(int i = 1; i <= anzahl; i++) {
+        std::ofstream datei(ordner / ("bild_" + std::to_string(i) + ".txt"));
+        datei << "Platzhalter fuer ein Bild von " << rasse.name << "\n";
+    }
+}
+
+int main() {
+    const std::vector<Katzenrasse> alle = lade_rassen(api_antwort);
+    assert(alle.size() == 7);
+    const std::vector<Katzenrasse> langlebig = filtere_nach_alter(alle, 14);
+    assert(langlebig.size() == 2);
+    for(const auto& rasse : langlebig) {
+        std::cout << rasse.name << " wird mindestens " << rasse.lebenserwartung_min << " Jahre alt." << std::endl;
+        speichere_bilder(rasse, 3);
+    }
+    speichere_bilder(langlebig.front(), 3);  // zweiter Lauf: kein Fehler
+}
+
+=== TASK 500-req-2
+tier: 500
+cat: Daten & APIs (offline)
+title: Mach es besser als Marc (2023)
+orig: Mach es besser als Marc (2023)
+skript: 5.7 | 5.5.2 | A.4 | A.2 | A.5
+terms: Headerdatei|header file; Quelldatei|source file; Namensraum|namespace; Include-Guard|include guard; Übersetzungseinheit|translation unit; Buildsystem|build system
+--- desc
+Marc hat alles in **eine** Datei gepackt. Bringe sein Programm in eine saubere **Projektstruktur** nach Skript A.4 und 5.7:
+
+```
+katzen/
+├── include/katzen/katzenrasse.hpp   (Deklarationen)
+├── src/katzenrasse.cpp              (Definitionen)
+├── src/main.cpp
+└── CMakeLists.txt                   (Bonus)
+```
+
+Alle Funktionen und Typen liegen im **Namensraum** (*namespace*) `katzen` (Skript 5.5.2).
+
+Ausgangscode (eine Datei):
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct KadsenRasse { std::string id, name, life_span; };
+
+std::vector<KadsenRasse> getAllTheCatsBreeds() {
+    return {{"abys", "Abyssinian", "14 - 15"}, {"bure", "Burmese", "15 - 16"},
+            {"ragd", "Ragdoll", "12 - 17"}, {"sphy", "Sphynx", "12 - 14"}};
+}
+
+// liefert true, wenn die MAXIMALE Lebenserwartung >= minimal_benoetigtes_alter
+bool filterKadsen(KadsenRasse k, int minimal_benoetigtes_alter = 15) {
+    std::string ende = k.life_span.substr(k.life_span.rfind(' ') + 1);
+    if(std::stoi(ende) >= minimal_benoetigtes_alter) return true; else return false;
+}
+
+std::string ladeKadsenRunter(KadsenRasse k) {
+    return "./images/" + k.id + "_1.jpg";   // TODO: API-Key REPLACE_ME
+}
+
+int main() {
+    for(auto k : getAllTheCatsBreeds()) {
+        if(filterKadsen(k)) {
+            std::cout << k.name << ", " << k.life_span << ", " << k.id << std::endl;
+            std::cout << ladeKadsenRunter(k) << std::endl;
+        }
+    }
+}
+```
+
+1. Teile in `.hpp` (mit `#pragma once` oder Include-Guard) und `.cpp` auf.
+2. Benenne alles einheitlich (`snake_case`, sprechend), ergänze `const&` und `[[nodiscard]]` wo sinnvoll.
+3. Kompiliere per Hand: `clang++ -std=c++20 -Iinclude src/*.cpp -o katzen` (Skript A.2).
+4. **Bonus:** Schreibe eine `CMakeLists.txt` (Skript A.5).
+--- hint Header-Gerüst
+```cpp
+// include/katzen/katzenrasse.hpp
+#pragma once
+#include <string>
+#include <vector>
+
+namespace katzen {
+
+struct Katzenrasse {
+    std::string id;
+    std::string name;
+    std::string lebensspanne;
+};
+
+std::vector<Katzenrasse> alle_rassen();
+[[nodiscard]] bool wird_alt_genug(const Katzenrasse& rasse, int mindestalter = 15);
+
+}
+```
+--- hint CMake
+```cmake
+cmake_minimum_required(VERSION 3.20)
+project(katzen CXX)
+set(CMAKE_CXX_STANDARD 20)
+add_executable(katzen src/main.cpp src/katzenrasse.cpp)
+target_include_directories(katzen PRIVATE include)
+```
+--- scaffold
+// Lege die Dateien wie in der Aufgabenstellung gezeigt an.
+--- tests
+Ausgabe (Mindestalter 15): Abyssinian, Burmese, Ragdoll – jeweils mit Bildpfad. Sphynx fehlt.
+--- solution
+// Musterloesung in einer Datei zusammengefasst (Dateigrenzen als Kommentare).
+// ===== include/katzen/katzenrasse.hpp =====
+// #pragma once   (steht in der echten .hpp-Datei)
+#include <string>
+#include <vector>
+
+namespace katzen {
+
+struct Katzenrasse {
+    std::string id;
+    std::string name;
+    std::string lebensspanne;  // z. B. "14 - 15"
+};
+
+std::vector<Katzenrasse> alle_rassen();
+[[nodiscard]] int maximales_alter(const Katzenrasse& rasse);
+[[nodiscard]] bool wird_alt_genug(const Katzenrasse& rasse, int mindestalter = 15);
+[[nodiscard]] std::string bildpfad(const Katzenrasse& rasse, int nummer);
+
+}  // namespace katzen
+
+// ===== src/katzenrasse.cpp =====
+// #include <katzen/katzenrasse.hpp>
+namespace katzen {
+
+std::vector<Katzenrasse> alle_rassen() {
+    return {{"abys", "Abyssinian", "14 - 15"}, {"bure", "Burmese", "15 - 16"},
+            {"ragd", "Ragdoll", "12 - 17"}, {"sphy", "Sphynx", "12 - 14"}};
+}
+
+int maximales_alter(const Katzenrasse& rasse) {
+    return std::stoi(rasse.lebensspanne.substr(rasse.lebensspanne.rfind(' ') + 1));
+}
+
+bool wird_alt_genug(const Katzenrasse& rasse, int mindestalter) {
+    return maximales_alter(rasse) >= mindestalter;
+}
+
+std::string bildpfad(const Katzenrasse& rasse, int nummer) {
+    return "./images/" + rasse.id + "_" + std::to_string(nummer) + ".jpg";
+}
+
+}  // namespace katzen
+
+// ===== src/main.cpp =====
+// #include <katzen/katzenrasse.hpp>
+#include <iostream>
+
+int main() {
+    for(const auto& rasse : katzen::alle_rassen()) {
+        if(katzen::wird_alt_genug(rasse)) {
+            std::cout << rasse.name << ", " << rasse.lebensspanne << ", " << rasse.id << std::endl;
+            std::cout << "  " << katzen::bildpfad(rasse, 1) << std::endl;
+        }
+    }
+}
+
+=== TASK 500-req-3
+tier: 500
+cat: Daten & APIs (offline)
+title: Wikipedia-Spiel
+orig: Wikipedia Game
+skript: 7.1 | 7.4.1 | 10.3.4 | 10.3.7 | 5.3.3
+terms: gerichteter Graph|directed graph; Knoten|vertex / node; Kante|edge; Adjazenzliste|adjacency list; Breitensuche|breadth-first search (BFS); kürzester Weg|shortest path
+stdin: 0\n1\n0\n0\n
+--- desc
+Ein Konsolenspiel: Man klickt sich über Links von Artikel zu Artikel, bis man einen Zielartikel erreicht. Statt der Wikipedia-API verwenden wir einen kleinen **Offline-Ausschnitt** des Link-Netzes – das ist ein **gerichteter Graph** (*directed graph*, Skript 7.1) als **Adjazenzliste** (*adjacency list*):
+
+```cpp
+const std::map<std::string, std::vector<std::string>> links = {
+    {"Frühstücksfleisch", {"Konserve", "Monty Python", "Spam (E-Mail)"}},
+    {"Konserve", {"Lebensmittel", "Napoleon Bonaparte"}},
+    {"Monty Python", {"Python (Programmiersprache)", "Komik", "Großbritannien"}},
+    {"Spam (E-Mail)", {"E-Mail", "Internet"}},
+    {"Python (Programmiersprache)", {"Programmiersprache", "Guido van Rossum"}},
+    {"Programmiersprache", {"C++", "Java", "Compiler"}},
+    {"Compiler", {"C++", "Maschinensprache"}},
+    {"Internet", {"Computer", "E-Mail"}},
+    {"Computer", {"Programmiersprache", "Hardware"}},
+    {"Napoleon Bonaparte", {"Frankreich"}},
+    {"Großbritannien", {"London"}},
+};
+```
+
+1. Start bei „Frühstücksfleisch“. Zeige alle Links des aktuellen Artikels mit Index.
+2. Der Nutzer wählt per Index den nächsten Artikel.
+3. Gewonnen, sobald **„C++“** erreicht ist. Gib die Anzahl der Klicks aus.
+4. Sackgassen (Artikel ohne ausgehende Links) erkennen und eine Rückkehr ermöglichen.
+
+**Bonus:** Berechne mit **Breitensuche** (*BFS*, Skript 7.4.1) die **minimale** Anzahl Klicks bis „C++“ und vergleiche sie am Ende mit der des Spielers. Bonus 2: Gib den kürzesten Weg aus.
+--- hint Breitensuche
+Eine `std::queue<std::string>` (Skript 10.3.4) mit dem Start, eine `std::map<std::string, int> abstand`. Solange die Queue nicht leer ist: vorderen Knoten nehmen, alle noch nicht besuchten Nachbarn mit `abstand + 1` einreihen.
+--- hint Sackgasse
+`links.find(artikel) == links.end()` – der Artikel hat keine ausgehenden Kanten. Ein `std::vector<std::string> verlauf` als **Stapel** erlaubt „zurück“.
+--- scaffold
+#include <iostream>
+#include <map>
+#include <queue>
+#include <string>
+#include <vector>
+
+const std::map<std::string, std::vector<std::string>> links = {
+    // ... siehe Aufgabe
+};
+
+int main() {
+    // TODO
+}
+--- tests
+Kürzester Weg: Frühstücksfleisch → Monty Python → Python (Programmiersprache) → Programmiersprache → C++ (**4 Klicks**).
+--- solution
+#include <cassert>
+#include <iostream>
+#include <map>
+#include <queue>
+#include <string>
+#include <vector>
+
+const std::map<std::string, std::vector<std::string>> links = {
+    {"Frühstücksfleisch", {"Konserve", "Monty Python", "Spam (E-Mail)"}},
+    {"Konserve", {"Lebensmittel", "Napoleon Bonaparte"}},
+    {"Monty Python", {"Python (Programmiersprache)", "Komik", "Großbritannien"}},
+    {"Spam (E-Mail)", {"E-Mail", "Internet"}},
+    {"Python (Programmiersprache)", {"Programmiersprache", "Guido van Rossum"}},
+    {"Programmiersprache", {"C++", "Java", "Compiler"}},
+    {"Compiler", {"C++", "Maschinensprache"}},
+    {"Internet", {"Computer", "E-Mail"}},
+    {"Computer", {"Programmiersprache", "Hardware"}},
+    {"Napoleon Bonaparte", {"Frankreich"}},
+    {"Großbritannien", {"London"}},
+};
+
+// Breitensuche: kuerzester Weg (Liste der Artikel) von start nach ziel, leer wenn unerreichbar.
+std::vector<std::string> kuerzester_weg(const std::string& start, const std::string& ziel) {
+    std::map<std::string, std::string> vorgaenger;
+    std::queue<std::string> warteschlange;
+    warteschlange.push(start);
+    vorgaenger[start] = "";
+    while(!warteschlange.empty()) {
+        std::string artikel = warteschlange.front();
+        warteschlange.pop();
+        if(artikel == ziel) {
+            std::vector<std::string> weg;
+            for(std::string a = ziel; !a.empty(); a = vorgaenger[a]) {
+                weg.insert(weg.begin(), a);
+            }
+            return weg;
+        }
+        auto it = links.find(artikel);
+        if(it == links.end()) {
+            continue;
+        }
+        for(const auto& nachbar : it->second) {
+            if(!vorgaenger.contains(nachbar)) {
+                vorgaenger[nachbar] = artikel;
+                warteschlange.push(nachbar);
+            }
+        }
+    }
+    return {};
+}
+
+int main() {
+    const std::string start = "Frühstücksfleisch";
+    const std::string ziel = "C++";
+    std::vector<std::string> optimal = kuerzester_weg(start, ziel);
+    assert(optimal.size() == 5);
+
+    std::vector<std::string> verlauf = {start};
+    int klicks = 0;
+    while(verlauf.back() != ziel) {
+        const std::string& aktuell = verlauf.back();
+        std::cout << "\n== " << aktuell << " ==" << std::endl;
+        auto it = links.find(aktuell);
+        std::vector<std::string> optionen;
+        if(it != links.end()) {
+            optionen = it->second;
+        }
+        for(std::size_t i = 0; i < optionen.size(); i++) {
+            std::cout << "  [" << i << "] " << optionen[i] << std::endl;
+        }
+        if(verlauf.size() > 1) {
+            std::cout << "  [z] zurueck" << std::endl;
+        }
+        std::string eingabe;
+        if(!(std::cin >> eingabe)) {
+            return 0;
+        }
+        if(eingabe == "z" && verlauf.size() > 1) {
+            verlauf.pop_back();
+            klicks++;
+            continue;
+        }
+        try {
+            std::size_t wahl = std::stoul(eingabe);
+            verlauf.push_back(optionen.at(wahl));
+            klicks++;
+        } catch(const std::exception&) {
+            std::cout << "Ungueltige Wahl." << std::endl;
+        }
+    }
+    std::cout << "\nGeschafft in " << klicks << " Klicks! Optimal waeren " << optimal.size() - 1 << ":";
+    for(const auto& a : optimal) {
+        std::cout << " -> " << a;
+    }
+    std::cout << std::endl;
+}
+
+=== TASK 500-nl-1
+tier: 500
+cat: Bonus-Projekte
+title: Wer ist am lautesten?
+orig: Wer ist am Lautesten?
+skript: 10.3.7 | 10.3.9 | 5.3.3 | 14.5.1
+terms: Live-Auswertung|live tally; Balkendiagramm|bar chart; Rangliste|ranking; Ereignisstrom|event stream
+stdin: Alice\nBob\nAlice\nCarol\nalice\nBob\nAlice\n
+--- desc
+Statt per Selenium an einer Online-Umfrage teilzunehmen, baust du die **Live-Auswertung** selbst: Stimmen kommen zeilenweise über die Standardeingabe herein (z. B. per `cat stimmen.txt | ./abstimmung` oder getippt).
+
+1. Nach **jeder** Stimme wird die aktuelle Rangliste als ASCII-**Balkendiagramm** ausgegeben:
+```
+Alice  ████████ 4
+Bob    ████ 2
+Carol  ██ 1
+```
+2. Groß-/Kleinschreibung soll egal sein (`alice` = `Alice`), führende/folgende Leerzeichen auch.
+3. Sortiere absteigend nach Stimmen, bei Gleichstand alphabetisch.
+
+**Bonus:** Simuliere 10 000 zufällige Stimmen mit gewichteten Wahrscheinlichkeiten (`std::discrete_distribution`) und zeige das Endergebnis. Welche Datenstruktur ist schneller – `std::map` oder `std::unordered_map`?
+--- hint Sortieren mit zwei Kriterien
+```cpp
+std::sort(v.begin(), v.end(), [](const auto& a, const auto& b) {
+    if(a.second != b.second) {
+        return a.second > b.second;
+    }
+    return a.first < b.first;
+});
+```
+--- scaffold
+#include <algorithm>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+int main() {
+    std::map<std::string, int> stimmen;
+    std::string zeile;
+    while(std::getline(std::cin, zeile)) {
+        // TODO
+    }
+}
+--- tests
+Eingabe `Alice, Bob, Alice, Carol, alice, Bob, Alice` → Endstand `Alice 4, Bob 2, Carol 1`.
+--- solution
+#include <algorithm>
+#include <cctype>
+#include <iostream>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+
+std::string normalisiere(const std::string& roh) {
+    std::size_t a = roh.find_first_not_of(" \t");
+    if(a == std::string::npos) {
+        return "";
+    }
+    std::string name = roh.substr(a, roh.find_last_not_of(" \t") - a + 1);
+    for(char& c : name) {
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
+    name[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(name[0])));
+    return name;
+}
+
+void zeige(const std::map<std::string, int>& stimmen) {
+    std::vector<std::pair<std::string, int>> rangliste(stimmen.begin(), stimmen.end());
+    std::sort(rangliste.begin(), rangliste.end(), [](const auto& a, const auto& b) {
+        if(a.second != b.second) {
+            return a.second > b.second;
+        }
+        return a.first < b.first;
+    });
+    for(const auto& [name, anzahl] : rangliste) {
+        std::cout << name << std::string(8 - std::min<std::size_t>(name.size(), 7), ' ');
+        for(int i = 0; i < anzahl; i++) {
+            std::cout << "██";
+        }
+        std::cout << " " << anzahl << std::endl;
+    }
+    std::cout << "--------" << std::endl;
+}
+
+int main() {
+    std::map<std::string, int> stimmen;
+    std::string zeile;
+    while(std::getline(std::cin, zeile)) {
+        std::string name = normalisiere(zeile);
+        if(name.empty()) {
+            continue;
+        }
+        stimmen[name]++;
+        zeige(stimmen);
+    }
+}
+
+=== TASK 500-nl-2
+tier: 500
+cat: Bonus-Projekte
+title: Tic Tac Toe
+orig: Tic Tac Toe
+skript: 12.5.2 | 10.3.1 | 1.2.1 | 13.5.3 | 14.1.12
+terms: Spielbrett|game board; Spielzustand|game state; Minimax|minimax; Spielbaum|game tree; Rekursion|recursion
+stdin: 4\n0\n8\n6\n2\n1\n3\n5\n7\n
+--- desc
+Statt eines FastAPI-Servers baust du **Tic Tac Toe in der Konsole** gegen einen Computergegner.
+
+**Pflicht**
+1. Klasse `Spielbrett` mit `std::array<Feld, 9>` und `enum class Feld { LEER, X, O }`.
+   Methoden: `bool setze(int position, Feld f)`, `std::optional<Feld> gewinner() const`, `bool voll() const`, Ausgabe per `operator<<`.
+2. Der Spieler setzt `X` (Eingabe 0–8), der Computer `O`.
+3. Computer-Logik, Stufe 1: gewinnen, wenn möglich – sonst blockieren – sonst Mitte – sonst Ecke – sonst irgendwas.
+
+**Bonus**
+- Stufe 2: **Minimax** (rekursiv, Skript 1.2.1) – der Computer verliert nie.
+- Zwei-Spieler-Modus.
+- Punktestand über mehrere Runden.
+
+Positionen:
+```
+ 0 | 1 | 2
+---+---+---
+ 3 | 4 | 5
+---+---+---
+ 6 | 7 | 8
+```
+--- hint Gewinnlinien
+```cpp
+constexpr int linien[8][3] = {{0,1,2},{3,4,5},{6,7,8},{0,3,6},{1,4,7},{2,5,8},{0,4,8},{2,4,6}};
+```
+--- hint Minimax-Idee
+Bewertung: Computer gewinnt = +1, Spieler gewinnt = −1, unentschieden = 0. Der Computer wählt den Zug mit maximalem Wert, wobei er annimmt, dass der Spieler immer den für ihn besten (minimalen) Zug wählt. Probiere jeden freien Zug, rufe dich rekursiv auf, nimm den Zug zurück.
+--- scaffold
+#include <array>
+#include <iostream>
+#include <optional>
+
+enum class Feld { LEER, X, O };
+
+class Spielbrett {
+public:
+    // TODO
+private:
+    std::array<Feld, 9> felder_{};
+};
+
+int main() {
+    Spielbrett brett;
+    // TODO: Spielschleife
+}
+--- tests
+Mit Minimax endet jedes Spiel für den Spieler höchstens unentschieden.
+--- solution
+#include <array>
+#include <iostream>
+#include <optional>
+
+enum class Feld { LEER, X, O };
+
+constexpr int linien[8][3] = {{0, 1, 2}, {3, 4, 5}, {6, 7, 8}, {0, 3, 6},
+                              {1, 4, 7}, {2, 5, 8}, {0, 4, 8}, {2, 4, 6}};
+
+class Spielbrett {
+public:
+    bool setze(int pos, Feld f) {
+        if(pos < 0 || pos > 8 || felder_[pos] != Feld::LEER) {
+            return false;
+        }
+        felder_[pos] = f;
+        return true;
+    }
+    void leere(int pos) { felder_[pos] = Feld::LEER; }
+    bool frei(int pos) const { return felder_[pos] == Feld::LEER; }
+
+    std::optional<Feld> gewinner() const {
+        for(const auto& l : linien) {
+            Feld f = felder_[l[0]];
+            if(f != Feld::LEER && f == felder_[l[1]] && f == felder_[l[2]]) {
+                return f;
+            }
+        }
+        return std::nullopt;
+    }
+
+    bool voll() const {
+        for(const auto& f : felder_) {
+            if(f == Feld::LEER) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    friend std::ostream& operator<<(std::ostream& out, const Spielbrett& b) {
+        for(int i = 0; i < 9; i++) {
+            char c = b.felder_[i] == Feld::X ? 'X' : b.felder_[i] == Feld::O ? 'O' : static_cast<char>('0' + i);
+            out << ' ' << c << ' ' << (i % 3 == 2 ? "\n" : "|");
+            if(i == 2 || i == 5) {
+                out << "---+---+---\n";
+            }
+        }
+        return out;
+    }
+
+private:
+    std::array<Feld, 9> felder_{};
+};
+
+// Minimax: +1 Computer (O) gewinnt, -1 Spieler (X) gewinnt, 0 unentschieden
+int minimax(Spielbrett& b, bool computer_am_zug) {
+    if(auto g = b.gewinner()) {
+        return *g == Feld::O ? 1 : -1;
+    }
+    if(b.voll()) {
+        return 0;
+    }
+    int bester = computer_am_zug ? -2 : 2;
+    for(int pos = 0; pos < 9; pos++) {
+        if(!b.frei(pos)) {
+            continue;
+        }
+        b.setze(pos, computer_am_zug ? Feld::O : Feld::X);
+        int wert = minimax(b, !computer_am_zug);
+        b.leere(pos);
+        bester = computer_am_zug ? std::max(bester, wert) : std::min(bester, wert);
+    }
+    return bester;
+}
+
+int bester_zug(Spielbrett& b) {
+    int bester_wert = -2, zug = -1;
+    for(int pos = 0; pos < 9; pos++) {
+        if(!b.frei(pos)) {
+            continue;
+        }
+        b.setze(pos, Feld::O);
+        int wert = minimax(b, false);
+        b.leere(pos);
+        if(wert > bester_wert) {
+            bester_wert = wert;
+            zug = pos;
+        }
+    }
+    return zug;
+}
+
+int main() {
+    Spielbrett brett;
+    std::cout << brett;
+    while(!brett.gewinner() && !brett.voll()) {
+        int pos;
+        std::cout << "Dein Zug (0-8): ";
+        if(!(std::cin >> pos)) {
+            return 0;
+        }
+        if(!brett.setze(pos, Feld::X)) {
+            std::cout << "Ungueltig!" << std::endl;
+            continue;
+        }
+        if(!brett.gewinner() && !brett.voll()) {
+            brett.setze(bester_zug(brett), Feld::O);
+        }
+        std::cout << "\n" << brett;
+    }
+    if(auto g = brett.gewinner()) {
+        std::cout << (*g == Feld::X ? "Du gewinnst!?" : "Computer gewinnt!") << std::endl;
+    } else {
+        std::cout << "Unentschieden." << std::endl;
+    }
+}
+
+=== TASK 500-nl-3
+tier: 500
+cat: Bonus-Projekte
+title: Digitaler Türsteher
+orig: Digitaler Türsteher
+skript: 5.3.5 | 14.2 | 10.4 | 10.3.9 | 13.5.3
+terms: Authentifizierung|authentication; Hashfunktion|hash function; Salz|salt; Statuscode|status code; Sperre|lockout; Exception-Hierarchie|exception hierarchy
+stdin: ada falsch\nada auchfalsch\nlinus pinguin\nada nochmalfalsch\nada lovelace1815\ngrace cobol\n
+--- desc
+Statt einer FastAPI-Login-Seite baust du die **Login-Logik** als Konsolenprogramm.
+
+1. Ein „Server“ (`class LoginServer`) kennt Nutzer und speichert **nie das Klartext-Passwort**, sondern `std::hash<std::string>{}(salt + passwort)` zusammen mit einem Salt pro Nutzer (Skript 10.4 Hashfunktionen).
+   *(Hinweis: `std::hash` ist **nicht** kryptographisch sicher – für echte Systeme nimmt man bcrypt/Argon2. Das Prinzip ist aber dasselbe.)*
+2. `Status login(const std::string& nutzer, const std::string& passwort)` antwortet mit einem HTTP-ähnlichen Status:
+   `enum class Status { OK = 200, UNAUTHORIZED = 401, FORBIDDEN = 403, NOT_FOUND = 404 }`
+3. Nach **3 Fehlversuchen** wird ein Konto gesperrt (`FORBIDDEN`).
+4. Baue eine **Exception-Hierarchie**: `class LoginFehler : public std::runtime_error`, davon abgeleitet `FalschesPasswort`, `UnbekannterNutzer`, `KontoGesperrt`. Eine interne Methode wirft sie, `login` fängt sie und übersetzt in den Status.
+5. Die Konsole liest Zeilen `nutzer passwort` und gibt den Status aus.
+--- hint Exceptions fangen nach Typ
+```cpp
+try {
+    pruefe(nutzer, passwort);
+    return Status::OK;
+} catch(const KontoGesperrt&) {
+    return Status::FORBIDDEN;
+} catch(const FalschesPasswort&) {
+    return Status::UNAUTHORIZED;
+}
+```
+Die Reihenfolge der `catch`-Blöcke zählt: spezielle Typen vor allgemeinen!
+--- scaffold
+#include <functional>
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+
+enum class Status { OK = 200, UNAUTHORIZED = 401, FORBIDDEN = 403, NOT_FOUND = 404 };
+
+class LoginServer {
+    // TODO
+};
+
+int main() {
+    LoginServer server;
+    // server.registriere("ada", "lovelace1815");
+    // TODO
+}
+--- tests
+Eingaben `ada falsch` (401), `ada auchfalsch` (401), `linus pinguin` (404), `ada nochmalfalsch` (401), `ada lovelace1815` (**403**, gesperrt!), `grace cobol` (200).
+--- solution
+#include <functional>
+#include <iostream>
+#include <map>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+
+enum class Status { OK = 200, UNAUTHORIZED = 401, FORBIDDEN = 403, NOT_FOUND = 404 };
+
+class LoginFehler : public std::runtime_error {
+public:
+    using std::runtime_error::runtime_error;
+};
+class FalschesPasswort : public LoginFehler {
+public:
+    FalschesPasswort() : LoginFehler("Falsches Passwort") {}
+};
+class UnbekannterNutzer : public LoginFehler {
+public:
+    UnbekannterNutzer() : LoginFehler("Unbekannter Nutzer") {}
+};
+class KontoGesperrt : public LoginFehler {
+public:
+    KontoGesperrt() : LoginFehler("Konto gesperrt") {}
+};
+
+class LoginServer {
+public:
+    void registriere(const std::string& nutzer, const std::string& passwort) {
+        std::string salt = nutzer + "#" + std::to_string(konten_.size() * 7919);
+        konten_[nutzer] = Konto{salt, hashe(salt, passwort), 0};
+    }
+
+    Status login(const std::string& nutzer, const std::string& passwort) {
+        try {
+            pruefe(nutzer, passwort);
+            return Status::OK;
+        } catch(const KontoGesperrt&) {
+            return Status::FORBIDDEN;
+        } catch(const UnbekannterNutzer&) {
+            return Status::NOT_FOUND;
+        } catch(const FalschesPasswort&) {
+            return Status::UNAUTHORIZED;
+        }
+    }
+
+private:
+    struct Konto {
+        std::string salt;
+        std::size_t hash;
+        int fehlversuche;
+    };
+
+    static std::size_t hashe(const std::string& salt, const std::string& passwort) {
+        return std::hash<std::string>{}(salt + passwort);
+    }
+
+    void pruefe(const std::string& nutzer, const std::string& passwort) {
+        auto it = konten_.find(nutzer);
+        if(it == konten_.end()) {
+            throw UnbekannterNutzer();
+        }
+        Konto& konto = it->second;
+        if(konto.fehlversuche >= 3) {
+            throw KontoGesperrt();
+        }
+        if(hashe(konto.salt, passwort) != konto.hash) {
+            konto.fehlversuche++;
+            throw FalschesPasswort();
+        }
+        konto.fehlversuche = 0;
+    }
+
+    std::map<std::string, Konto> konten_;
+};
+
+int main() {
+    LoginServer server;
+    server.registriere("ada", "lovelace1815");
+    server.registriere("grace", "cobol");
+
+    std::string zeile;
+    while(std::getline(std::cin, zeile)) {
+        std::istringstream stream(zeile);
+        std::string nutzer, passwort;
+        if(!(stream >> nutzer >> passwort)) {
+            continue;
+        }
+        Status s = server.login(nutzer, passwort);
+        std::cout << nutzer << ": " << static_cast<int>(s) << std::endl;
+    }
+}
+
+=== TASK 500-nl-4
+tier: 500
+cat: Bonus-Projekte
+title: Mach's wie Amelie!
+orig: Machs wie Amelie!
+skript: 1.2.1 | 1.2.2 | 5.3.5 | 14.2 | 10.3.3 | 2.1
+terms: Türme von Hanoi|Towers of Hanoi; iterative Lösung|iterative solution; rekursive Lösung|recursive solution; eigene Ausnahme|custom exception; optimale Zuganzahl|optimal number of moves
+stdin: 0 2\n0 1\n5 1\n2 1\n0 2\n1 0\n1 2\n0 2\n
+--- desc
+Amelie hat die Türme von Hanoi mit 9 Scheiben gelöst – du willst es auch. Implementiere eine einfache Variante (Lösungsstrategie: Skript Beispiel 1.2.4).
+
+**1. Klasse `TuermeVonHanoi`**
+- Attribute: `zuege_` (Anzahl getätigter Züge), `groesse_` (Anzahl Scheiben), `stapel_` als `std::array<std::vector<int>, 3>`. Die oberste Scheibe von Stapel `n` ist `stapel_[n].back()`.
+- Konstruktor mit `n` Scheiben auf Stapel 0.
+- `operator<<` für die Ausgabe.
+- `void bewege(int von, int nach)`: führt einen legalen Zug aus. Bei ungültigem Stapel wirft sie `UngueltigerStapel`, bei illegalem Zug `IllegalerZug` – beide **eigene** Exception-Klassen.
+- `bool status() const`: gewonnen? Bei Sieg Lob, bei **perfekter** Lösung in 2ⁿ − 1 Zügen großes Lob.
+- `void reset()`.
+
+**2. Konsolenspiel:** fragt Züge bis zum Sieg; Exceptions werden abgefangen, das Spiel bricht nie ab.
+
+**3. `void loese_iterativ(TuermeVonHanoi& turm)`** – Tipp: Die kleinste Scheibe wandert jeden zweiten Zug zyklisch weiter; dazwischen gibt es immer genau einen legalen Zug, der sie nicht bewegt.
+
+**4. `void loese_rekursiv(TuermeVonHanoi& turm)`** – mit Hilfsfunktion `h(n, von, nach, ueber)`. Das Skript zeigt die Idee als Divide-and-Conquer (1.2.2). Die Rekursionstiefe diskutiert Beispiel 1.2.7.
+--- hint Rekursion
+Um `n` Scheiben von A nach C zu bringen: `n − 1` Scheiben von A nach B (über C), die größte von A nach C, dann `n − 1` von B nach C (über A).
+--- hint Iterativ (bei 3 Stapeln)
+Bei gerader Scheibenzahl wandert die kleinste Scheibe 0 → 1 → 2 → 0 …, bei ungerader 0 → 2 → 1 → 0 … Nach jedem Zug der kleinsten Scheibe: den einzigen legalen Zug zwischen den beiden anderen Stapeln ausführen.
+--- scaffold
+#include <array>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+class UngueltigerStapel : public std::out_of_range {
+public:
+    using std::out_of_range::out_of_range;
+};
+
+class IllegalerZug : public std::logic_error {
+public:
+    using std::logic_error::logic_error;
+};
+
+class TuermeVonHanoi {
+    // TODO
+};
+
+int main() {
+    // TODO
+}
+--- tests
+`loese_rekursiv` und `loese_iterativ` lösen 9 Scheiben in genau 511 Zügen.
+--- solution
+#include <array>
+#include <cassert>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <vector>
+
+class UngueltigerStapel : public std::out_of_range {
+public:
+    using std::out_of_range::out_of_range;
+};
+
+class IllegalerZug : public std::logic_error {
+public:
+    using std::logic_error::logic_error;
+};
+
+class TuermeVonHanoi {
+public:
+    explicit TuermeVonHanoi(int n) : groesse_(n) { reset(); }
+
+    void reset() {
+        zuege_ = 0;
+        for(auto& s : stapel_) {
+            s.clear();
+        }
+        for(int g = groesse_; g >= 1; g--) {
+            stapel_[0].push_back(g);
+        }
+    }
+
+    bool ist_legal(int von, int nach) const {
+        return von >= 0 && von < 3 && nach >= 0 && nach < 3 && von != nach && !stapel_[von].empty()
+            && (stapel_[nach].empty() || stapel_[nach].back() > stapel_[von].back());
+    }
+
+    void bewege(int von, int nach) {
+        if(von < 0 || von > 2 || nach < 0 || nach > 2) {
+            throw UngueltigerStapel("Stapel muss 0, 1 oder 2 sein");
+        }
+        if(!ist_legal(von, nach)) {
+            throw IllegalerZug("Dieser Zug ist nicht erlaubt");
+        }
+        stapel_[nach].push_back(stapel_[von].back());
+        stapel_[von].pop_back();
+        zuege_++;
+    }
+
+    bool status() const {
+        if(stapel_[2].size() != static_cast<std::size_t>(groesse_)) {
+            return false;
+        }
+        if(zuege_ == (1 << groesse_) - 1) {
+            std::cout << "PERFEKT! Optimal in " << zuege_ << " Zuegen!" << std::endl;
+        } else {
+            std::cout << "Gewonnen in " << zuege_ << " Zuegen." << std::endl;
+        }
+        return true;
+    }
+
+    int zuege() const { return zuege_; }
+    int groesse() const { return groesse_; }
+
+    friend std::ostream& operator<<(std::ostream& out, const TuermeVonHanoi& t) {
+        for(int i = 0; i < 3; i++) {
+            out << i << ": ";
+            for(const auto& s : t.stapel_[i]) {
+                out << s << ' ';
+            }
+            out << '\n';
+        }
+        return out;
+    }
+
+private:
+    int zuege_ = 0;
+    int groesse_;
+    std::array<std::vector<int>, 3> stapel_;
+};
+
+void h(TuermeVonHanoi& turm, int n, int von, int nach, int ueber) {
+    if(n == 0) {
+        return;
+    }
+    h(turm, n - 1, von, ueber, nach);
+    turm.bewege(von, nach);
+    h(turm, n - 1, ueber, nach, von);
+}
+
+void loese_rekursiv(TuermeVonHanoi& turm) {
+    turm.reset();
+    h(turm, turm.groesse(), 0, 2, 1);
+}
+
+void loese_iterativ(TuermeVonHanoi& turm) {
+    turm.reset();
+    const int schritt = (turm.groesse() % 2 == 0) ? 1 : 2;  // Richtung der kleinsten Scheibe
+    int kleinste = 0;
+    const int ziel_zuege = (1 << turm.groesse()) - 1;
+    while(turm.zuege() < ziel_zuege) {
+        int neu = (kleinste + schritt) % 3;
+        turm.bewege(kleinste, neu);
+        kleinste = neu;
+        if(turm.zuege() == ziel_zuege) {
+            break;
+        }
+        int a = (kleinste + 1) % 3, b = (kleinste + 2) % 3;
+        if(turm.ist_legal(a, b)) {
+            turm.bewege(a, b);
+        } else {
+            turm.bewege(b, a);
+        }
+    }
+}
+
+int main() {
+    TuermeVonHanoi amelie(9);
+    loese_rekursiv(amelie);
+    assert(amelie.zuege() == 511 && amelie.status());
+    loese_iterativ(amelie);
+    assert(amelie.zuege() == 511 && amelie.status());
+
+    TuermeVonHanoi spiel(3);
+    std::string zeile;
+    std::cout << spiel;
+    while(!spiel.status() && std::getline(std::cin, zeile)) {
+        std::istringstream stream(zeile);
+        int von, nach;
+        if(!(stream >> von >> nach)) {
+            continue;
+        }
+        try {
+            spiel.bewege(von, nach);
+        } catch(const UngueltigerStapel& e) {
+            std::cout << "Fehler: " << e.what() << std::endl;
+        } catch(const IllegalerZug& e) {
+            std::cout << "Fehler: " << e.what() << std::endl;
+        }
+        std::cout << spiel;
+    }
+}
+
+=== TASK 500-nl-5
+tier: 500
+cat: Bonus-Projekte
+title: Mach's mit Mehrheit!
+orig: Machs mit Menti!
+skript: 10.3.7 | 10.3.4 | 12.8.3 | 5.3.3
+terms: Mehrheitsentscheid|majority vote; Runde|round; Beobachter-Muster|observer pattern; Ereignis|event
+stdin: anna 0 1\nben 0 2\ncem 0 1\nben 0 1\n---\nanna 0 2\nben 0 2\ncem 1 0\n---\nanna 1 2\ncem 1 2\n---\n
+--- desc
+„Twitch Plays Hanoi“: Viele Leute stimmen gleichzeitig über den nächsten Zug ab – ausgeführt wird der Zug mit den **meisten Stimmen**. Statt einer Menti-Umfrage kommen die Stimmen offline über die Standardeingabe:
+
+```
+anna 0 1
+ben 0 2
+cem 0 1
+ben 0 1
+---
+anna 0 2
+...
+```
+Jede Zeile ist `name von nach`; `---` beendet eine Abstimmungsrunde.
+
+1. Nutze deine `TuermeVonHanoi`-Klasse aus „Mach's wie Amelie!“ (vereinfacht reicht).
+2. Pro Runde zählt **jede Person nur einmal** (letzte Stimme gilt). Illegale Züge werden nicht gezählt.
+3. Am Rundenende wird der Zug mit den meisten Stimmen ausgeführt (Gleichstand: kleinster Zug, z. B. `(0,1)` vor `(0,2)`).
+4. Nach jedem Zug: Brett ausgeben. Bei Sieg: Glückwunsch an alle.
+
+**Bonus:** Setze das **Beobachter-Muster** (*observer pattern*, Skript 12.8.3) um: Mehrere „Anzeigen“ (Brett, Statistik, …) melden sich am Spiel an und werden nach jedem Zug benachrichtigt.
+--- hint Stimmen pro Runde
+`std::map<std::string, std::pair<int, int>> stimme_von;` – ein erneutes Abstimmen überschreibt einfach den Eintrag. Danach zählst du in `std::map<std::pair<int, int>, int>`.
+--- scaffold
+#include <array>
+#include <iostream>
+#include <map>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
+
+int main() {
+    // TODO
+}
+--- tests
+Mit 2 Scheiben und der Beispieleingabe: Runde 1 → `0 1` (3 Stimmen, ben hat umgestimmt), Runde 2 → `0 2`, Runde 3 → `1 2` – gelöst!
+--- solution
+#include <array>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Hanoi {
+public:
+    explicit Hanoi(int n) : n_(n) {
+        for(int g = n; g >= 1; g--) {
+            stapel_[0].push_back(g);
+        }
+    }
+    bool ist_legal(int von, int nach) const {
+        return von >= 0 && von < 3 && nach >= 0 && nach < 3 && von != nach && !stapel_[von].empty()
+            && (stapel_[nach].empty() || stapel_[nach].back() > stapel_[von].back());
+    }
+    void bewege(int von, int nach) {
+        stapel_[nach].push_back(stapel_[von].back());
+        stapel_[von].pop_back();
+        for(const auto& beobachter : beobachter_) {
+            beobachter(*this);
+        }
+    }
+    bool gewonnen() const { return stapel_[2].size() == static_cast<std::size_t>(n_); }
+    void melde_an(std::function<void(const Hanoi&)> b) { beobachter_.push_back(b); }
+    const std::array<std::vector<int>, 3>& stapel() const { return stapel_; }
+
+private:
+    int n_;
+    std::array<std::vector<int>, 3> stapel_;
+    std::vector<std::function<void(const Hanoi&)>> beobachter_;  // Observer
+};
+
+int main() {
+    Hanoi spiel(2);
+    int zugnummer = 0;
+    spiel.melde_an([](const Hanoi& h) {           // Anzeige 1: Brett
+        for(int i = 0; i < 3; i++) {
+            std::cout << "  " << i << ": ";
+            for(int s : h.stapel()[i]) { std::cout << s << ' '; }
+            std::cout << std::endl;
+        }
+    });
+    spiel.melde_an([&zugnummer](const Hanoi&) {    // Anzeige 2: Statistik
+        std::cout << "  (Zug " << ++zugnummer << ")" << std::endl;
+    });
+
+    std::map<std::string, std::pair<int, int>> stimme_von;
+    std::string zeile;
+    while(!spiel.gewonnen() && std::getline(std::cin, zeile)) {
+        if(zeile != "---") {
+            std::istringstream stream(zeile);
+            std::string name;
+            int von, nach;
+            if(stream >> name >> von >> nach && spiel.ist_legal(von, nach)) {
+                stimme_von[name] = {von, nach};
+            }
+            continue;
+        }
+        std::map<std::pair<int, int>, int> zaehlung;
+        for(const auto& [name, zug] : stimme_von) {
+            zaehlung[zug]++;
+        }
+        stimme_von.clear();
+        if(zaehlung.empty()) {
+            std::cout << "Keine gueltigen Stimmen." << std::endl;
+            continue;
+        }
+        auto gewinner = zaehlung.begin();
+        for(auto it = zaehlung.begin(); it != zaehlung.end(); ++it) {
+            if(it->second > gewinner->second) {
+                gewinner = it;
+            }
+        }
+        auto [von, nach] = gewinner->first;
+        std::cout << "Mehrheit (" << gewinner->second << "): " << von << " -> " << nach << std::endl;
+        spiel.bewege(von, nach);
+    }
+    if(spiel.gewonnen()) {
+        std::cout << "Geschafft! Danke an alle Abstimmenden!" << std::endl;
+    }
+}
+
+=== TASK 500-nl-6
+tier: 500
+cat: Bonus-Projekte
+title: Chat-Bot
+orig: Discord Bot!
+skript: 14.3 | 12.5.5 | 12.7.1 | 14.5 | 10.3.7
+terms: Schnittstelle|interface; abstrakte Klasse|abstract class; rein virtuelle Methode|pure virtual method; intelligenter Zeiger|smart pointer (std::unique_ptr); Befehlsmuster|command pattern
+stdin: !ping\n!hilfe\n!wuerfel 2d6\n!umdrehen Hallo Welt\n!gibtsnicht\nnur Text\n
+--- desc
+Statt eines Discord-Bots mit `discord.py` baust du den **Kern** eines Chat-Bots: einen **Befehlsparser** mit Plugins. Nachrichten kommen zeilenweise über die Konsole.
+
+1. Definiere eine **Schnittstelle** (*interface*, Skript 14.3) als abstrakte Klasse:
+```cpp
+class Befehl {
+public:
+    virtual ~Befehl() = default;
+    virtual std::string name() const = 0;
+    virtual std::string hilfe() const = 0;
+    virtual std::string ausfuehren(const std::vector<std::string>& argumente) = 0;
+};
+```
+2. Implementiere mindestens: `!ping` → `pong`, `!wuerfel 2d6` (würfelt), `!umdrehen <text>`, `!hilfe` (listet alle Befehle mit Beschreibung).
+3. Die Klasse `Bot` hält die Befehle in einer `std::map<std::string, std::unique_ptr<Befehl>>` und verteilt eingehende Nachrichten. Nachrichten ohne `!` ignoriert der Bot; unbekannte Befehle bekommen eine freundliche Antwort.
+
+**Warum `std::unique_ptr`?** Eine Map kann nicht direkt verschiedene abgeleitete Typen speichern (Slicing). Über Zeiger auf die Basisklasse funktioniert **Polymorphie** (Skript 12.5.5) – und `unique_ptr` gibt den Speicher automatisch frei (Heap, Skript 4.3.3).
+
+**Bonus:** Ein Befehl mit Zustand, z. B. `!zaehler` oder eine Umfrage `!umfrage Frage | A | B` + `!stimme A`.
+--- hint Nachricht zerlegen
+Erstes Wort (ohne `!`) = Befehlsname, Rest = Argumente (`std::istringstream` und `>>`).
+--- hint unique_ptr anlegen
+`befehle_[b->name()] = std::move(b);` mit `std::unique_ptr<Befehl> b = std::make_unique<Ping>();`
+--- scaffold
+#include <iostream>
+#include <map>
+#include <memory>
+#include <random>
+#include <sstream>
+#include <string>
+#include <vector>
+
+class Befehl {
+public:
+    virtual ~Befehl() = default;
+    virtual std::string name() const = 0;
+    virtual std::string hilfe() const = 0;
+    virtual std::string ausfuehren(const std::vector<std::string>& argumente) = 0;
+};
+
+// TODO: konkrete Befehle, Bot
+
+int main() {
+    // TODO
+}
+--- tests
+```
+> !ping            -> pong
+> !umdrehen Hallo  -> ollaH
+> !gibtsnicht      -> Unbekannter Befehl. Probier !hilfe
+```
+--- solution
+#include <algorithm>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <random>
+#include <sstream>
+#include <string>
+#include <vector>
+
+class Befehl {
+public:
+    virtual ~Befehl() = default;
+    virtual std::string name() const = 0;
+    virtual std::string hilfe() const = 0;
+    virtual std::string ausfuehren(const std::vector<std::string>& argumente) = 0;
+};
+
+class Ping : public Befehl {
+public:
+    std::string name() const override { return "ping"; }
+    std::string hilfe() const override { return "antwortet mit pong"; }
+    std::string ausfuehren(const std::vector<std::string>&) override { return "pong"; }
+};
+
+class Wuerfel : public Befehl {
+public:
+    std::string name() const override { return "wuerfel"; }
+    std::string hilfe() const override { return "wuerfelt, z. B. !wuerfel 2d6"; }
+    std::string ausfuehren(const std::vector<std::string>& args) override {
+        int anzahl = 1, seiten = 6;
+        if(!args.empty()) {
+            std::size_t d = args[0].find('d');
+            if(d != std::string::npos) {
+                anzahl = std::stoi(args[0].substr(0, d));
+                seiten = std::stoi(args[0].substr(d + 1));
+            }
+        }
+        std::uniform_int_distribution<int> wurf(1, seiten);
+        int summe = 0;
+        std::string text;
+        for(int i = 0; i < anzahl; i++) {
+            int w = wurf(gen_);
+            summe += w;
+            text += std::to_string(w) + (i + 1 < anzahl ? " + " : "");
+        }
+        return text + " = " + std::to_string(summe);
+    }
+private:
+    std::mt19937 gen_{std::random_device{}()};
+};
+
+class Umdrehen : public Befehl {
+public:
+    std::string name() const override { return "umdrehen"; }
+    std::string hilfe() const override { return "dreht den Text um"; }
+    std::string ausfuehren(const std::vector<std::string>& args) override {
+        std::string text;
+        for(const auto& a : args) {
+            text += (text.empty() ? "" : " ") + a;
+        }
+        std::reverse(text.begin(), text.end());
+        return text;
+    }
+};
+
+class Bot {
+public:
+    void registriere(std::unique_ptr<Befehl> b) {
+        std::string n = b->name();
+        befehle_[n] = std::move(b);
+    }
+
+    std::string verarbeite(const std::string& nachricht) {
+        if(nachricht.empty() || nachricht[0] != '!') {
+            return "";
+        }
+        std::istringstream stream(nachricht.substr(1));
+        std::string befehl;
+        stream >> befehl;
+        std::vector<std::string> args;
+        std::string wort;
+        while(stream >> wort) {
+            args.push_back(wort);
+        }
+        if(befehl == "hilfe") {
+            std::string text = "Befehle:";
+            for(const auto& [n, b] : befehle_) {
+                text += "\n  !" + n + " - " + b->hilfe();
+            }
+            return text;
+        }
+        auto it = befehle_.find(befehl);
+        if(it == befehle_.end()) {
+            return "Unbekannter Befehl. Probier !hilfe";
+        }
+        return it->second->ausfuehren(args);
+    }
+
+private:
+    std::map<std::string, std::unique_ptr<Befehl>> befehle_;
+};
+
+int main() {
+    Bot bot;
+    bot.registriere(std::make_unique<Ping>());
+    bot.registriere(std::make_unique<Wuerfel>());
+    bot.registriere(std::make_unique<Umdrehen>());
+
+    std::string zeile;
+    while(std::getline(std::cin, zeile)) {
+        std::string antwort = bot.verarbeite(zeile);
+        if(!antwort.empty()) {
+            std::cout << "Bot: " << antwort << std::endl;
+        }
+    }
+}
+
+=== TASK 500-nl-7
+tier: 500
+cat: Bonus-Projekte
+title: C++-Vertiefungskurs
+orig: Python Vertiefungskurs.
+skript: 4.3.3 | 14.1.5 | 12.6.1 | A.5 | 14.5.1
+terms: intelligenter Zeiger|smart pointer; Verschiebesemantik|move semantics; Nebenläufigkeit|concurrency; Thread|thread; Komponententest|unit test; Dateisystem|filesystem
+--- desc
+Im Python-Vorkurs gab es hier einen Verweis auf einen Vertiefungskurs. Für C++ bekommst du eine **Themenliste zum Weiterlernen** – jedes Thema mit einer Mini-Aufgabe. Such dir aus, was dich interessiert!
+
+| Thema | Mini-Aufgabe |
+|---|---|
+| **Smart Pointer** (`std::unique_ptr`, `std::shared_ptr`) | Baue eine einfach verkettete Liste (Skript 11.2.3) mit `unique_ptr<Node>` – ohne ein einziges `delete`. |
+| **Move-Semantik** | Schreibe eine Klasse mit Logging in Kopier- und Verschiebekonstruktor. Wann wird kopiert, wann verschoben? (`std::move`) |
+| **Nebenläufigkeit** (`std::thread`, `std::async`) | Berechne die Summe eines großen Arrays parallel in 4 Teilen mit `std::async` und vergleiche die Laufzeit. |
+| **Unit-Tests** (GoogleTest / Catch2 / doctest) | Schreibe Tests für deine `RingBuffer`-Klasse aus „Ring der Macht“. |
+| **CMake** (Skript A.5) | Mache aus „Mach es besser als Marc“ ein CMake-Projekt mit Bibliothek + Programm + Tests. |
+| **`std::filesystem`** | Liste alle `.cpp`-Dateien eines Ordners rekursiv mit Zeilenzahl auf. |
+| **Templates & Concepts** (Skript 14.6) | Schreibe ein `template <std::totally_ordered T> T clamp_max(...)`. |
+
+Die Musterlösung zeigt drei der Themen kompakt in einem Programm.
+--- hint Wo lernen?
+cppreference.com (Referenz, im Skript oft zitiert), „A Tour of C++“ (Stroustrup), learncpp.com (Tutorial), CppCon-Vorträge auf YouTube („Back to Basics“-Reihe).
+--- scaffold
+// Wähle ein Thema aus der Tabelle und lege los!
+--- tests
+Je nach Thema – die Musterlösung prüft sich mit `assert` selbst.
+--- solution
+#include <cassert>
+#include <future>
+#include <iostream>
+#include <memory>
+#include <numeric>
+#include <utility>
+#include <vector>
+
+// 1) Smart Pointer: verkettete Liste ohne delete
+struct Node {
+    int wert;
+    std::unique_ptr<Node> naechster;
+};
+
+class Liste {
+public:
+    void vorne_einfuegen(int wert) {
+        kopf_ = std::make_unique<Node>(Node{wert, std::move(kopf_)});
+    }
+    int summe() const {
+        int s = 0;
+        for(const Node* n = kopf_.get(); n != nullptr; n = n->naechster.get()) {
+            s += n->wert;
+        }
+        return s;
+    }
+private:
+    std::unique_ptr<Node> kopf_;  // gibt beim Zerstoeren die ganze Kette frei
+};
+
+// 2) Move-Semantik
+struct Laut {
+    Laut() = default;
+    Laut(const Laut&) { std::cout << "Kopie!" << std::endl; }
+    Laut(Laut&&) noexcept { std::cout << "Verschoben!" << std::endl; }
+};
+
+// 3) Nebenlaeufigkeit
+long long parallele_summe(const std::vector<int>& v) {
+    std::size_t viertel = v.size() / 4;
+    std::vector<std::future<long long>> teile;
+    for(std::size_t i = 0; i < 4; i++) {
+        auto anfang = v.begin() + static_cast<long>(i * viertel);
+        auto ende = (i == 3) ? v.end() : anfang + static_cast<long>(viertel);
+        teile.push_back(std::async(std::launch::async, [anfang, ende] {
+            return std::accumulate(anfang, ende, 0LL);
+        }));
+    }
+    long long summe = 0;
+    for(auto& t : teile) {
+        summe += t.get();
+    }
+    return summe;
+}
+
+int main() {
+    Liste l;
+    for(int i = 1; i <= 100; i++) {
+        l.vorne_einfuegen(i);
+    }
+    assert(l.summe() == 5050);
+
+    Laut a;
+    Laut b = a;             // Kopie!
+    Laut c = std::move(a);  // Verschoben!
+    (void)b; (void)c;
+
+    std::vector<int> zahlen(1'000'000);
+    std::iota(zahlen.begin(), zahlen.end(), 1);
+    assert(parallele_summe(zahlen) == 500000500000LL);
+    std::cout << "Alle Vertiefungs-Demos ok" << std::endl;
+}
+
+=== TASK 500-nl-8
+tier: 500
+cat: Bonus-Projekte
+title: Sing it!
+orig: Sing it!
+skript: 5.3.3 | 10.3.1 | 5.6 | 14.1.13 | 5.3.5
+terms: Parser|parser; Dateiformat|file format; Taktschlag|beat; Zeitsteuerung|timing (std::chrono, sleep_for); Ereignisliste|event list; Ausgabepuffer|output buffer (flush)
+--- desc
+Ein Karaoke-Programm: Lies eine Liedtext-Datei im **UltraStar-Format**, und gib die Textstücke **im Takt** auf der Konsole aus. Die Musik startest du selbst parallel (z. B. im Mediaplayer) – wir konzentrieren uns auf Parsen und Timing.
+
+**Format (vereinfacht)**
+- `#BPM:<Wert>` – Beats pro Minute. Achtung: In UltraStar-Dateien gilt ein Beat als **Viertel** davon, d. h. Sekunden pro Beat = `60 / (BPM * 4)`.
+- `#GAP:<ms>` – Millisekunden bis zur ersten Textzeile.
+- `#RELATIVE:no` – Zeitangaben sind absolut (nur diesen Fall musst du unterstützen).
+- Notenzeile: `<Typ> <StartBeat> <Länge> <Tonhöhe> <Text>` mit Typ `:`, `*`, `F`, `R` oder `G`. Länge und Tonhöhe darfst du ignorieren. Achtung: Der **Text kann mit einem Leerzeichen beginnen** (Wortanfang)!
+- `- <Beat>` – Ende einer Phrase (Zeilenumbruch).
+- `E` – Ende der Datei.
+
+Eigenes Beispiel-Lied (frei erfunden):
+```
+#TITLE:Hallo C++
+#ARTIST:Vorkurs Band
+#BPM:240
+#GAP:500
+#RELATIVE:no
+: 0 2 5 Hal
+: 2 2 5 lo
+: 4 4 7  C
+: 8 4 7 ++
+- 14
+: 16 2 5 du
+* 18 4 9  bist
+: 22 4 7  so
+F 26 6 0  schnell!
+- 34
+E
+```
+
+1. Lies die Datei ein (`std::ifstream`, `std::getline`) und erzeuge eine Liste von **Ereignissen** `struct Ereignis { int beat; std::string text; bool zeilenende; };` plus BPM und GAP.
+2. Spiele die Ereignisse ab: Berechne für jedes den Zeitpunkt in Sekunden ab Start und warte mit `std::this_thread::sleep_until` bis dahin. Gib Text mit `std::cout << text << std::flush;` aus (sonst puffert die Konsole!).
+3. Ein Parameter `tempo` (z. B. 10.0 für zehnfache Geschwindigkeit) hilft beim Testen.
+
+**Später:** Ganze Zeile anzeigen und den gesungenen Teil farbig hervorheben (ANSI-Escape-Codes: `"\033[31m"` = rot, `"\033[0m"` = zurücksetzen).
+--- hint Zeitpunkt eines Beats
+`sekunden = gap_ms / 1000.0 + beat * 60.0 / (bpm * 4)`.
+--- hint Zeile zerlegen
+Typ und drei Zahlen per `std::istringstream` lesen; der Rest der Zeile ist der Text. Den bekommst du mit `std::getline(stream, text)` – das liefert auch das führende Leerzeichen, **plus** das Trennzeichen davor. Entferne also genau **ein** Leerzeichen am Anfang.
+--- scaffold
+#include <chrono>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <thread>
+#include <vector>
+
+struct Ereignis {
+    int beat;
+    std::string text;
+    bool zeilenende;
+};
+
+int main() {
+    // TODO
+}
+--- tests
+Die Ausgabe ergibt nach und nach:
+```
+Hallo C++
+du bist so schnell!
+```
+--- solution
+#include <cassert>
+#include <chrono>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <thread>
+#include <vector>
+
+struct Ereignis {
+    int beat;
+    std::string text;
+    bool zeilenende;
+};
+
+struct Lied {
+    double bpm = 0;
+    double gap_ms = 0;
+    std::vector<Ereignis> ereignisse;
+};
+
+const std::string beispiel = R"(#TITLE:Hallo C++
+#ARTIST:Vorkurs Band
+#BPM:240
+#GAP:500
+#RELATIVE:no
+: 0 2 5 Hal
+: 2 2 5 lo
+: 4 4 7  C
+: 8 4 7 ++
+- 14
+: 16 2 5 du
+* 18 4 9  bist
+: 22 4 7  so
+F 26 6 0  schnell!
+- 34
+E)";
+
+Lied parse(std::istream& eingabe) {
+    Lied lied;
+    std::string zeile;
+    while(std::getline(eingabe, zeile)) {
+        if(zeile.empty() || zeile == "E") {
+            continue;
+        }
+        if(zeile[0] == '#') {
+            std::size_t doppelpunkt = zeile.find(':');
+            std::string schluessel = zeile.substr(1, doppelpunkt - 1);
+            std::string wert = zeile.substr(doppelpunkt + 1);
+            if(schluessel == "BPM") {
+                lied.bpm = std::stod(wert);
+            } else if(schluessel == "GAP") {
+                lied.gap_ms = std::stod(wert);
+            }
+            continue;
+        }
+        std::istringstream stream(zeile);
+        std::string typ;
+        int beat;
+        stream >> typ >> beat;
+        if(typ == "-") {
+            lied.ereignisse.push_back({beat, "", true});
+            continue;
+        }
+        int laenge, tonhoehe;
+        stream >> laenge >> tonhoehe;
+        std::string text;
+        std::getline(stream, text);
+        if(!text.empty() && text[0] == ' ') {
+            text.erase(0, 1);  // nur das Trennzeichen entfernen
+        }
+        lied.ereignisse.push_back({beat, text, false});
+    }
+    return lied;
+}
+
+void abspielen(const Lied& lied, double tempo) {
+    using namespace std::chrono;
+    const auto start = steady_clock::now();
+    for(const auto& e : lied.ereignisse) {
+        double sekunden = (lied.gap_ms / 1000.0 + e.beat * 60.0 / (lied.bpm * 4)) / tempo;
+        std::this_thread::sleep_until(start + duration_cast<steady_clock::duration>(duration<double>(sekunden)));
+        if(e.zeilenende) {
+            std::cout << std::endl;
+        } else {
+            std::cout << e.text << std::flush;
+        }
+    }
+}
+
+int main() {
+    std::istringstream datei(beispiel);  // echte Datei: std::ifstream datei("lied.txt");
+    Lied lied = parse(datei);
+    assert(lied.bpm == 240 && lied.gap_ms == 500);
+    assert(lied.ereignisse.size() == 10);
+    assert(lied.ereignisse[2].text == " C");
+    abspielen(lied, 10.0);
+}

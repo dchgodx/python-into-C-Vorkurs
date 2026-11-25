@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="background:#1e1e2e"
+ viewBox="0.00 0.00 607.95 520.80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 506.4)">
+
+
+<g id="node1" class="node">
+
+<path fill="#313244" stroke="#cba6f7" stroke-width="1.6" d="M431.96,-492C431.96,-492 401.96,-492 401.96,-492 395.96,-492 389.96,-486 389.96,-480 389.96,-480 389.96,-468 389.96,-468 389.96,-462 395.96,-456 401.96,-456 401.96,-456 431.96,-456 431.96,-456 437.96,-456 443.96,-462 443.96,-468 443.96,-468 443.96,-480 443.96,-480 443.96,-486 437.96,-492 431.96,-492"/>
+<text text-anchor="middle" x="416.96" y="-470.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Start</text>
+</g>
+
+<g id="node2" class="node">
+
+<polygon fill="#313244" stroke="#b4befe" stroke-width="1.6" points="459.96,-425 373.96,-425 373.96,-389 459.96,-389 459.96,-425"/>
+<text text-anchor="middle" x="416.96" y="-410.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">summe = 0</text>
+<text text-anchor="middle" x="416.96" y="-397.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">anzahl = 0</text>
+</g>
+
+<g id="edge1" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M416.96,-455.92C416.96,-448.81 416.96,-440.42 416.96,-432.66"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="419.41,-432.19 416.96,-425.19 414.51,-432.19 419.41,-432.19"/>
+</g>
+
+<g id="node3" class="node">
+
+<polygon fill="#313244" stroke="#89b4fa" stroke-width="1.6" points="505.36,-358 364.74,-358 328.56,-322 469.19,-322 505.36,-358"/>
+<text text-anchor="middle" x="416.96" y="-336.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Lies Integer x</text>
+</g>
+
+<g id="edge2" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M416.96,-388.92C416.96,-381.81 416.96,-373.42 416.96,-365.66"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="419.41,-365.19 416.96,-358.19 414.51,-365.19 419.41,-365.19"/>
+</g>
+
+<g id="node4" class="node">
+
+<polygon fill="#313244" stroke="#fab387" stroke-width="1.6" points="366.96,-291 305.34,-273 366.96,-255 428.58,-273 366.96,-291"/>
+<text text-anchor="middle" x="366.96" y="-269.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">x == 0 ?</text>
+</g>
+
+<g id="edge3" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M403.82,-321.92C397.18,-313.28 389.08,-302.75 382.16,-293.76"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="384.03,-292.17 377.82,-288.11 380.14,-295.16 384.03,-292.17"/>
+</g>
+
+<g id="node5" class="node">
+
+<polygon fill="#313244" stroke="#b4befe" stroke-width="1.6" points="537.96,-213 395.96,-213 395.96,-177 537.96,-177 537.96,-213"/>
+<text text-anchor="middle" x="466.96" y="-198.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">summe = summe + x</text>
+<text text-anchor="middle" x="466.96" y="-185.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">anzahl = anzahl + 1</text>
+</g>
+
+<g id="edge4" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M382.87,-259.6C394.27,-250.74 410.01,-238.57 423.96,-228 428.45,-224.6 433.21,-221.02 437.87,-217.54"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="439.55,-219.35 443.7,-213.2 436.62,-215.42 439.55,-219.35"/>
+<text text-anchor="middle" x="435.96" y="-231.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">nein</text>
+</g>
+
+<g id="node6" class="node">
+
+<polygon fill="#313244" stroke="#fab387" stroke-width="1.6" points="290.96,-213 210.78,-195 290.96,-177 371.15,-195 290.96,-213"/>
+<text text-anchor="middle" x="290.96" y="-191.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">anzahl &gt; 0 ?</text>
+</g>
+
+<g id="edge6" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M353.72,-258.76C341.71,-246.75 323.85,-228.88 310.25,-215.28"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="311.76,-213.33 305.08,-210.12 308.3,-216.8 311.76,-213.33"/>
+<text text-anchor="middle" x="338.96" y="-231.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">ja</text>
+</g>
+
+<g id="edge5" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M463.34,-213.14C459.03,-232.41 451.1,-264.49 440.96,-291 437.9,-298.99 433.95,-307.43 430.14,-314.97"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="427.75,-314.25 426.7,-321.59 432.1,-316.51 427.75,-314.25"/>
+</g>
+
+<g id="node7" class="node">
+
+<polygon fill="#313244" stroke="#89b4fa" stroke-width="1.6" points="279.89,-135 57.3,-135 0.04,-67 222.63,-67 279.89,-135"/>
+<text text-anchor="middle" x="139.96" y="-104.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Gib summe und</text>
+<text text-anchor="middle" x="139.96" y="-91.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">summe / anzahl aus</text>
+</g>
+
+<g id="edge7" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M270.28,-181.4C252.26,-170.42 225.2,-153.94 200.4,-138.83"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="201.41,-136.57 194.15,-135.02 198.86,-140.75 201.41,-136.57"/>
+<text text-anchor="middle" x="242.96" y="-153.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">ja</text>
+</g>
+
+<g id="node8" class="node">
+
+<polygon fill="#313244" stroke="#89b4fa" stroke-width="1.6" points="579.34,-119 360.8,-119 304.58,-83 523.12,-83 579.34,-119"/>
+<text text-anchor="middle" x="441.96" y="-97.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Gib &quot;Keine Zahlen&quot; aus</text>
+</g>
+
+<g id="edge8" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M311.64,-181.4C336.37,-166.33 378.14,-140.89 407.72,-122.87"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="409.13,-124.87 413.83,-119.14 406.58,-120.69 409.13,-124.87"/>
+<text text-anchor="middle" x="373.96" y="-153.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">nein</text>
+</g>
+
+<g id="node9" class="node">
+
+<path fill="#313244" stroke="#cba6f7" stroke-width="1.6" d="M304.96,-36C304.96,-36 274.96,-36 274.96,-36 268.96,-36 262.96,-30 262.96,-24 262.96,-24 262.96,-12 262.96,-12 262.96,-6 268.96,0 274.96,0 274.96,0 304.96,0 304.96,0 310.96,0 316.96,-6 316.96,-12 316.96,-12 316.96,-24 316.96,-24 316.96,-30 310.96,-36 304.96,-36"/>
+<text text-anchor="middle" x="289.96" y="-14.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Ende</text>
+</g>
+
+<g id="edge9" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M201.41,-66.82C220.26,-56.64 240.3,-45.82 256.54,-37.05"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="257.8,-39.15 262.79,-33.67 255.47,-34.84 257.8,-39.15"/>
+</g>
+
+<g id="edge10" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M409.73,-82.82C384.34,-69.29 349.07,-50.5 323.38,-36.81"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="324.4,-34.58 317.07,-33.45 322.1,-38.9 324.4,-34.58"/>
+</g>
+</g>
+</svg>

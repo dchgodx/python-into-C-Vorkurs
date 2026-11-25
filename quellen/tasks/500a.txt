@@ -1,0 +1,793 @@
+=== TASK 500-for-1
+tier: 500
+cat: Schleifen
+title: Mastermind
+orig: Mastermind
+skript: 5.3.3 | 5.2.3 | 5.4 | 10.3.1
+terms: Geheimcode|secret code; Rateversuch|guess; Rückmeldung|feedback; Häufigkeitszählung|frequency count
+stdin: 1234\n5678\n4321\n1243\n
+--- desc
+Implementiere **Mastermind**:
+
+- Das Programm legt eine geheime Kombination aus **vier Ziffern** (0–9) fest.
+- Der Spieler rät per Eingabe (z. B. `1234`).
+- Das Programm meldet:
+  1. wie viele Ziffern an der **richtigen Stelle** stehen (*schwarz*),
+  2. wie viele Ziffern zwar vorkommen, aber an der **falschen Stelle** stehen (*weiß*).
+- Wiederhole, bis die Kombination erraten ist, und gib die Anzahl der Versuche aus.
+
+Schreibe die Bewertung als testbare Funktion:
+```cpp
+std::pair<int, int> bewerte(const std::string& geheim, const std::string& versuch);
+```
+
+**Vorsicht bei doppelten Ziffern:** Geheim `1122`, Versuch `2211` → 0 schwarz, 4 weiß. Geheim `1234`, Versuch `1111` → 1 schwarz, 0 weiß.
+
+**Bonus:** Zufällige Geheimzahl; ungültige Eingaben (nicht genau 4 Ziffern) abfangen.
+--- hint Erst schwarz, dann weiß
+Zähle zuerst die exakten Treffer. Für die weißen zählst du **pro Ziffer** (0–9), wie oft sie in den *nicht exakt getroffenen* Stellen von Geheimzahl und Versuch vorkommt – die weißen sind die Summe der Minima.
+--- hint Zählarray
+`std::array<int, 10> anzahl_geheim{};` – Index ist die Ziffer: `anzahl_geheim[c - '0']++`.
+--- scaffold
+#include <array>
+#include <cassert>
+#include <iostream>
+#include <string>
+#include <utility>
+
+std::pair<int, int> bewerte(const std::string& geheim, const std::string& versuch) {
+    // TODO
+    return {0, 0};
+}
+
+int main() {
+    assert(bewerte("1234", "1234") == std::make_pair(4, 0));
+    assert(bewerte("1234", "4321") == std::make_pair(0, 4));
+    assert(bewerte("1122", "2211") == std::make_pair(0, 4));
+    assert(bewerte("1234", "1111") == std::make_pair(1, 0));
+    assert(bewerte("1234", "1243") == std::make_pair(2, 2));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+Siehe `assert`s im Code-Gerüst.
+--- solution
+#include <algorithm>
+#include <array>
+#include <cassert>
+#include <cctype>
+#include <iostream>
+#include <string>
+#include <utility>
+
+std::pair<int, int> bewerte(const std::string& geheim, const std::string& versuch) {
+    int schwarz = 0;
+    std::array<int, 10> rest_geheim{};
+    std::array<int, 10> rest_versuch{};
+    for(std::size_t i = 0; i < geheim.size(); i++) {
+        if(geheim[i] == versuch[i]) {
+            schwarz++;
+        } else {
+            rest_geheim[geheim[i] - '0']++;
+            rest_versuch[versuch[i] - '0']++;
+        }
+    }
+    int weiss = 0;
+    for(std::size_t z = 0; z < 10; z++) {
+        weiss += std::min(rest_geheim[z], rest_versuch[z]);
+    }
+    return {schwarz, weiss};
+}
+
+bool ist_gueltig(const std::string& s) {
+    return s.size() == 4 && std::all_of(s.begin(), s.end(), [](char c) {
+        return std::isdigit(static_cast<unsigned char>(c));
+    });
+}
+
+int main() {
+    assert(bewerte("1234", "1234") == std::make_pair(4, 0));
+    assert(bewerte("1234", "4321") == std::make_pair(0, 4));
+    assert(bewerte("1122", "2211") == std::make_pair(0, 4));
+    assert(bewerte("1234", "1111") == std::make_pair(1, 0));
+    assert(bewerte("1234", "1243") == std::make_pair(2, 2));
+
+    const std::string geheim = "1243";
+    std::string versuch;
+    int versuche = 0;
+    while(std::cout << "Dein Tipp: " && std::cin >> versuch) {
+        if(!ist_gueltig(versuch)) {
+            std::cout << "Bitte genau 4 Ziffern!" << std::endl;
+            continue;
+        }
+        versuche++;
+        auto [schwarz, weiss] = bewerte(geheim, versuch);
+        std::cout << schwarz << " richtig platziert, " << weiss << " falsch platziert" << std::endl;
+        if(schwarz == 4) {
+            std::cout << "Geknackt nach " << versuche << " Versuchen!" << std::endl;
+            break;
+        }
+    }
+}
+
+=== TASK 500-for-2
+tier: 500
+cat: Schleifen
+title: Mit alten Griechen sieben
+orig: Mit alten Griechen sieben
+skript: 2.2.1 | 2.1 | 5.2.3 | 5.4
+terms: Primzahl|prime number; Sieb des Eratosthenes|sieve of Eratosthenes; Laufzeitanalyse|runtime analysis; Standardargument|default argument
+--- desc
+Schreibe `std::vector<int> prim(int max = 100)`, die alle Primzahlen ≤ `max` zurückgibt – mit dem **Sieb des Eratosthenes**:
+
+1. Lege ein `std::vector<bool> ist_prim(max + 1, true)` an; 0 und 1 sind keine Primzahlen.
+2. Für jede Zahl `p` ab 2, die noch als prim markiert ist: Streiche alle Vielfachen `p*p, p*p + p, …`.
+3. Was übrig bleibt, sind Primzahlen.
+
+**Vergleich mit dem Skript:** Abschnitt 2.2.1 analysiert einfache **Primzahltester** (eine Zahl prüfen). Wann lohnt sich das Sieb? Miss die Laufzeit beider Ansätze für `max = 1'000'000` mit `<chrono>`.
+--- hint Warum ab p*p?
+Kleinere Vielfache `k*p` mit `k < p` wurden schon beim Sieben mit `k` gestrichen.
+--- hint Warum bis √max?
+Ist `p*p > max`, gibt es nichts mehr zu streichen – die äußere Schleife kann `while(p * p <= max)` lauten.
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <vector>
+
+std::vector<int> prim(int max = 100) {
+    // TODO
+    return {};
+}
+
+int main() {
+    assert(prim().size() == 25);
+    assert((prim(20) == std::vector<int>{2, 3, 5, 7, 11, 13, 17, 19}));
+    assert(prim(1).empty());
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert(prim().size() == 25);           // 25 Primzahlen bis 100
+assert((prim(20) == std::vector<int>{2, 3, 5, 7, 11, 13, 17, 19}));
+assert(prim(1).empty());
+```
+--- solution
+#include <cassert>
+#include <chrono>
+#include <iostream>
+#include <vector>
+
+std::vector<int> prim(int max = 100) {
+    std::vector<int> primzahlen;
+    if(max < 2) {
+        return primzahlen;
+    }
+    std::vector<bool> ist_prim(static_cast<std::size_t>(max) + 1, true);
+    ist_prim[0] = ist_prim[1] = false;
+    for(long long p = 2; p * p <= max; p++) {
+        if(ist_prim[static_cast<std::size_t>(p)]) {
+            for(long long v = p * p; v <= max; v += p) {
+                ist_prim[static_cast<std::size_t>(v)] = false;
+            }
+        }
+    }
+    for(int z = 2; z <= max; z++) {
+        if(ist_prim[static_cast<std::size_t>(z)]) {
+            primzahlen.push_back(z);
+        }
+    }
+    return primzahlen;
+}
+
+// Einfacher Primzahltester (vgl. Skript 2.2.1): Probedivision bis sqrt(n)
+bool ist_primzahl(int n) {
+    if(n < 2) {
+        return false;
+    }
+    for(int t = 2; static_cast<long long>(t) * t <= n; t++) {
+        if(n % t == 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+int main() {
+    assert(prim().size() == 25);
+    assert((prim(20) == std::vector<int>{2, 3, 5, 7, 11, 13, 17, 19}));
+    assert(prim(1).empty());
+
+    const int grenze = 1'000'000;
+    auto t0 = std::chrono::steady_clock::now();
+    std::size_t sieb = prim(grenze).size();
+    auto t1 = std::chrono::steady_clock::now();
+    std::size_t einzeln = 0;
+    for(int n = 0; n <= grenze; n++) {
+        if(ist_primzahl(n)) {
+            einzeln++;
+        }
+    }
+    auto t2 = std::chrono::steady_clock::now();
+    assert(sieb == einzeln);
+    using ms = std::chrono::milliseconds;
+    std::cout << sieb << " Primzahlen. Sieb: " << std::chrono::duration_cast<ms>(t1 - t0).count()
+              << " ms, Einzeltests: " << std::chrono::duration_cast<ms>(t2 - t1).count() << " ms" << std::endl;
+}
+
+=== TASK 500-lis-1
+tier: 500
+cat: Listen
+title: Was ist unsere größte Gemeinsamkeit?
+orig: Was ist unsere größte Gemeinsamkeit
+skript: 2.2.2 | 1.2.1 | 5.2.3 | 5.4.2
+terms: größter gemeinsamer Teiler|greatest common divisor (gcd); kleinstes gemeinsames Vielfaches|least common multiple (lcm); euklidischer Algorithmus|Euclidean algorithm; Zwischenergebnis|intermediate result
+--- desc
+Schreibe `long long ggt(long long a, long long b)` mit dem **euklidischen Algorithmus** (Skript 2.2.2 analysiert genau diesen!). Die Zwischenergebnisse (die Reste) sollen in einem `std::vector` gespeichert werden; zurückgegeben wird nur der ggT.
+
+Optional kannst du die Zwischenergebnisse über einen **Referenzparameter** nach außen geben:
+`long long ggt(long long a, long long b, std::vector<long long>& reste)`.
+
+**Zu beachten:**
+- Was passiert, wenn `a < b`?
+- Was bei negativen Zahlen? (In C++ kann `%` negative Ergebnisse liefern!)
+- Und bei `ggt(0, 0)`?
+
+**Bonus:** `long long kgv(long long a, long long b)` über den ggT. Vergleiche mit `std::gcd`/`std::lcm` aus `<numeric>`.
+--- hint Algorithmus
+```
+solange b != 0:
+    rest = a % b
+    a = b
+    b = rest
+ergebnis: a
+```
+--- hint Zusammenhang kgV
+ggT(a, b) · kgV(a, b) = |a · b|. Teile **vor** dem Multiplizieren, um Überläufe zu vermeiden: `a / ggt(a, b) * b`.
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <numeric>
+#include <vector>
+
+long long ggt(long long a, long long b, std::vector<long long>& reste) {
+    // TODO
+    return 0;
+}
+
+int main() {
+    std::vector<long long> reste;
+    assert(ggt(1071, 462, reste) == 21);
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+std::vector<long long> reste;
+assert(ggt(1071, 462, reste) == 21);   // reste: 147, 21, 0
+assert(ggt(462, 1071, reste) == 21);   // a < b: ein Schritt mehr
+assert(ggt(-12, 18, reste) == 6);
+assert(kgv(4, 6) == 12);
+```
+--- solution
+#include <cassert>
+#include <cstdlib>
+#include <iostream>
+#include <numeric>
+#include <vector>
+
+long long ggt(long long a, long long b, std::vector<long long>& reste) {
+    reste.clear();
+    a = std::llabs(a);   // ggT ist fuer Betraege definiert
+    b = std::llabs(b);
+    while(b != 0) {
+        long long rest = a % b;
+        reste.push_back(rest);
+        a = b;
+        b = rest;
+    }
+    return a;  // ggt(0, 0) == 0 per Konvention
+}
+
+long long ggt(long long a, long long b) {
+    std::vector<long long> ignoriert;
+    return ggt(a, b, ignoriert);
+}
+
+long long kgv(long long a, long long b) {
+    if(a == 0 || b == 0) {
+        return 0;
+    }
+    return std::llabs(a / ggt(a, b) * b);
+}
+
+int main() {
+    std::vector<long long> reste;
+    assert(ggt(1071, 462, reste) == 21);
+    assert((reste == std::vector<long long>{147, 21, 0}));
+    assert(ggt(462, 1071, reste) == 21);   // erster Schritt vertauscht a und b
+    assert(reste.size() == 4);
+    assert(ggt(-12, 18, reste) == 6);
+    assert(ggt(0, 0) == 0);
+    assert(kgv(4, 6) == 12);
+    assert(std::gcd(1071, 462) == 21 && std::lcm(4, 6) == 12);
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 500-cmp-1
+tier: 500
+cat: Comprehensions → Algorithmen
+title: Matrix in einem Ausdruck
+orig: List-Comprehension
+skript: 14.5.1 | 5.2.4 | 5.6 | 10.2.2
+terms: sofort aufgerufener Lambda-Ausdruck|immediately invoked lambda expression (IILE); bool nach int|bool to int; Initialisierung|initialization; Konstante|constant (const)
+--- desc
+Erzeuge diese 5×5-Matrix als `const std::vector<std::vector<int>>` – in **einem einzigen Initialisierungsausdruck** (wie eine verschachtelte List-Comprehension):
+
+```
+0 0 1 0 0
+0 0 1 0 0
+1 1 1 1 1
+0 0 1 0 0
+0 0 1 0 0
+```
+
+Weil die Variable `const` ist, kannst du sie nicht erst leer anlegen und danach befüllen. Der C++-Trick: ein **sofort aufgerufener Lambda-Ausdruck** (*IILE*, Skript 14.5.1):
+
+```cpp
+const auto matrix = [] {
+    std::vector<std::vector<int>> m;
+    // ... befüllen ...
+    return m;
+}();   // <- die () rufen das Lambda sofort auf
+```
+
+**Bonus:** Mache die Größe zu einer Variablen `n` (ungerade) und fange sie im Lambda mit `[n]` ein.
+--- hint Bedingung
+Wie im Python-Tipp: `static_cast<int>(zeile == 2 || spalte == 2)` – `true` wird zu `1`, `false` zu `0`.
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <vector>
+
+int main() {
+    const auto matrix = [] {
+        std::vector<std::vector<int>> m;
+        // TODO
+        return m;
+    }();
+
+    for(const auto& zeile : matrix) {
+        for(const auto& x : zeile) {
+            std::cout << x << ' ';
+        }
+        std::cout << std::endl;
+    }
+}
+--- tests
+```cpp
+assert(matrix[2] == std::vector<int>(5, 1));
+assert(matrix[0][2] == 1 && matrix[0][0] == 0);
+```
+--- solution
+#include <cassert>
+#include <iostream>
+#include <vector>
+
+int main() {
+    int n = 5;  // nicht const -> muss eingefangen werden
+    const auto matrix = [n] {
+        std::vector<std::vector<int>> m(n, std::vector<int>(n));
+        for(int zeile = 0; zeile < n; zeile++) {
+            for(int spalte = 0; spalte < n; spalte++) {
+                m[zeile][spalte] = static_cast<int>(zeile == n / 2 || spalte == n / 2);
+            }
+        }
+        return m;
+    }();
+
+    assert(matrix[2] == std::vector<int>(5, 1));
+    assert(matrix[0][2] == 1 && matrix[0][0] == 0);
+    for(const auto& zeile : matrix) {
+        for(const auto& x : zeile) {
+            std::cout << x << ' ';
+        }
+        std::cout << std::endl;
+    }
+}
+
+=== TASK 500-cmp-2
+tier: 500
+cat: Comprehensions → Algorithmen
+title: Buchstaben zählen
+orig: Dict-Comprehension
+skript: 10.3.7 | 10.3.9 | 2.1 | 14.5.1
+terms: Häufigkeitsverteilung|frequency distribution; Zeichen|character; Laufzeitkomplexität|time complexity; Algorithmus|algorithm
+--- desc
+Zähle für diesen Blindtext, wie oft jeder Buchstabe vorkommt (Leerzeichen und Satzzeichen nicht zählen):
+
+```cpp
+const std::string text =
+    "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod "
+    "tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, "
+    "quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.";
+```
+
+1. **„Python-Style“ nachgebaut:** Für jeden Buchstaben `std::count(text.begin(), text.end(), c)` aufrufen und in eine `std::map<char, int>` schreiben – so wie es die Python-Dict-Comprehension mit `text.count(buchstabe)` macht.
+2. **Effizient:** Ein einziger Durchlauf mit `haeufigkeit[c]++`.
+3. **Analyse:** Welche Laufzeit haben 1 und 2 in Abhängigkeit von der Textlänge n (Skript Kapitel 2)? Miss beide für einen 30-fach wiederholten Text.
+
+**Bonus:** Gib die fünf häufigsten Buchstaben aus (Tipp: Paare in einen `std::vector` kopieren und mit `std::sort` + Lambda nach Häufigkeit sortieren).
+--- hint Nur Buchstaben
+`std::isalpha(static_cast<unsigned char>(c))` und vorher `std::tolower`, damit `L` und `l` zusammen zählen.
+--- scaffold
+#include <algorithm>
+#include <cctype>
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    const std::string text =
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod "
+        "tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, "
+        "quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.";
+    // TODO
+}
+--- tests
+Beide Varianten liefern dieselbe Map. Häufigster Buchstabe: `i` (23×), dann `e` und `o` (je 18), `a` und `t` (je 15).
+--- solution
+#include <algorithm>
+#include <cassert>
+#include <cctype>
+#include <chrono>
+#include <iostream>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+
+std::string normalisiere(const std::string& text) {
+    std::string nur_buchstaben;
+    for(const auto& c : text) {
+        auto u = static_cast<unsigned char>(c);
+        if(std::isalpha(u)) {
+            nur_buchstaben += static_cast<char>(std::tolower(u));
+        }
+    }
+    return nur_buchstaben;
+}
+
+// Variante 1: fuer jedes Zeichen den ganzen Text zaehlen -> Theta(n^2)
+std::map<char, int> zaehle_langsam(const std::string& t) {
+    std::map<char, int> h;
+    for(const auto& c : t) {
+        h[c] = static_cast<int>(std::count(t.begin(), t.end(), c));
+    }
+    return h;
+}
+
+// Variante 2: ein Durchlauf -> Theta(n log k), k = Alphabetgroesse (also praktisch linear)
+std::map<char, int> zaehle_schnell(const std::string& t) {
+    std::map<char, int> h;
+    for(const auto& c : t) {
+        h[c]++;
+    }
+    return h;
+}
+
+int main() {
+    const std::string text =
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod "
+        "tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, "
+        "quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.";
+    const std::string t = normalisiere(text);
+    assert(zaehle_langsam(t) == zaehle_schnell(t));
+
+    auto h = zaehle_schnell(t);
+    std::vector<std::pair<char, int>> sortiert(h.begin(), h.end());
+    std::sort(sortiert.begin(), sortiert.end(), [](const auto& a, const auto& b) {
+        return a.second > b.second;
+    });
+    for(std::size_t i = 0; i < 5; i++) {
+        std::cout << sortiert[i].first << ": " << sortiert[i].second << std::endl;
+    }
+
+    std::string lang;
+    for(int i = 0; i < 30; i++) {
+        lang += t;
+    }
+    auto t0 = std::chrono::steady_clock::now();
+    zaehle_langsam(lang);
+    auto t1 = std::chrono::steady_clock::now();
+    zaehle_schnell(lang);
+    auto t2 = std::chrono::steady_clock::now();
+    using us = std::chrono::microseconds;
+    std::cout << "langsam: " << std::chrono::duration_cast<us>(t1 - t0).count() << " us, schnell: "
+              << std::chrono::duration_cast<us>(t2 - t1).count() << " us" << std::endl;
+}
+
+=== TASK 500-cmp-3
+tier: 500
+cat: Comprehensions → Algorithmen
+title: 1×1 in einem Ausdruck
+orig: Dict-Comprehension 2
+skript: 14.5.1 | 10.3.7 | 14.1.12
+terms: Lambda-Ausdruck|lambda expression; Unveränderlichkeit|immutability; Nachschlagetabelle|lookup table
+--- desc
+Löse die Aufgabe „Kleines Map-1×1“ (200 Punkte) so, dass die verschachtelte Map
+```cpp
+const std::map<int, std::map<int, int>> einmaleins = ...;
+```
+**`const`** ist und in **einem Ausdruck** initialisiert wird – mit einem sofort aufgerufenen Lambda.
+
+**Zusatz:** Schreibe eine zweite Variante als Funktion `std::map<int, std::map<int, int>> baue_tabelle(int bis)`. Welche Variante findest du lesbarer?
+
+**Nachdenkfrage:** Warum kannst du auf die `const` Map nicht mit `einmaleins[3][4]` zugreifen, wohl aber mit `einmaleins.at(3).at(4)`?
+--- hint const und operator[]
+`operator[]` fügt fehlende Schlüssel ein – das ist auf einem `const`-Objekt verboten. Deshalb gibt es diese Überladung für `const std::map` gar nicht.
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <map>
+
+int main() {
+    const std::map<int, std::map<int, int>> einmaleins = [] {
+        std::map<int, std::map<int, int>> m;
+        // TODO
+        return m;
+    }();
+    assert(einmaleins.at(7).at(8) == 56);
+}
+--- tests
+`einmaleins.at(7).at(8) == 56`, `einmaleins.size() == 10`, jede Reihe hat 10 Einträge.
+--- solution
+#include <cassert>
+#include <iostream>
+#include <map>
+
+std::map<int, std::map<int, int>> baue_tabelle(int bis) {
+    std::map<int, std::map<int, int>> m;
+    for(int a = 1; a <= bis; a++) {
+        for(int b = 1; b <= bis; b++) {
+            m[a][b] = a * b;
+        }
+    }
+    return m;
+}
+
+int main() {
+    const std::map<int, std::map<int, int>> einmaleins = [] {
+        std::map<int, std::map<int, int>> m;
+        for(int a = 1; a <= 10; a++) {
+            for(int b = 1; b <= 10; b++) {
+                m[a][b] = a * b;
+            }
+        }
+        return m;
+    }();
+    assert(einmaleins.at(7).at(8) == 56);
+    assert(einmaleins.size() == 10);
+    for(const auto& [reihe, werte] : einmaleins) {
+        assert(werte.size() == 10);
+        (void)reihe;
+    }
+    assert(baue_tabelle(10) == einmaleins);
+    // einmaleins[3][4];  // Compilerfehler: kein operator[] fuer const std::map
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 500-cmp-4
+tier: 500
+cat: Comprehensions → Algorithmen
+title: Buchstaben pro Wort
+orig: Dict-Comprehension 3
+skript: 10.3.7 | 5.3.4 | 14.5.1 | 5.4.2
+terms: verschachtelte Abbildung|nested map; aggregieren|aggregate; Groß-/Kleinschreibung|case; Maximum|maximum
+--- desc
+1. Erstelle eine Liste von Wörtern und daraus eine `std::map<std::string, std::map<char, int>>`, die jedes Wort auf die Häufigkeit seiner Buchstaben abbildet:
+   `{"Ball", "Fall"}` → `"Ball" → {B:1, a:1, l:2}`, `"Fall" → {F:1, a:1, l:2}`
+2. Unterscheide **nicht** zwischen Groß- und Kleinbuchstaben.
+3. Erzeuge aus der Map von 1/2 eine neue `std::map<char, int>` mit der **Gesamthäufigkeit** aller Buchstaben über alle Wörter.
+   *(Achtung: Das Beispiel im Python-Original behauptet `l: 3` – richtig ist `l: 4`. Dein Test sollte das bemerken!)*
+4. Finde den insgesamt häufigsten Buchstaben (`std::ranges::max_element` mit **Projektion** oder Vergleichs-Lambda).
+--- hint Projektion (C++20)
+```cpp
+auto it = std::ranges::max_element(gesamt, {}, &std::pair<const char, int>::second);
+```
+Das dritte Argument sagt: „vergleiche nach `.second`“.
+--- scaffold
+#include <algorithm>
+#include <cassert>
+#include <cctype>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> woerter = {"Ball", "Fall"};
+    // TODO 1-4
+}
+--- tests
+```cpp
+assert(pro_wort.at("Ball").at('l') == 2);
+assert(gesamt.at('l') == 4 && gesamt.at('a') == 2 && gesamt.at('b') == 1);
+// haeufigster Buchstabe: 'l'
+```
+--- solution
+#include <algorithm>
+#include <cassert>
+#include <cctype>
+#include <iostream>
+#include <map>
+#include <ranges>
+#include <string>
+#include <vector>
+
+std::map<char, int> buchstaben(const std::string& wort, bool ignoriere_gross) {
+    std::map<char, int> h;
+    for(const auto& c : wort) {
+        char k = ignoriere_gross ? static_cast<char>(std::tolower(static_cast<unsigned char>(c))) : c;
+        h[k]++;
+    }
+    return h;
+}
+
+int main() {
+    std::vector<std::string> woerter = {"Ball", "Fall"};
+
+    // 1
+    std::map<std::string, std::map<char, int>> exakt;
+    for(const auto& w : woerter) {
+        exakt[w] = buchstaben(w, false);
+    }
+    assert(exakt.at("Ball").at('B') == 1 && exakt.at("Ball").at('l') == 2);
+
+    // 2
+    std::map<std::string, std::map<char, int>> pro_wort;
+    for(const auto& w : woerter) {
+        pro_wort[w] = buchstaben(w, true);
+    }
+    assert(pro_wort.at("Ball").at('l') == 2);
+
+    // 3
+    std::map<char, int> gesamt;
+    for(const auto& [wort, haeufigkeit] : pro_wort) {
+        for(const auto& [c, n] : haeufigkeit) {
+            gesamt[c] += n;
+        }
+    }
+    assert(gesamt.at('l') == 4 && gesamt.at('a') == 2 && gesamt.at('b') == 1);
+
+    // 4
+    auto it = std::ranges::max_element(gesamt, {}, &std::pair<const char, int>::second);
+    std::cout << "Haeufigster Buchstabe: " << it->first << " (" << it->second << "x)" << std::endl;
+}
+
+=== TASK 500-mod-1
+tier: 500
+cat: Module & Bibliotheken
+title: Schnell sein wie NumPy
+orig: SCHNELL SEIN WIE NUMPY
+skript: 4.2 | 4.3.3 | 11.2.5 | 11.2.6 | 2.1 | A.2
+terms: Speicherlayout|memory layout; zusammenhängender Speicher|contiguous memory; Cache|cache; Optimierungsstufe|optimization level; Zeilenhauptordnung|row-major order
+--- desc
+NumPy ist schnell, weil es Zahlen **zusammenhängend im Speicher** ablegt und in kompiliertem C/C++ rechnet. In C++ hast du das direkt – aber auch hier macht das **Speicherlayout** (Skript 4.2, 11.2.5) einen Unterschied.
+
+**Aufgabe 1:** Schreibe `std::vector<double> zufall_summe_42(std::size_t n)`, die `n` Zufallszahlen liefert, deren Summe genau 42 ergibt (bis auf Rundungsfehler).
+
+**Aufgabe 2 – Performance:**
+a) `double mittelwert_verschachtelt(std::size_t n, std::size_t m)`: erzeugt einen `std::vector<std::vector<double>>` aus `n` Zeilen mit je `m` Zufallszahlen und berechnet den Durchschnitt aller Einträge.
+b) `double mittelwert_flach(std::size_t n, std::size_t m)`: dasselbe mit **einem** `std::vector<double>` der Größe `n*m` (Index `zeile * m + spalte`, wie NumPy intern).
+c) Miss beide mit `<chrono>` für verschiedene Größen. Kompiliere einmal mit `-O0` und einmal mit `-O2` (Skript A.2). Was fällt dir auf?
+
+**Bonus:** Durchlaufe die flache Matrix einmal zeilenweise und einmal **spaltenweise**. Warum ist spaltenweise langsamer? (Stichwort: Cache)
+--- hint Summe 42
+Erzeuge `n` Zufallszahlen in `[0, 1)`, berechne ihre Summe `s` und multipliziere jede mit `42 / s`.
+--- hint Zufallszahlen in [0, 1)
+`std::uniform_real_distribution<double> verteilung(0.0, 1.0);`
+--- scaffold
+#include <chrono>
+#include <iostream>
+#include <numeric>
+#include <random>
+#include <vector>
+
+std::vector<double> zufall_summe_42(std::size_t n) {
+    // TODO
+    return {};
+}
+
+double mittelwert_verschachtelt(std::size_t n, std::size_t m) {
+    // TODO
+    return 0.0;
+}
+
+double mittelwert_flach(std::size_t n, std::size_t m) {
+    // TODO
+    return 0.0;
+}
+
+int main() {
+    // TODO: messen
+}
+--- tests
+`std::accumulate(v.begin(), v.end(), 0.0)` für `zufall_summe_42(1000)` ist `42 ± 1e-9`. Beide Mittelwerte liegen nahe `0.5`.
+--- solution
+#include <cassert>
+#include <chrono>
+#include <cmath>
+#include <iostream>
+#include <numeric>
+#include <random>
+#include <vector>
+
+std::mt19937 gen(12345);
+std::uniform_real_distribution<double> null_bis_eins(0.0, 1.0);
+
+std::vector<double> zufall_summe_42(std::size_t n) {
+    std::vector<double> v(n);
+    for(auto& x : v) {
+        x = null_bis_eins(gen);
+    }
+    double s = std::accumulate(v.begin(), v.end(), 0.0);
+    for(auto& x : v) {
+        x *= 42.0 / s;
+    }
+    return v;
+}
+
+double mittelwert_verschachtelt(std::size_t n, std::size_t m) {
+    std::vector<std::vector<double>> matrix(n, std::vector<double>(m));
+    for(auto& zeile : matrix) {
+        for(auto& x : zeile) {
+            x = null_bis_eins(gen);
+        }
+    }
+    double summe = 0.0;
+    for(const auto& zeile : matrix) {
+        for(const auto& x : zeile) {
+            summe += x;
+        }
+    }
+    return summe / static_cast<double>(n * m);
+}
+
+double mittelwert_flach(std::size_t n, std::size_t m) {
+    std::vector<double> matrix(n * m);   // ein zusammenhaengender Block
+    for(auto& x : matrix) {
+        x = null_bis_eins(gen);
+    }
+    return std::accumulate(matrix.begin(), matrix.end(), 0.0) / static_cast<double>(n * m);
+}
+
+template <typename F>
+long long miss_ms(F f) {
+    auto t0 = std::chrono::steady_clock::now();
+    f();
+    auto t1 = std::chrono::steady_clock::now();
+    return std::chrono::duration_cast<std::chrono::milliseconds>(t1 - t0).count();
+}
+
+int main() {
+    auto v = zufall_summe_42(1000);
+    assert(std::abs(std::accumulate(v.begin(), v.end(), 0.0) - 42.0) < 1e-9);
+
+    for(std::size_t groesse : {100, 1000, 2000}) {
+        double a = 0, b = 0;
+        long long t_versch = miss_ms([&] { a = mittelwert_verschachtelt(groesse, groesse); });
+        long long t_flach = miss_ms([&] { b = mittelwert_flach(groesse, groesse); });
+        std::cout << groesse << "x" << groesse << ": verschachtelt " << t_versch << " ms, flach "
+                  << t_flach << " ms (Mittelwerte " << a << ", " << b << ")" << std::endl;
+    }
+
+    // Bonus: Zugriffsreihenfolge
+    const std::size_t n = 2000;
+    std::vector<double> flach(n * n, 1.0);
+    double s1 = 0, s2 = 0;
+    long long zeilenweise = miss_ms([&] {
+        for(std::size_t z = 0; z < n; z++) for(std::size_t s = 0; s < n; s++) s1 += flach[z * n + s];
+    });
+    long long spaltenweise = miss_ms([&] {
+        for(std::size_t s = 0; s < n; s++) for(std::size_t z = 0; z < n; z++) s2 += flach[z * n + s];
+    });
+    std::cout << "zeilenweise " << zeilenweise << " ms, spaltenweise " << spaltenweise << " ms" << std::endl;
+}

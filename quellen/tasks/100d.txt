@@ -1,0 +1,1866 @@
+=== TASK 100-str-1
+tier: 100
+cat: Strings
+title: Kundenzufriedenheit
+orig: Kundenzufriedenheit
+skript: 5.2.3 | 10.2.3 | 11.3
+terms: Zeichenkette|string; Teilstring|substring; verketten|concatenate; Großbuchstaben|uppercase; aufteilen|split; ersetzen|replace
+--- desc
+Gegeben: `std::string s = "marcell";`
+
+**Schritt 1:** Hänge `" d'avis"` an (mit `+=` oder `.append()`).
+
+**Schritt 2 – Indizes:** Gib aus
+1. das Zeichen `r`,
+2. nur `marc` (Tipp: `s.substr(start, länge)`),
+3. nur `d'avis`,
+4. nur `c` und `s`.
+
+**Schritt 3 – String-Werkzeuge** (Referenz: cppreference.com, `std::string`):
+1. Gib `MARCELL D'AVIS` aus.
+2. Gib den Index des ersten `c` aus.
+3. Prüfe, ob `s` mit `cyber` beginnt (`starts_with`, C++20).
+4. Prüfe, ob `s` nur Kleinbuchstaben enthält. Vorsicht bei Leerzeichen und `'`!
+5. Erzeuge `{"marcell", "d'avis"}` als `std::vector<std::string>`.
+6. Ersetze alle `l` durch `m`.
+--- hint Großbuchstaben
+`std::toupper` wirkt auf **ein** Zeichen. Für den ganzen String: Schleife mit `char&` oder `std::transform`.
+--- hint Split
+C++ hat kein `split`. Klassisch: `std::istringstream` und `>>` liest Wort für Wort. Oder `find(' ')` + `substr`.
+--- hint Alle Zeichen ersetzen
+`std::replace(s.begin(), s.end(), 'l', 'm');` aus `<algorithm>`.
+--- scaffold
+#include <algorithm>
+#include <cctype>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::string s = "marcell";
+    // TODO
+}
+--- tests
+```
+r | marc | d'avis | c s
+MARCELL D'AVIS
+3
+false
+...
+marcemm d'avis
+```
+--- solution
+#include <algorithm>
+#include <cctype>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::string s = "marcell";
+    s += " d'avis";
+
+    // Schritt 2
+    std::cout << s[2] << " | " << s.substr(0, 4) << " | " << s.substr(8)
+              << " | " << s[3] << ' ' << s.back() << std::endl;
+
+    // Schritt 3.1
+    std::string gross = s;
+    for(char& c : gross) {
+        c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    }
+    std::cout << gross << std::endl;
+    // 3.2
+    std::cout << s.find('c') << std::endl;
+    // 3.3
+    std::cout << std::boolalpha << s.starts_with("cyber") << std::endl;
+    // 3.4: ' ' und '\'' sind keine Kleinbuchstaben -> false
+    bool nur_klein = std::all_of(s.begin(), s.end(), [](char c) {
+        return std::islower(static_cast<unsigned char>(c));
+    });
+    std::cout << nur_klein << std::endl;
+    // 3.5
+    std::vector<std::string> teile;
+    std::istringstream stream(s);
+    std::string wort;
+    while(stream >> wort) {
+        teile.push_back(wort);
+    }
+    std::cout << "{\"" << teile[0] << "\", \"" << teile[1] << "\"}" << std::endl;
+    // 3.6
+    std::string ersetzt = s;
+    std::replace(ersetzt.begin(), ersetzt.end(), 'l', 'm');
+    std::cout << ersetzt << std::endl;
+}
+
+=== TASK 100-str-2
+tier: 100
+cat: Strings
+title: Total tolle Tasks mit total tollen Strings
+orig: Total tolle Tasks mit total tollen Strings
+skript: 5.4.2 | 5.3.3 | 5.2.5
+terms: Leerraum entfernen|trim; Kopie|copy; Referenz|reference; rückwärts|reverse; Wort|word
+--- desc
+Gegeben:
+```cpp
+std::string toller_string = "             total tolle Tage hier im Vorkurs             ";
+```
+Nutze cppreference.com als Nachschlagewerk.
+
+1. Entferne Leerzeichen am Anfang und Ende (Tipp: `find_first_not_of`, `find_last_not_of`). Schreibe dafür eine Funktion `std::string trim(const std::string& s)`.
+2. Füge vorne `"Wir haben "` und hinten `"!"` hinzu.
+3. Ändere den String so, dass der Vorkurs als „total toll“ bezeichnet wird.
+4. Ersetze `toll` durch ein eigenes Adjektiv (gern auch negativ).
+5. Ersetze alle kleinen `t` durch `T`.
+6. Gib den String in Großbuchstaben aus, **ohne** die Variable zu verändern. (Stichwort: Kopie vs. Referenz, Skript 5.2.5)
+7. Gib ihn rückwärts aus.
+8. Gib nur jeden zweiten Buchstaben aus.
+9. Gib nur jedes zweite Wort aus.
+10. Gib nur Wörter aus, die mit `t` oder `T` beginnen.
+--- hint Alle Vorkommen ersetzen
+`std::string` hat `replace(pos, länge, neu)`, aber kein „replace all“. Schleife mit `find`:
+```cpp
+std::size_t pos = 0;
+while((pos = s.find(alt, pos)) != std::string::npos) {
+    s.replace(pos, alt.size(), neu);
+    pos += neu.size();
+}
+```
+--- scaffold
+#include <algorithm>
+#include <cctype>
+#include <iostream>
+#include <sstream>
+#include <string>
+
+std::string trim(const std::string& s) {
+    // TODO
+    return s;
+}
+
+int main() {
+    std::string toller_string = "             total tolle Tage hier im Vorkurs             ";
+    // TODO
+}
+--- tests
+```
+1) "total tolle Tage hier im Vorkurs"
+2) "Wir haben total tolle Tage hier im Vorkurs!"
+7) "!sruk..."
+10) total tolle Tage
+```
+--- solution
+#include <algorithm>
+#include <cctype>
+#include <iostream>
+#include <sstream>
+#include <string>
+
+std::string trim(const std::string& s) {
+    std::size_t anfang = s.find_first_not_of(' ');
+    if(anfang == std::string::npos) {
+        return "";
+    }
+    std::size_t ende = s.find_last_not_of(' ');
+    return s.substr(anfang, ende - anfang + 1);
+}
+
+void ersetze_alle(std::string& s, const std::string& alt, const std::string& neu) {
+    std::size_t pos = 0;
+    while((pos = s.find(alt, pos)) != std::string::npos) {
+        s.replace(pos, alt.size(), neu);
+        pos += neu.size();
+    }
+}
+
+int main() {
+    std::string toller_string = "             total tolle Tage hier im Vorkurs             ";
+
+    std::string s = trim(toller_string);                       // 1
+    std::cout << "1) \"" << s << "\"" << std::endl;
+    s = "Wir haben " + s + "!";                                // 2
+    std::cout << "2) \"" << s << "\"" << std::endl;
+    ersetze_alle(s, "im Vorkurs", "im total tollen Vorkurs");  // 3
+    std::cout << "3) " << s << std::endl;
+    std::string s4 = s;                                        // 4
+    ersetze_alle(s4, "toll", "spannend");
+    std::cout << "4) " << s4 << std::endl;
+    std::string s5 = s;                                        // 5
+    std::replace(s5.begin(), s5.end(), 't', 'T');
+    std::cout << "5) " << s5 << std::endl;
+    std::string gross = s;                                     // 6: Kopie!
+    for(char& c : gross) {
+        c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    }
+    std::cout << "6) " << gross << " / Original: " << s << std::endl;
+    std::string rueckwaerts(s.rbegin(), s.rend());             // 7
+    std::cout << "7) \"" << rueckwaerts << "\"" << std::endl;
+    std::cout << "8) ";                                        // 8
+    for(std::size_t i = 0; i < s.size(); i += 2) {
+        std::cout << s[i];
+    }
+    std::cout << std::endl;
+    std::istringstream w9(s);                                  // 9
+    std::string wort;
+    int nr = 0;
+    std::cout << "9) ";
+    while(w9 >> wort) {
+        if(nr % 2 == 0) {
+            std::cout << wort << ' ';
+        }
+        nr++;
+    }
+    std::cout << std::endl;
+    std::istringstream w10(s);                                 // 10
+    std::cout << "10) ";
+    while(w10 >> wort) {
+        if(wort[0] == 't' || wort[0] == 'T') {
+            std::cout << wort << ' ';
+        }
+    }
+    std::cout << std::endl;
+}
+
+=== TASK 100-dic-1
+tier: 100
+cat: Dictionaries (Maps)
+title: Warm werden mit Maps
+orig: Warm werden mit Dictionaries
+skript: 10.2.4 | 10.3.7 | 10.3.9 | 11.3
+terms: geordnete Abbildung|ordered map (std::map); hashende Abbildung|hash map (std::unordered_map); Schlüssel|key; Wert|value; Formatstring|format string (std::format)
+--- desc
+Pythons `dict` entspricht in C++ `std::map` (geordnet, Skript 10.3.7) oder `std::unordered_map` (hashend, 10.3.9).
+
+```cpp
+std::map<std::string, std::string> adj = {{"a", "awesome"}, {"c", "cyber"}};
+```
+
+1. Füge den Schlüssel `"b"` mit einem beschreibenden Wort hinzu.
+2. Gib den Wert zu `"a"` aus und fülle mit Werten aus `adj` den Satz
+   `std::format("Ich bin {}, du bist {}, zusammen sind wir {}!", ...)` (C++20, `<format>`).
+3. Finde heraus, was diese Werkzeuge tun – und was die Python-Entsprechung wäre:
+```cpp
+std::cout << adj.contains("a") << std::endl;            // in
+auto it = adj.find("z");                                 // get
+std::cout << (it != adj.end() ? it->second : "42") << std::endl;
+for(const auto& [k, v] : adj) { std::cout << k << ' '; }  // keys
+for(const auto& [k, v] : adj) { std::cout << v << ' '; }  // values
+std::cout << adj.rbegin()->first << std::endl;          // max
+adj.erase("a");                                          // del
+std::cout << adj["neu"] << "|" << adj.size() << std::endl; // ???
+std::cout << adj.at("gibts_nicht") << std::endl;        // ???
+```
+Was ist der gefährliche Unterschied zwischen `adj["x"]` und `adj.at("x")`?
+--- hint operator[] vs. at
+`adj["neu"]` legt einen **leeren** Eintrag an, wenn der Schlüssel fehlt. `adj.at("neu")` wirft stattdessen `std::out_of_range`.
+--- scaffold
+#include <format>
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, std::string> adj = {{"a", "awesome"}, {"c", "cyber"}};
+    // TODO
+}
+--- tests
+```
+awesome
+Ich bin awesome, du bist brilliant, zusammen sind wir cyber!
+```
+--- solution
+#include <format>
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+
+int main() {
+    std::map<std::string, std::string> adj = {{"a", "awesome"}, {"c", "cyber"}};
+    adj["b"] = "brilliant";  // 1
+
+    std::cout << adj["a"] << std::endl;  // 2
+    std::cout << std::format("Ich bin {}, du bist {}, zusammen sind wir {}!",
+                             adj.at("a"), adj.at("b"), adj.at("c")) << std::endl;
+
+    std::cout << std::boolalpha << adj.contains("a") << std::endl;  // true
+    auto it = adj.find("z");
+    std::cout << (it != adj.end() ? it->second : "42") << std::endl; // 42
+    for(const auto& [k, v] : adj) { std::cout << k << ' '; }
+    std::cout << std::endl;
+    for(const auto& [k, v] : adj) { std::cout << v << ' '; }
+    std::cout << std::endl;
+    std::cout << adj.rbegin()->first << std::endl;  // groesster Schluessel: c
+    adj.erase("a");
+    std::cout << adj["neu"] << "|" << adj.size() << std::endl;  // "" | 3 -> Eintrag angelegt!
+    try {
+        std::cout << adj.at("gibts_nicht") << std::endl;
+    } catch(const std::out_of_range& e) {
+        std::cout << "at() wirft: std::out_of_range" << std::endl;
+    }
+}
+
+=== TASK 100-dic-2
+tier: 100
+cat: Dictionaries (Maps)
+title: Schlüssel durch Eingabe hinzufügen
+orig: Schlüssel durch input hinzufügen
+skript: 10.3.7 | 5.3.2 | 5.3.4
+terms: Benutzereingabe|user input; Schlüssel-Wert-Paar|key-value pair; enthalten sein|contain
+stdin: cyber cyber
+--- desc
+Starte mit einer leeren `std::map<std::string, std::string> meine_map;`
+
+**Teil 1:** Lies nacheinander einen Schlüssel und einen Wert ein, speichere das Paar und gib die ganze Map aus.
+
+**Teil 2:** Danach:
+1. Ist der **Schlüssel** `cyber` enthalten → gib `CYBER` aus.
+2. Ist der **Wert** `cyber` irgendwo enthalten → gib `cyber!` aus.
+3. Sind Schlüssel **und** Wert `cyber` → gib `DOUBLE CYBER!` aus.
+
+Entscheide selbst sinnvoll, wie die Ausgaben kombiniert werden, wenn mehrere Bedingungen zutreffen.
+--- hint Wert suchen
+Für Schlüssel gibt es `contains`. Für **Werte** musst du alle Paare durchlaufen – Laufzeit Θ(n) statt O(log n)!
+--- scaffold
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, std::string> meine_map;
+    // TODO
+}
+--- tests
+Eingabe `cyber cyber` → `DOUBLE CYBER!`; Eingabe `cyber punk` → `CYBER`; Eingabe `hallo cyber` → `cyber!`
+--- solution
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, std::string> meine_map;
+    std::string schluessel, wert;
+    std::cout << "Schluessel: ";
+    std::cin >> schluessel;
+    std::cout << "Wert: ";
+    std::cin >> wert;
+    meine_map[schluessel] = wert;
+
+    for(const auto& [k, v] : meine_map) {
+        std::cout << k << " => " << v << std::endl;
+    }
+
+    bool schluessel_cyber = meine_map.contains("cyber");
+    bool wert_cyber = false;
+    for(const auto& [k, v] : meine_map) {
+        if(v == "cyber") {
+            wert_cyber = true;
+        }
+    }
+
+    if(schluessel_cyber && meine_map.at("cyber") == "cyber") {
+        std::cout << "DOUBLE CYBER!" << std::endl;
+    } else if(schluessel_cyber) {
+        std::cout << "CYBER" << std::endl;
+    } else if(wert_cyber) {
+        std::cout << "cyber!" << std::endl;
+    }
+}
+
+=== TASK 100-dic-3
+tier: 100
+cat: Dictionaries (Maps)
+title: Gotta Catch 'em all!
+orig: Gotta Catch'em all!
+skript: 10.3.7 | 5.3.4 | 10.3.1 | 5.2.5
+terms: zusammenführen|merge; verschachtelter Container|nested container; strukturierte Bindung|structured binding
+stdin: feuer Glurak
+--- desc
+```cpp
+std::map<std::string, std::string> pokemon = {
+    {"feuer", "Glumanda"}, {"wasser", "Shiggy"}, {"pflanze", "Bisasam"}
+};
+```
+
+1. Gib mit range-based for-Schleifen nacheinander (a) alle Schlüssel, (b) alle Werte, (c) alle Paare im Format `feuer, Glumanda` aus.
+2. Gegeben `mehr_pokemon = {{"elektro", "Pikachu"}, {"geist", "Gengar"}, {"stein", "Kleinstein"}}`. Füge die Einträge mit einer Schleife zu `pokemon` hinzu. *(Bonus: `pokemon.merge(...)` oder `insert(begin, end)`)*
+3. Baue daraus `std::map<std::string, std::vector<std::string>> alle_pokemon`, bei dem jeder Wert ein Array ist: `{"feuer": {"Glumanda"}, ...}`.
+4. Erstelle eine eigene Map, in der ein Typ mehrere Pokémon hat, und füge sie in `alle_pokemon` ein (bestehende Arrays verlängern!).
+5. Lies Typ und Pokémon per Eingabe ein und füge sie ein.
+
+**Bonus:** Alle 18 Typen.
+--- hint Praktisch: operator[] legt an
+`alle_pokemon[typ].push_back(name);` funktioniert auch, wenn `typ` noch nicht existiert – dann wird automatisch ein leeres Array angelegt. Hier ist das Verhalten aus „Warm werden mit Maps“ also nützlich.
+--- scaffold
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+int main() {
+    std::map<std::string, std::string> pokemon = {
+        {"feuer", "Glumanda"}, {"wasser", "Shiggy"}, {"pflanze", "Bisasam"}
+    };
+    // TODO
+}
+--- tests
+Nach Eingabe `feuer Glurak` enthält `alle_pokemon["feuer"]` u. a. `Glumanda` und `Glurak`.
+--- solution
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+void drucke(const std::map<std::string, std::vector<std::string>>& m) {
+    for(const auto& [typ, namen] : m) {
+        std::cout << typ << ":";
+        for(const auto& n : namen) {
+            std::cout << ' ' << n;
+        }
+        std::cout << std::endl;
+    }
+}
+
+int main() {
+    std::map<std::string, std::string> pokemon = {
+        {"feuer", "Glumanda"}, {"wasser", "Shiggy"}, {"pflanze", "Bisasam"}
+    };
+
+    // 1
+    for(const auto& [typ, name] : pokemon) { std::cout << typ << ' '; }
+    std::cout << std::endl;
+    for(const auto& [typ, name] : pokemon) { std::cout << name << ' '; }
+    std::cout << std::endl;
+    for(const auto& [typ, name] : pokemon) { std::cout << typ << ", " << name << std::endl; }
+
+    // 2
+    std::map<std::string, std::string> mehr_pokemon = {
+        {"elektro", "Pikachu"}, {"geist", "Gengar"}, {"stein", "Kleinstein"}
+    };
+    for(const auto& [typ, name] : mehr_pokemon) {
+        pokemon[typ] = name;
+    }
+
+    // 3
+    std::map<std::string, std::vector<std::string>> alle_pokemon;
+    for(const auto& [typ, name] : pokemon) {
+        alle_pokemon[typ] = {name};
+    }
+
+    // 4
+    std::map<std::string, std::vector<std::string>> noch_mehr = {
+        {"wasser", {"Garados", "Lapras"}}, {"drache", {"Dratini", "Dragoran"}}
+    };
+    for(const auto& [typ, namen] : noch_mehr) {
+        for(const auto& n : namen) {
+            alle_pokemon[typ].push_back(n);
+        }
+    }
+
+    // 5
+    std::string typ, name;
+    std::cout << "Typ und Pokemon: ";
+    if(std::cin >> typ >> name) {
+        alle_pokemon[typ].push_back(name);
+    }
+    std::cout << std::endl;
+    drucke(alle_pokemon);
+}
+
+=== TASK 100-dic-4
+tier: 100
+cat: Dictionaries (Maps)
+title: 1+1+1+1…+1+1
+orig: 1+1+1+1…+1+1
+skript: 10.3.7 | 10.3.9 | 5.3.4
+terms: Häufigkeit|frequency; zählen|count; Histogramm|histogram; Maximum suchen|find maximum
+--- desc
+Python hat `collections.Counter`. In C++ baust du ihn mit einer `std::map<std::string, int>` nach – `zaehler[wort]++` reicht, weil fehlende Einträge mit `0` starten.
+
+```cpp
+std::vector<std::string> a = {
+    "For-Schleifen", "Print", "Klassen", "Strings", "Print", "Klassen", "Print",
+    "For-Schleifen", "Strings", "Print", "Klassen", "Print", "Remove", "Strings",
+    "For-Schleifen", "Print", "Klassen", "Strings", "Print", "Klassen", "Print",
+    "For-Schleifen", "Print", "Strings", "Print", "Klassen", "For-Schleifen", "Print"
+};
+std::vector<std::string> b = {
+    "Print", "Print", "Klassen", "Strings", "For-Schleifen", "Print", "Klassen"
+};
+```
+
+1. Zähle die Vorkommen in `a`.
+2. Gib den häufigsten String aus.
+3. Gib die Summe aller Zählungen aus.
+4. Ziehe die Vorkommen aus `b` von denen aus `a` ab.
+5. Schreibe dir eine kleine Klasse `Counter` mit `add`, `most_common` und `operator-=`.
+
+**Bonus:** Zähle die Buchstaben eines Satzes (`std::map<char, int>`).
+--- hint Maximum in einer Map
+`std::max_element(m.begin(), m.end(), [](const auto& x, const auto& y) { return x.second < y.second; })` – vergleicht nach dem Wert.
+--- scaffold
+#include <algorithm>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> a = {
+        "For-Schleifen", "Print", "Klassen", "Strings", "Print", "Klassen", "Print",
+        "For-Schleifen", "Strings", "Print", "Klassen", "Print", "Remove", "Strings",
+        "For-Schleifen", "Print", "Klassen", "Strings", "Print", "Klassen", "Print",
+        "For-Schleifen", "Print", "Strings", "Print", "Klassen", "For-Schleifen", "Print"
+    };
+    std::vector<std::string> b = {
+        "Print", "Print", "Klassen", "Strings", "For-Schleifen", "Print", "Klassen"
+    };
+    // TODO
+}
+--- tests
+```
+For-Schleifen: 5, Klassen: 6, Print: 11, Remove: 1, Strings: 5
+Haeufigster: Print
+Summe: 28
+nach a - b: For-Schleifen: 4, Klassen: 4, Print: 8, Remove: 1, Strings: 4
+```
+--- solution
+#include <algorithm>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+class Counter {
+public:
+    void add(const std::string& s) { zaehler_[s]++; }
+
+    std::string most_common() const {
+        auto it = std::max_element(zaehler_.begin(), zaehler_.end(),
+            [](const auto& x, const auto& y) { return x.second < y.second; });
+        return it->first;
+    }
+
+    int total() const {
+        int summe = 0;
+        for(const auto& [k, v] : zaehler_) { summe += v; }
+        return summe;
+    }
+
+    Counter& operator-=(const Counter& other) {
+        for(const auto& [k, v] : other.zaehler_) {
+            zaehler_[k] -= v;
+        }
+        return *this;
+    }
+
+    friend std::ostream& operator<<(std::ostream& out, const Counter& c) {
+        bool erstes = true;
+        for(const auto& [k, v] : c.zaehler_) {
+            out << (erstes ? "" : ", ") << k << ": " << v;
+            erstes = false;
+        }
+        return out;
+    }
+
+private:
+    std::map<std::string, int> zaehler_;
+};
+
+int main() {
+    std::vector<std::string> a = {
+        "For-Schleifen", "Print", "Klassen", "Strings", "Print", "Klassen", "Print",
+        "For-Schleifen", "Strings", "Print", "Klassen", "Print", "Remove", "Strings",
+        "For-Schleifen", "Print", "Klassen", "Strings", "Print", "Klassen", "Print",
+        "For-Schleifen", "Print", "Strings", "Print", "Klassen", "For-Schleifen", "Print"
+    };
+    std::vector<std::string> b = {
+        "Print", "Print", "Klassen", "Strings", "For-Schleifen", "Print", "Klassen"
+    };
+
+    Counter ca, cb;
+    for(const auto& s : a) { ca.add(s); }
+    for(const auto& s : b) { cb.add(s); }
+
+    std::cout << ca << std::endl;
+    std::cout << "Haeufigster: " << ca.most_common() << std::endl;
+    std::cout << "Summe: " << ca.total() << std::endl;
+    ca -= cb;
+    std::cout << "nach a - b: " << ca << std::endl;
+
+    // Bonus
+    std::map<char, int> buchstaben;
+    std::string satz = "der cpp vorkurs ist super";
+    for(const auto& c : satz) {
+        if(c != ' ') {
+            buchstaben[c]++;
+        }
+    }
+    for(const auto& [c, n] : buchstaben) { std::cout << c << n << ' '; }
+    std::cout << std::endl;
+}
+
+=== TASK 100-dic-5
+tier: 100
+cat: Dictionaries (Maps)
+title: paM (Map umdrehen)
+orig: yranoitciD
+skript: 10.3.7 | 5.3.5 | 5.3.4
+terms: Umkehrabbildung|inverse map; ungültige Eingabe|invalid input; Ausnahme|exception
+stdin: 2
+--- desc
+```cpp
+std::map<std::string, std::string> notenwerte = {
+    {"sehr gut", "1"}, {"gut", "2"}, {"befriedigend", "3"},
+    {"ausreichend", "4"}, {"mangelhaft", "5"}, {"ungenügend", "6"}
+};
+```
+Das Programm soll umgekehrt arbeiten: Der Nutzer gibt eine Zahl ein, das Programm nennt die Note.
+
+1. **Map umdrehen:** Lege eine neue Map an und füge jedes Paar vertauscht ein.
+2. **Eingabe:** Lies eine Notenzahl ein, schlage sie nach, gib das Ergebnis aus.
+3. **Bonus I:** Behandle ungültige Eingaben – einmal per `try`/`catch` mit `.at()` und einmal per vorheriger Prüfung mit `.contains()`. Welche Variante ist laut Skript 5.3.5 hier passender?
+4. **Bonus II:** Gib zusätzlich die nächstbessere Note aus (bei `1` gibt es keine).
+--- hint Paare vertauschen
+`for(const auto& [note, zahl] : notenwerte) { umgedreht[zahl] = note; }`
+--- hint Exceptions oder Prüfung?
+Das Skript empfiehlt Exceptions nur, wenn der Fehlerfall **selten** ist (Happy Path). Bei Nutzereingaben sind Tippfehler aber normal …
+--- scaffold
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, std::string> notenwerte = {
+        {"sehr gut", "1"}, {"gut", "2"}, {"befriedigend", "3"},
+        {"ausreichend", "4"}, {"mangelhaft", "5"}, {"ungenügend", "6"}
+    };
+    // TODO
+}
+--- tests
+Eingabe `2` → `gut (naechstbessere: sehr gut)`; Eingabe `9` → Fehlermeldung
+--- solution
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+
+int main() {
+    std::map<std::string, std::string> notenwerte = {
+        {"sehr gut", "1"}, {"gut", "2"}, {"befriedigend", "3"},
+        {"ausreichend", "4"}, {"mangelhaft", "5"}, {"ungenügend", "6"}
+    };
+
+    std::map<std::string, std::string> note_zu_text;
+    for(const auto& [text, zahl] : notenwerte) {
+        note_zu_text[zahl] = text;
+    }
+
+    std::string eingabe;
+    std::cout << "Notenzahl: ";
+    std::cin >> eingabe;
+
+    // Variante mit Pruefung (fuer Nutzereingaben passender)
+    if(!note_zu_text.contains(eingabe)) {
+        std::cout << "Diese Note gibt es nicht." << std::endl;
+        return 0;
+    }
+    std::cout << note_zu_text.at(eingabe);
+
+    // Bonus II
+    int zahl = std::stoi(eingabe);
+    if(zahl > 1) {
+        std::cout << " (naechstbessere: " << note_zu_text.at(std::to_string(zahl - 1)) << ")";
+    }
+    std::cout << std::endl;
+
+    // Variante mit Exception (zum Vergleich)
+    try {
+        std::cout << note_zu_text.at("9") << std::endl;
+    } catch(const std::out_of_range&) {
+        std::cout << "at(\"9\"): std::out_of_range abgefangen" << std::endl;
+    }
+}
+
+=== TASK 100-set-1
+tier: 100
+cat: Sets
+title: Rollen vergeben
+orig: Rollen vergeben
+skript: 10.3.6 | 10.3.8 | 11.3 | 10.4
+terms: Menge|set; Vereinigung|union; Schnittmenge|intersection; Differenz|difference; geordnet vs. hashend|ordered vs. hashed
+--- desc
+Ein Chat-Bot verteilt Rollen und soll möglichst wenige unnötige Hinzufügen-/Entfernen-Operationen machen. Gib am Ende jeder Teilaufgabe die Ergebnis-Mengen aus. Ab Aufgabe 3 möglichst **ohne eigene Schleifen** (nur zum Ausgeben).
+
+```cpp
+std::vector<std::string> available_roles_list = {
+    "everyone", "Mitglied", "Ersti", "gaming", "memes", "LuDS", "TI", "ItSi", "SusProg"
+};
+```
+
+1. Wandle die Liste in ein `std::set<std::string> available_roles` um.
+2. Gib alle Elemente mit einer Schleife aus. Fällt dir etwas auf? Probiere dasselbe mit `std::unordered_set`.
+3. Füge `"AlPro"` hinzu.
+4. `vorhanden = {"everyone", "Mitglied", "AlPro", "LuDS"}`, `gewaehlt = {"everyone", "Mitglied", "AlPro", "LuDS", "TI"}`. Welche Rollen müssen neu vergeben werden?
+5. `vorhanden = {"everyone", "Mitglied", "Ersti", "AlPro"}`, `gewaehlt` wie oben. Was muss hinzugefügt, was entzogen werden?
+6. `SusProg` existiert nicht – entferne es aus `available_roles_list` (dem Array!).
+7. Der Bot hat die Auswahl verloren; das Mitglied hat **alle** Rollen gewählt und besitzt `{"everyone", "Mitglied", "Ersti"}`. Was muss noch vergeben werden?
+8. Existiert die Rolle `"Oatly"`?
+--- hint Mengenoperationen
+```cpp
+std::set<std::string> ergebnis;
+std::set_difference(a.begin(), a.end(), b.begin(), b.end(),
+                    std::inserter(ergebnis, ergebnis.begin()));
+```
+Analog `std::set_union`, `std::set_intersection`. Voraussetzung: sortierte Bereiche – bei `std::set` automatisch erfüllt.
+--- hint Aus einem Array entfernen
+`std::erase(available_roles_list, "SusProg");` (C++20)
+--- scaffold
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <set>
+#include <string>
+#include <unordered_set>
+#include <vector>
+
+int main() {
+    std::vector<std::string> available_roles_list = {
+        "everyone", "Mitglied", "Ersti", "gaming", "memes", "LuDS", "TI", "ItSi", "SusProg"
+    };
+    // TODO
+}
+--- tests
+```
+4) TI
+5) hinzu: LuDS TI | entziehen: Ersti
+8) Oatly existiert: false
+```
+--- solution
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <set>
+#include <string>
+#include <unordered_set>
+#include <vector>
+
+using Rollen = std::set<std::string>;
+
+void drucke(const std::string& titel, const Rollen& r) {
+    std::cout << titel;
+    for(const auto& x : r) {
+        std::cout << ' ' << x;
+    }
+    std::cout << std::endl;
+}
+
+Rollen differenz(const Rollen& a, const Rollen& b) {
+    Rollen ergebnis;
+    std::set_difference(a.begin(), a.end(), b.begin(), b.end(),
+                        std::inserter(ergebnis, ergebnis.begin()));
+    return ergebnis;
+}
+
+int main() {
+    std::vector<std::string> available_roles_list = {
+        "everyone", "Mitglied", "Ersti", "gaming", "memes", "LuDS", "TI", "ItSi", "SusProg"
+    };
+
+    // 1 + 2: std::set ist sortiert (Grossbuchstaben vor Kleinbuchstaben, ASCII)
+    Rollen available_roles(available_roles_list.begin(), available_roles_list.end());
+    drucke("2) set:", available_roles);
+    std::unordered_set<std::string> ungeordnet(available_roles_list.begin(), available_roles_list.end());
+    std::cout << "2) unordered_set:";
+    for(const auto& x : ungeordnet) { std::cout << ' ' << x; }  // beliebige Reihenfolge
+    std::cout << std::endl;
+
+    // 3
+    available_roles.insert("AlPro");
+    drucke("3)", available_roles);
+
+    // 4
+    Rollen gewaehlt = {"everyone", "Mitglied", "AlPro", "LuDS", "TI"};
+    Rollen vorhanden = {"everyone", "Mitglied", "AlPro", "LuDS"};
+    drucke("4)", differenz(gewaehlt, vorhanden));
+
+    // 5
+    vorhanden = {"everyone", "Mitglied", "Ersti", "AlPro"};
+    drucke("5) hinzu:", differenz(gewaehlt, vorhanden));
+    drucke("5) entziehen:", differenz(vorhanden, gewaehlt));
+
+    // 6
+    std::erase(available_roles_list, "SusProg");
+    available_roles.erase("SusProg");
+    std::cout << "6) Liste hat jetzt " << available_roles_list.size() << " Eintraege" << std::endl;
+
+    // 7
+    vorhanden = {"everyone", "Mitglied", "Ersti"};
+    drucke("7)", differenz(available_roles, vorhanden));
+
+    // 8
+    std::cout << "8) Oatly existiert: " << std::boolalpha << available_roles.contains("Oatly") << std::endl;
+}
+
+=== TASK 100-log-1
+tier: 100
+cat: Logik
+title: Ist doch logisch?
+orig: Ist doch logisch?
+skript: 5.3.2 | 5.2.4 | 14.1.13 | 5.2.1
+terms: logischer Ausdruck|logical expression; Und / Oder / Nicht|and / or / not; Typprüfung zur Kompilierzeit|compile-time type check; optional|optional
+--- desc
+Schreibe die Aussagen als C++-Bedingungen und gib jeweils `true`/`false` aus.
+
+In Python war `lieblings_pokemon` ein dict mit gemischten Werten. In C++ nehmen wir eine `struct` (ein **Data Transfer Object**, Skript 14.1.13):
+
+```cpp
+struct Pokemon {
+    std::string name;
+    std::string typ;
+    double angriff;
+    int abwehr;
+    std::string schrei;
+    std::optional<int> leben;   // std::nullopt = ohnmächtig
+};
+
+std::vector<std::string> typen = {"feuer", "wasser", "pflanze"};
+int anzahl = 3;
+double angriff = 5.5;
+Pokemon lieblings_pokemon{"Glumanda", typen[0], angriff, 3, "glumanda!", 200};
+```
+
+**Teil 1**
+1. Der Name von `lieblings_pokemon` ist `"Shiggy"`.
+2. `angriff` ist größer als 3.
+3. `"boden"` ist in `typen` enthalten.
+4. `lieblings_pokemon` ist ohnmächtig (`leben` hat keinen Wert).
+5. Sein `typ` ist in `typen` enthalten.
+6. `angriff` ist vom Typ `int` (zur **Kompilierzeit** prüfbar: `std::is_same_v<decltype(angriff), int>`).
+7. `anzahl` entspricht der Länge von `typen`.
+8. `typen` hat mehr als 8 Elemente.
+9. `schrei` ist länger als 4 Zeichen.
+10. `schrei` endet mit `"?"` (`ends_with`).
+
+**Teil 2**
+```cpp
+Pokemon glumanda{"Glumanda", typen[0], 5.5, 3, "glumanda!", 200};
+Pokemon shiggy{"Shiggy", typen[1], 3.5, 5, "shiggy!", 150};
+```
+a. Shiggy hat Typ Wasser **und** Glumanda Typ Feuer.
+b. Shiggy hat mehr Angriff **oder** mehr Abwehr als Glumanda.
+c. Glumandas Angriff ist ganzzahlig (`std::floor(x) == x`) **oder** `typen` hat mehr als 3 Elemente.
+d. Beide Namen sind gleich lang **und** `typen` hat weniger Elemente als Shiggys Name Zeichen.
+e. Beide Typen sind in `typen` enthalten.
+f. Die Länge von Glumandas Namen ist durch 4 teilbar.
+g. Shiggys Abwehr ist größer als sein Angriff, aber kleiner als sein Leben.
+h. **Bonus:** Wer gewinnt?
+
+**Bonus:** Mache aus `Pokemon` eine richtige Klasse mit privaten Attributen.
+--- hint Enthalten in einem Array
+`std::ranges::find(typen, "boden") != typen.end()` oder (C++23) `std::ranges::contains`.
+--- scaffold
+#include <algorithm>
+#include <cmath>
+#include <iostream>
+#include <optional>
+#include <string>
+#include <type_traits>
+#include <vector>
+
+struct Pokemon {
+    std::string name;
+    std::string typ;
+    double angriff;
+    int abwehr;
+    std::string schrei;
+    std::optional<int> leben;
+};
+
+int main() {
+    std::vector<std::string> typen = {"feuer", "wasser", "pflanze"};
+    int anzahl = 3;
+    double angriff = 5.5;
+    Pokemon lieblings_pokemon{"Glumanda", typen[0], angriff, 3, "glumanda!", 200};
+    std::cout << std::boolalpha;
+    // TODO
+}
+--- tests
+Teil 1: `false true false false true false true false true false`
+Teil 2: `a true, b true, c false, d false, e true, f true, g true`
+--- solution
+#include <algorithm>
+#include <cmath>
+#include <iostream>
+#include <optional>
+#include <string>
+#include <type_traits>
+#include <vector>
+
+struct Pokemon {
+    std::string name;
+    std::string typ;
+    double angriff;
+    int abwehr;
+    std::string schrei;
+    std::optional<int> leben;
+};
+
+bool enthaelt(const std::vector<std::string>& v, const std::string& x) {
+    return std::ranges::find(v, x) != v.end();
+}
+
+int main() {
+    std::vector<std::string> typen = {"feuer", "wasser", "pflanze"};
+    int anzahl = 3;
+    double angriff = 5.5;
+    Pokemon lp{"Glumanda", typen[0], angriff, 3, "glumanda!", 200};
+    std::cout << std::boolalpha;
+
+    std::cout << (lp.name == "Shiggy") << ' '                          // 1
+              << (angriff > 3) << ' '                                  // 2
+              << enthaelt(typen, "boden") << ' '                       // 3
+              << !lp.leben.has_value() << ' '                          // 4
+              << enthaelt(typen, lp.typ) << ' '                        // 5
+              << std::is_same_v<decltype(angriff), int> << ' '         // 6
+              << (static_cast<std::size_t>(anzahl) == typen.size()) << ' ' // 7
+              << (typen.size() > 8) << ' '                             // 8
+              << (lp.schrei.size() > 4) << ' '                         // 9
+              << lp.schrei.ends_with("?") << std::endl;                // 10
+
+    Pokemon glumanda{"Glumanda", typen[0], 5.5, 3, "glumanda!", 200};
+    Pokemon shiggy{"Shiggy", typen[1], 3.5, 5, "shiggy!", 150};
+
+    std::cout << "a " << (shiggy.typ == "wasser" && glumanda.typ == "feuer") << ", "
+              << "b " << (shiggy.angriff > glumanda.angriff || shiggy.abwehr > glumanda.abwehr) << ", "
+              << "c " << (std::floor(glumanda.angriff) == glumanda.angriff || typen.size() > 3) << ", "
+              << "d " << (shiggy.name.size() == glumanda.name.size() && typen.size() < shiggy.name.size()) << ", "
+              << "e " << (enthaelt(typen, shiggy.typ) && enthaelt(typen, glumanda.typ)) << ", "
+              << "f " << (glumanda.name.size() % 4 == 0) << ", "
+              << "g " << (shiggy.abwehr > shiggy.angriff && shiggy.abwehr < shiggy.leben.value_or(0))
+              << std::endl;
+    // h: Wasser ist effektiv gegen Feuer -> Shiggy gewinnt (vermutlich ;))
+}
+
+=== TASK 100-log-2
+tier: 100
+cat: Logik
+title: Ist doch arithmetisch?
+orig: Ist doch artithmetisch?
+skript: 5.2.4 | 5.2.1 | 5.6 | 14.1.6
+terms: Ganzzahldivision|integer division; Rest|remainder; Potenz|power; Wurzel|square root; Operatorüberladung|operator overloading; Matrix|matrix
+--- desc
+**Teil 1 – Arithmetik.** Schreibe als C++-Ausdrücke (alle ergeben 69):
+1. 60 + 9
+2. 569 − 500
+3. 3 · 23
+4. 6 · 9 + 6 + 9
+5. 276 / 4 — Was passiert mit `276 / 4` vs. `276.0 / 4`? Und bei `277 / 4`?
+6. Ganzzahlig teilen: `2449.69 // 35.5` in Python. In C++ gibt es kein `//`! Nutze `std::floor(a / b)`.
+7. 5809 % 70 — und warum geht `%` nicht mit `double`? (Tipp: `std::fmod`)
+8. 8.306623862918075² — es gibt keinen `**`-Operator: `std::pow` oder `x * x`.
+9. √4761 mit `std::sqrt`.
+
+**Teil 2 – Strings und Arrays**
+```cpp
+std::string s = "neunundsechzig";
+std::vector<int> l = {6, 9};
+```
+- Hänge `l` an sich selbst an (Python: `l + l`).
+- Erzeuge ein Array, in dem sich `6, 9` 69-mal wiederholt.
+- Hänge das Zeichen `g` 100-mal an `s` an (ein Aufruf genügt!).
+
+**Bonus:** Schreibe eine Klasse `Matrix` und überlade `operator*` für die Matrixmultiplikation (Skript 14.1.6).
+--- hint Integer vs. Gleitkomma
+Wenn beide Operanden `int` sind, ist `/` Ganzzahldivision. Sobald einer `double` ist, wird mit Gleitkomma gerechnet (Skript 5.6).
+--- hint 100-mal g
+`s.append(100, 'g');` oder `s += std::string(100, 'g');`
+--- scaffold
+#include <cmath>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    // TODO
+}
+--- tests
+Teil 1: neunmal `69`. `l` hat danach 4 Elemente, das Wiederholungs-Array 138, `s` hat 114 Zeichen.
+--- solution
+#include <cassert>
+#include <cmath>
+#include <iostream>
+#include <string>
+#include <vector>
+
+class Matrix {
+public:
+    Matrix(std::size_t zeilen, std::size_t spalten)
+        : zeilen_(zeilen), spalten_(spalten), daten_(zeilen * spalten, 0.0) {}
+
+    double& operator()(std::size_t z, std::size_t s) { return daten_[z * spalten_ + s]; }
+    double operator()(std::size_t z, std::size_t s) const { return daten_[z * spalten_ + s]; }
+
+    Matrix operator*(const Matrix& rechts) const {
+        Matrix ergebnis(zeilen_, rechts.spalten_);
+        for(std::size_t i = 0; i < zeilen_; i++) {
+            for(std::size_t j = 0; j < rechts.spalten_; j++) {
+                for(std::size_t k = 0; k < spalten_; k++) {
+                    ergebnis(i, j) += (*this)(i, k) * rechts(k, j);
+                }
+            }
+        }
+        return ergebnis;
+    }
+
+private:
+    std::size_t zeilen_;
+    std::size_t spalten_;
+    std::vector<double> daten_;
+};
+
+int main() {
+    std::cout << 60 + 9 << ' ' << 569 - 500 << ' ' << 3 * 23 << ' ' << 6 * 9 + 6 + 9 << ' '
+              << 276 / 4 << ' ' << std::floor(2449.69 / 35.5) << ' ' << 5809 % 70 << ' '
+              << std::round(std::pow(8.306623862918075, 2)) << ' ' << std::sqrt(4761) << std::endl;
+    std::cout << "277 / 4 = " << 277 / 4 << ", 277.0 / 4 = " << 277.0 / 4 << std::endl;
+
+    std::string s = "neunundsechzig";
+    std::vector<int> l = {6, 9};
+
+    std::vector<int> kopie = l;
+    l.insert(l.end(), kopie.begin(), kopie.end());
+
+    std::vector<int> oft;
+    for(int i = 0; i < 69; i++) {
+        oft.push_back(6);
+        oft.push_back(9);
+    }
+
+    s.append(100, 'g');
+    std::cout << l.size() << ' ' << oft.size() << ' ' << s.size() << std::endl;
+
+    Matrix a(2, 2), b(2, 2);
+    a(0, 0) = 1; a(0, 1) = 2; a(1, 0) = 3; a(1, 1) = 4;
+    b(0, 0) = 5; b(0, 1) = 6; b(1, 0) = 7; b(1, 1) = 8;
+    Matrix c = a * b;
+    assert(c(0, 0) == 19 && c(0, 1) == 22 && c(1, 0) == 43 && c(1, 1) == 50);
+    std::cout << "Matrix ok" << std::endl;
+}
+
+=== TASK 100-log-3
+tier: 100
+cat: Logik
+title: Nah an Pi ran!
+orig: Nah an Pi ran!
+skript: 5.3.3 | 5.2.1 | 5.6 | 2.1
+terms: Reihe|series; Näherung|approximation; Genauigkeit|precision; Nachkommastellen|decimal places; Eingabeprüfung|input validation
+stdin: 1000000
+--- desc
+Die **Leibniz-Reihe** nähert π an: π = 4 · (1 − 1/3 + 1/5 − 1/7 + …). Je mehr Brüche, desto genauer.
+
+1. Implementiere die Näherung. `n` bestimmt, wie viele Brüche summiert werden. Gib das Ergebnis aus.
+2. Lies `n` zu Beginn ein. Nur positive Zahlen sind erlaubt – lehne `0` und negative Werte ab.
+3. **Physik-Sonderfall:** Bei Eingabe `-1` wird `π = 3` verwendet, plus ein Physikerwitz deiner Wahl.
+4. **Weiterführend:** Implementiere eine andere Formel (z. B. Nilakantha-Reihe) und vergleiche, wie schnell sie konvergiert.
+
+Vergleiche mit `std::numbers::pi` (C++20, `<numbers>`).
+--- hint Nachkommastellen ausgeben
+`std::cout << std::setprecision(12) << std::fixed << pi;` (`<iomanip>`) oder `std::format("{:.12f}", pi)`.
+--- hint Vorzeichen wechseln
+Statt `std::pow(-1, k)` reicht eine Variable `vorzeichen`, die du in jedem Schritt mit `-1` multiplizierst. Und: `1.0 / (2 * k + 1)` – mit `1.0`, sonst Ganzzahldivision!
+--- scaffold
+#include <iomanip>
+#include <iostream>
+#include <numbers>
+
+double leibniz(long long n) {
+    // TODO
+    return 0.0;
+}
+
+int main() {
+    long long n;
+    std::cin >> n;
+    // TODO
+}
+--- tests
+`n = 1000000` → `3.141591653590` (Fehler ca. 1e-6). `std::numbers::pi = 3.141592653590`.
+--- solution
+#include <cmath>
+#include <iomanip>
+#include <iostream>
+#include <numbers>
+
+double leibniz(long long n) {
+    double summe = 0.0;
+    double vorzeichen = 1.0;
+    for(long long k = 0; k < n; k++) {
+        summe += vorzeichen / (2.0 * k + 1.0);
+        vorzeichen = -vorzeichen;
+    }
+    return 4.0 * summe;
+}
+
+// pi = 3 + 4/(2*3*4) - 4/(4*5*6) + 4/(6*7*8) - ...
+double nilakantha(long long n) {
+    double pi = 3.0;
+    double vorzeichen = 1.0;
+    for(long long k = 1; k <= n; k++) {
+        double a = 2.0 * k;
+        pi += vorzeichen * 4.0 / (a * (a + 1) * (a + 2));
+        vorzeichen = -vorzeichen;
+    }
+    return pi;
+}
+
+int main() {
+    long long n;
+    std::cout << "Anzahl Brueche: ";
+    std::cin >> n;
+    std::cout << std::fixed << std::setprecision(12);
+
+    if(n == -1) {
+        std::cout << "pi = 3.0 (Physiker-Modus: Kuehe sind kugelfoermig und reibungsfrei.)" << std::endl;
+        return 0;
+    }
+    if(n <= 0) {
+        std::cout << "Nur positive Iterationszahlen erlaubt!" << std::endl;
+        return 1;
+    }
+
+    double pi = leibniz(n);
+    std::cout << "\nLeibniz:    " << pi << "  Fehler: " << std::abs(pi - std::numbers::pi) << std::endl;
+    double pi2 = nilakantha(n);
+    std::cout << "Nilakantha: " << pi2 << "  Fehler: " << std::abs(pi2 - std::numbers::pi) << std::endl;
+    std::cout << "std::numbers::pi = " << std::numbers::pi << std::endl;
+}
+
+=== TASK 100-exc-1
+tier: 100
+cat: Exceptions
+title: Keine Macht den Ausnahmen
+orig: Keine Macht den Ausnahmen
+skript: 5.3.5 | 14.2 | 4.3.2
+terms: Ausnahme|exception; werfen|throw; abfangen|catch; undefiniertes Verhalten|undefined behavior; Bereichsprüfung|bounds checking
+--- desc
+In Python werfen viele Fehler automatisch eine Exception. In C++ ist das **nicht immer so** – manche Fehler führen zu **undefiniertem Verhalten** (*undefined behavior*): Das Programm kann abstürzen, Unsinn ausgeben oder scheinbar funktionieren.
+
+1. **Division durch Null:** Was passiert bei `int x = 5 / null;` (mit `int null = 0;`)? *Erst ausprobieren, dann weiterlesen!* Schreibe eine Funktion `int dividiere(int a, int b)`, die bei `b == 0` selbst eine `std::domain_error` wirft, und fange sie in `main` ab. Das Programm soll danach weiterlaufen.
+2. **Ungültige Umwandlung:** Fange die Exception ab, die `std::stoi("ich bin coooul")` wirft. Welcher Typ?
+3. **Index außerhalb:**
+```cpp
+std::vector<std::string> pokemon = {"glumanda", "shiggy", "bisasam"};
+if(pokemon[3] == "pikachu") {
+    std::cout << "Bester Starter!" << std::endl;
+}
+```
+Warum ist das gefährlich? Ersetze `[3]` durch `.at(3)` und fange die Exception ab.
+4. **Fehlender Schlüssel:** Greife mit `.at()` auf einen nicht existierenden Schlüssel einer `std::map` zu und behandle die Exception.
+--- hint Welche Exception?
+| Situation | Exception |
+|---|---|
+| `std::stoi` mit Unsinn | `std::invalid_argument` |
+| `vector::at` außerhalb | `std::out_of_range` |
+| `map::at` ohne Schlüssel | `std::out_of_range` |
+| Ganzzahl-Division durch 0 | **keine** – undefiniertes Verhalten! |
+--- hint Alle auf einmal
+Alle Standard-Exceptions erben von `std::exception`. `catch(const std::exception& e)` fängt sie alle; `e.what()` liefert die Meldung.
+--- scaffold
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+int dividiere(int a, int b) {
+    // TODO
+    return a / b;
+}
+
+int main() {
+    // TODO 1-4
+    std::cout << "Programm laeuft weiter!" << std::endl;
+}
+--- tests
+Alle vier Fehler werden abgefangen, am Ende erscheint `Programm laeuft weiter!`.
+--- solution
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+int dividiere(int a, int b) {
+    if(b == 0) {
+        throw std::domain_error("Division durch Null");
+    }
+    return a / b;
+}
+
+int main() {
+    // 1. 5 / 0 bei int: undefiniertes Verhalten (oft Absturz "Floating point exception")
+    try {
+        std::cout << dividiere(5, 0) << std::endl;
+    } catch(const std::domain_error& e) {
+        std::cout << "1) " << e.what() << std::endl;
+    }
+
+    // 2.
+    try {
+        int x = std::stoi("ich bin coooul");
+        std::cout << x << std::endl;
+    } catch(const std::invalid_argument& e) {
+        std::cout << "2) std::invalid_argument: keine Zahl" << std::endl;
+    }
+
+    // 3. pokemon[3] liest hinter das Array -> undefiniertes Verhalten, keine Exception!
+    std::vector<std::string> pokemon = {"glumanda", "shiggy", "bisasam"};
+    try {
+        if(pokemon.at(3) == "pikachu") {
+            std::cout << "Bester Starter!" << std::endl;
+        }
+    } catch(const std::out_of_range& e) {
+        std::cout << "3) Index 3 existiert nicht (nur 0 bis 2)" << std::endl;
+    }
+
+    // 4.
+    std::map<std::string, int> level = {{"glumanda", 5}};
+    try {
+        std::cout << level.at("mewtu") << std::endl;
+    } catch(const std::out_of_range& e) {
+        std::cout << "4) Schluessel fehlt" << std::endl;
+    }
+
+    std::cout << "Programm laeuft weiter!" << std::endl;
+}
+
+=== TASK 100-sco-1
+tier: 100
+cat: Scopes
+title: 360 no-scope?
+orig: 360 no-scope?
+skript: 12.5.3 | 5.3.2 | 5.5.2 | 4.3.2
+terms: Gültigkeitsbereich|scope; globale Variable|global variable; lokale Variable|local variable; Verdeckung|shadowing; Blockscope|block scope
+--- desc
+Sage die Ausgabe **vorher**, ohne das Programm auszuführen. Eine Stelle kompiliert nicht – welche, und warum ist das in C++ ein **Compilerfehler** statt (wie in Python) eines Laufzeitfehlers?
+
+```cpp
+#include <iostream>
+#include <string>
+
+std::string fakt = "Portal ist ein super Spiel";
+
+void coole_funktion() {
+    std::cout << fakt << std::endl;
+}
+
+void doofe_funktion() {
+    std::string fakt = "Portal ist ein bloedes Spiel!!!";
+    std::cout << fakt << std::endl;
+    std::cout << ::fakt << std::endl;
+}
+
+void komische_funktion() {
+    std::cout << fakt << std::endl;
+    {
+        std::string fakt = "Portal 2 ist noch besser";
+        std::cout << fakt << std::endl;
+    }
+    std::cout << fakt << std::endl;
+}
+
+void witzige_funktion() {
+    std::string fakt2 = "Portal 3 wann?";
+}
+
+void verdaechtige_funktion() {
+    std::cout << fakt2 << std::endl;
+}
+
+int main() {
+    doofe_funktion();
+    coole_funktion();
+    komische_funktion();
+    witzige_funktion();
+    for(int i = 0; i < 2; i++) {
+        std::string fakt = std::to_string(i);
+        std::cout << fakt << std::endl;
+    }
+    std::cout << fakt << std::endl;
+    verdaechtige_funktion();
+}
+```
+
+Entferne danach die fehlerhafte Funktion und prüfe deine Vorhersage.
+--- hint Der faule Compiler
+Stell dir vor, du suchst einen Namen: Zuerst im innersten Block `{ }`, dann im umgebenden, … bis zum globalen Scope. Der erste Treffer gewinnt. `::fakt` springt direkt zum globalen Namen.
+--- scaffold
+// Schreibe deine Vorhersage als Kommentar und teste danach.
+--- tests
+Siehe Musterlösung (8 Ausgabezeilen von `doofe_funktion` bis zur globalen Ausgabe).
+--- solution
+#include <iostream>
+#include <string>
+
+std::string fakt = "Portal ist ein super Spiel";
+
+void coole_funktion() {
+    std::cout << fakt << std::endl;  // global
+}
+
+void doofe_funktion() {
+    std::string fakt = "Portal ist ein bloedes Spiel!!!";  // verdeckt (shadowing) die globale
+    std::cout << fakt << std::endl;
+    std::cout << ::fakt << std::endl;  // explizit global
+}
+
+void komische_funktion() {
+    std::cout << fakt << std::endl;  // global
+    {
+        std::string fakt = "Portal 2 ist noch besser";  // Blockscope
+        std::cout << fakt << std::endl;
+    }
+    std::cout << fakt << std::endl;  // wieder global
+}
+
+void witzige_funktion() {
+    std::string fakt2 = "Portal 3 wann?";  // lokal, verschwindet am Funktionsende
+    (void)fakt2;
+}
+
+// void verdaechtige_funktion() {
+//     std::cout << fakt2 << std::endl;
+// }
+// -> Compilerfehler: 'fakt2' was not declared in this scope.
+//    C++ loest Namen zur Kompilierzeit auf; Python erst beim Ausfuehren.
+
+int main() {
+    doofe_funktion();      // Portal ist ein bloedes Spiel!!! / Portal ist ein super Spiel
+    coole_funktion();      // Portal ist ein super Spiel
+    komische_funktion();   // super / Portal 2 ist noch besser / super
+    witzige_funktion();    // keine Ausgabe
+    for(int i = 0; i < 2; i++) {
+        std::string fakt = std::to_string(i);  // 0, 1
+        std::cout << fakt << std::endl;
+    }
+    std::cout << fakt << std::endl;  // Portal ist ein super Spiel
+}
+
+=== TASK 100-dbg-1
+tier: 100
+cat: Debugger
+title: 5000 Schritte am Tag
+orig: 5000 Schritte am Tag
+skript: A.3 | 1.2.1 | 4.3.2 | A.2
+terms: Haltepunkt|breakpoint; Einzelschritt|step over; hineinspringen|step into; herausspringen|step out; Aufrufstapel|call stack; Stapelüberlauf|stack overflow
+--- desc
+Kompiliere mit Debug-Informationen: `clang++ -std=c++20 -g -O0 -o schritte schritte.cpp` und nutze den Debugger deiner IDE (VS Code, CLion) oder `gdb`/`lldb` (Skript A.3).
+
+**Aufgabe 1:** Setze einen **Haltepunkt** (*breakpoint*) auf `start()`. Gehe Schritt für Schritt durch, bis `du hast es geschafft!` ausgegeben wird. Keine weiteren Haltepunkte, kein „Run to Cursor“!
+
+```cpp
+#include <iostream>
+
+void bonn();
+void umweg();
+void noch_ein_stueck();
+void london();
+
+void alle_wege_fuehren_nach_rom(int x) {
+    if(x > 10) {
+        london();
+        std::cout << "Verdammt. Verlaufen." << std::endl;
+        for(int i = 30; i > 0; i--) {
+            std::cout << "Und zurueck. (Noch " << i << " km.)" << std::endl;
+        }
+    } else {
+        std::cout << "Rom!" << std::endl;
+        noch_ein_stueck();
+    }
+}
+
+void start() {
+    for(int i = 15; i > 0; i -= 2) {
+        alle_wege_fuehren_nach_rom(i);
+    }
+}
+
+void london() {
+    for(int j = 0; j < 100; j++) {
+        std::cout << "Immer geradeaus!" << std::endl;
+    }
+}
+
+void bonn() {
+    // Zwar nicht Rom, aber trotzdem das richtige Ziel
+    std::cout << "du hast es geschafft!" << std::endl;
+    std::cout << "upsi vorbei gelaufen" << std::endl;
+}
+
+void umweg() {
+    std::cout << "Huch, wie sind wir denn hier gelandet?" << std::endl;
+}
+
+void noch_ein_stueck() {
+    for(int i = 0; i < 10; i++) {
+        std::cout << "Wie weit ist es noch?" << std::endl;
+        std::cout << "Wir sind in " << 10 - i << " Minuten da." << std::endl;
+    }
+    umweg();
+    bonn();
+}
+
+int main() {
+    start();
+}
+```
+
+**Aufgabe 2:** Was berechnet diese **rekursive** Funktion (Skript 1.2.1)? Nutze den Debugger und beobachte den **Aufrufstapel** (*call stack*).
+```cpp
+int func(int n) {
+    if(n == 0) {
+        return 0;
+    }
+    return n + func(n - 1);
+}
+```
+
+**Aufgabe 3** (erst nach Aufgabe 2): Ersetze den Abbruch `if(n == 0) return 0;` durch `std::cout << n << std::endl;`. Was passiert? Erkläre es mit dem **Stackspeicher** aus Skript 4.3.2. Springe mit dem Debugger in den letzten Aufruf von `func(100)` (Original-Version).
+
+**Bonus:** Springe mit „Step Into“ in eine Funktion der Standardbibliothek, z. B. in `std::uniform_int_distribution`.
+--- hint Debugger-Steuerung
+| Aktion | VS Code | gdb |
+|---|---|---|
+| Fortsetzen bis nächster Haltepunkt | F5 | `continue` |
+| Einzelschritt (*step over*) | F10 | `next` |
+| Hineinspringen (*step into*) | F11 | `step` |
+| Herausspringen (*step out*) | Shift+F11 | `finish` |
+| Aufrufstapel anzeigen | Panel „Call Stack“ | `bt` |
+--- hint Kein Abbruch
+Ohne Abbruchbedingung ruft sich `func` endlos auf. Jeder Aufruf legt einen neuen **Stack Frame** an, bis der Stack voll ist → *Segmentation fault* (Stapelüberlauf / *stack overflow*). Python bricht dagegen kontrolliert mit `RecursionError` ab.
+--- scaffold
+// Code aus der Aufgabenstellung übernehmen und mit -g kompilieren.
+--- tests
+Aufgabe 2: `func(4) == 10`, `func(100) == 5050`.
+--- solution
+#include <cassert>
+#include <iostream>
+
+// Aufgabe 2: func(n) = n + (n-1) + ... + 1 = n * (n + 1) / 2  (Gausssche Summenformel)
+int func(int n) {
+    if(n == 0) {
+        return 0;
+    }
+    return n + func(n - 1);
+}
+
+// Aufgabe 3: Ohne Abbruchbedingung legt jeder Aufruf einen neuen Stack Frame an,
+// bis der Stackspeicher erschoepft ist -> "Segmentation fault" (stack overflow).
+// int func_ohne_abbruch(int n) {
+//     std::cout << n << std::endl;
+//     return n + func_ohne_abbruch(n - 1);
+// }
+
+int main() {
+    assert(func(4) == 10);
+    assert(func(100) == 5050);
+    std::cout << "func(100) = " << func(100) << std::endl;
+    // Aufgabe 1: Der Weg fuehrt start -> (i=15,13,11: london) -> i=9: Rom! -> noch_ein_stueck
+    //            -> umweg -> bonn -> "du hast es geschafft!"
+}
+
+=== TASK 100-dbg-2
+tier: 100
+cat: Debugger
+title: Wenn Sie den Sinn suchen, dann sind Sie hier falsch.
+orig: Wenn Sie den Sinn suchen, dann sind Sie hier falsch.
+skript: A.3 | 5.2.5 | 5.3.4 | 10.3.1
+terms: Beobachtungsausdruck|watch expression; Kopie|copy; Referenz|reference; Variablenansicht|variables view
+--- desc
+Setze Haltepunkte auf die beiden `b.push_back(...)`-Zeilen, starte den Debugger und beobachte die Variablen.
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> a = {{0, 28, 9}, {5, 0, 7}, {0, 9, 3}, {28, 6, 9}};
+    std::vector<std::vector<int>> b;
+    for(auto& elem : a) {
+        b.push_back(elem);
+        std::sort(elem.begin(), elem.end());
+        for(std::size_t i = 0; i < elem.size(); i++) {
+            int temp = elem[(i + 1) % elem.size()];
+            b.push_back({temp});
+            elem.pop_back();
+        }
+    }
+}
+```
+
+1. Was ist `i` und welche Werte nimmt es an?
+2. Welchen Typ hat `elem`? Warum `auto&` und nicht `auto`?
+3. Was macht `pop_back()`?
+4. Welche Variablen ändern sich nach `std::sort(...)`? **Ändert sich auch der Eintrag in `b`?** (In Python schon – in C++?)
+5. Was macht `temp`?
+6. Wie sehen `a` und `b` am Ende aus?
+--- hint Kopie oder Referenz?
+`b.push_back(elem)` legt eine **Kopie** in `b` ab. Python-Listen speichern dagegen nur Verweise auf dasselbe Objekt (Skript 5.2.5).
+--- scaffold
+// Code aus der Aufgabenstellung übernehmen, mit -g kompilieren, debuggen.
+--- tests
+Am Ende sind alle inneren Arrays von `a` nur noch 1 Element lang.
+--- solution
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> a = {{0, 28, 9}, {5, 0, 7}, {0, 9, 3}, {28, 6, 9}};
+    std::vector<std::vector<int>> b;
+    for(auto& elem : a) {               // 2: std::vector<int>& - Referenz, sonst wuerde nur eine Kopie sortiert
+        b.push_back(elem);              // 4: Kopie! Spaeteres sort/pop aendert b NICHT
+        std::sort(elem.begin(), elem.end());
+        for(std::size_t i = 0; i < elem.size(); i++) {  // 1: Index 0, 1 (size schrumpft durch pop_back)
+            int temp = elem[(i + 1) % elem.size()];      // 5: zyklischer Nachfolger von Index i
+            b.push_back({temp});
+            elem.pop_back();            // 3: entfernt das letzte Element
+        }
+    }
+    // 6: Ausgabe
+    for(const auto& zeile : a) {
+        for(const auto& x : zeile) { std::cout << x << ' '; }
+        std::cout << "| ";
+    }
+    std::cout << std::endl;
+    for(const auto& zeile : b) {
+        for(const auto& x : zeile) { std::cout << x << ' '; }
+        std::cout << "| ";
+    }
+    std::cout << std::endl;
+}
+
+=== TASK 100-dbg-3
+tier: 100
+cat: Debugger
+title: Alles falsch
+orig: Alles Falsch
+skript: A.3 | A.2 | 5.3.3 | 10.3.1
+terms: Speicherfehler|memory error; Off-by-one-Fehler|off-by-one error; Sanitizer|sanitizer; Bereichsprüfung|bounds checking
+--- desc
+`flatten` soll ein zweidimensionales Array in ein eindimensionales umwandeln. Es liefert aber manchmal Müll oder stürzt ab. Finde den Fehler mit dem Debugger – und lerne ein zweites Werkzeug kennen: den **AddressSanitizer**.
+
+```cpp
+#include <iostream>
+#include <vector>
+
+// Macht aus einem verschachtelten Array ein einzelnes Array mit allen Elementen.
+std::vector<int> flatten(const std::vector<std::vector<int>>& verschachtelt) {
+    std::vector<int> ergebnis;
+    for(std::size_t i = 0; i < verschachtelt.size(); i++) {
+        for(std::size_t j = 0; j <= verschachtelt[i].size(); j++) {
+            ergebnis.push_back(verschachtelt[i][j]);
+        }
+    }
+    return ergebnis;
+}
+
+int main() {
+    for(const auto& x : flatten({{5}, {85, 3}})) {
+        std::cout << x << ' ';
+    }
+    std::cout << std::endl;
+}
+```
+
+1. Starte das Programm normal. Was siehst du?
+2. Kompiliere mit `clang++ -std=c++20 -g -fsanitize=address flatten.cpp` und starte erneut. Was sagt die Meldung?
+3. Behebe den Fehler.
+4. **Bonus:** Schreibe die Funktion mit range-based for-Schleifen, sodass dieser Fehler gar nicht passieren kann.
+
+*(Python-Original: Dort war der Fehler, dass `5` keine Liste ist. In C++ verhindert das Typsystem genau diesen Fehler schon beim Kompilieren – dafür lauern andere.)*
+--- hint Wo genau?
+Schau dir die Bedingung der inneren Schleife an. Welche Indizes hat ein Array der Größe 2?
+--- hint .at() als Detektor
+Ersetze `[j]` testweise durch `.at(j)` – dann wirft das Programm `std::out_of_range` statt still Unsinn zu lesen.
+--- scaffold
+// Code aus der Aufgabenstellung übernehmen.
+--- tests
+Erwartete Ausgabe: `5 85 3`
+--- solution
+#include <cassert>
+#include <iostream>
+#include <vector>
+
+// Macht aus einem verschachtelten Array ein einzelnes Array mit allen Elementen.
+std::vector<int> flatten(const std::vector<std::vector<int>>& verschachtelt) {
+    std::vector<int> ergebnis;
+    for(std::size_t i = 0; i < verschachtelt.size(); i++) {
+        for(std::size_t j = 0; j < verschachtelt[i].size(); j++) {  // < statt <=
+            ergebnis.push_back(verschachtelt[i][j]);
+        }
+    }
+    return ergebnis;
+}
+
+// Bonus: ohne Indizes kein Off-by-one
+std::vector<int> flatten_sicher(const std::vector<std::vector<int>>& verschachtelt) {
+    std::vector<int> ergebnis;
+    for(const auto& innen : verschachtelt) {
+        for(const auto& x : innen) {
+            ergebnis.push_back(x);
+        }
+    }
+    return ergebnis;
+}
+
+int main() {
+    for(const auto& x : flatten({{5}, {85, 3}})) {
+        std::cout << x << ' ';
+    }
+    std::cout << std::endl;
+    assert((flatten_sicher({{5}, {85, 3}}) == std::vector<int>{5, 85, 3}));
+}
+
+=== TASK 100-dbg-4
+tier: 100
+cat: Debugger
+title: Entknoten!
+orig: Entknoten!
+skript: A.3 | 10.3.7 | 13.5.3 | 14.1.4
+terms: bedingter Haltepunkt|conditional breakpoint; Schwächenmatrix|weakness matrix; Aufzählung|enum class; Logikfehler|logic error
+--- desc
+Charlene hat ein Demo-Programm geschrieben – aber die Ausgabe ist falsch:
+
+```
+Schiggy wird von Glumanda angegriffen.
+Glumanda fuehrt Glut aus.
+Es ist sehr effektiv.
+```
+
+Feuer ist **nicht** sehr effektiv gegen Wasser! Setze geschickt Haltepunkte und gehe die Angriffe schrittweise durch, um den Fehler zu finden.
+
+```cpp
+#include <iostream>
+#include <map>
+#include <random>
+#include <string>
+#include <vector>
+
+enum class Typ { FEUER, WASSER, PFLANZE };
+
+std::string name(Typ t) {
+    switch(t) {
+        case Typ::FEUER: return "Feuer";
+        case Typ::WASSER: return "Wasser";
+        case Typ::PFLANZE: return "Pflanze";
+    }
+    return "?";
+}
+
+// schwaeche[angreifer][verteidiger] = Schadensmultiplikator
+const std::map<Typ, std::map<Typ, double>> schwaeche = {
+    {Typ::FEUER,   {{Typ::FEUER, 0.5}, {Typ::WASSER, 2.0}, {Typ::PFLANZE, 0.5}}},
+    {Typ::WASSER,  {{Typ::FEUER, 0.5}, {Typ::WASSER, 0.5}, {Typ::PFLANZE, 2.0}}},
+    {Typ::PFLANZE, {{Typ::FEUER, 2.0}, {Typ::WASSER, 0.5}, {Typ::PFLANZE, 0.25}}},
+};
+
+struct Attacke {
+    std::string name;
+    int staerke;
+    Typ typ;
+};
+
+class Pokemon {
+public:
+    Pokemon(std::string name, double leben, Attacke attacke, Typ typ)
+        : name_(name), leben_(leben), attacke_(attacke), typ_(typ) {}
+
+    bool ist_am_leben() const { return leben_ > 0; }
+    const std::string& name() const { return name_; }
+
+    void wird_angegriffen_von(const Pokemon& gegner) {
+        std::cout << name_ << " wird von " << gegner.name_ << " angegriffen." << std::endl;
+        std::cout << gegner.name_ << " fuehrt " << gegner.attacke_.name << " aus." << std::endl;
+        double multiplikator = schwaeche.at(gegner.typ_).at(typ_);
+        double schaden = gegner.attacke_.staerke * multiplikator;
+        if(multiplikator >= 2) {
+            std::cout << "Es ist sehr effektiv." << std::endl;
+        } else if(multiplikator < 0.5) {
+            std::cout << "Es ist nicht sehr effektiv." << std::endl;
+        }
+        std::cout << name_ << " nimmt " << schaden << " Schaden." << std::endl;
+        leben_ -= schaden;
+        if(!ist_am_leben()) {
+            std::cout << name_ << " wurde besiegt!" << std::endl;
+        }
+    }
+
+private:
+    std::string name_;
+    double leben_;
+    Attacke attacke_;
+    Typ typ_;
+};
+
+int main() {
+    std::vector<Pokemon> team = {
+        Pokemon("Glumanda", 31, {"Glut", 5, Typ::FEUER}, Typ::FEUER),
+        Pokemon("Bisasam", 31, {"Rankenhieb", 5, Typ::PFLANZE}, Typ::PFLANZE),
+        Pokemon("Schiggy", 31, {"Aquaknarre", 5, Typ::WASSER}, Typ::WASSER),
+    };
+    std::mt19937 gen(7);
+    std::uniform_int_distribution<std::size_t> wahl(0, team.size() - 1);
+    bool alle_leben = true;
+    while(alle_leben) {
+        std::size_t a = wahl(gen);
+        std::size_t v = wahl(gen);
+        if(a == v) {
+            continue;
+        }
+        team[v].wird_angegriffen_von(team[a]);
+        for(const auto& p : team) {
+            alle_leben = alle_leben && p.ist_am_leben();
+        }
+    }
+}
+```
+
+**Tipp:** Ein **bedingter Haltepunkt** (*conditional breakpoint*, Rechtsklick auf den Haltepunkt) mit `multiplikator >= 2` spart viel Zeit.
+
+**Bonus:** Erweitere das Programm (Verteidigung, mehrere Attacken mit Auswahl, Spezialangriff …).
+--- hint Wo suchen?
+Die Logik in `wird_angegriffen_von` stimmt. Schau dir die **Daten** an: Welcher Wert steht bei `schwaeche[FEUER][WASSER]`? Und gibt es noch einen zweiten Ausreißer bei den Meldungen (`< 0.5`)?
+--- scaffold
+// Code aus der Aufgabenstellung übernehmen, mit -g kompilieren, debuggen.
+--- tests
+Nach der Korrektur: Feuer → Wasser ergibt `0.5` und `Es ist nicht sehr effektiv.`
+--- solution
+#include <cassert>
+#include <iostream>
+#include <map>
+#include <string>
+
+enum class Typ { FEUER, WASSER, PFLANZE };
+
+// Fehler 1: FEUER -> WASSER war 2.0, richtig ist 0.5 (Feuer ist schwach gegen Wasser).
+//           Dafuer ist WASSER -> FEUER 2.0 (stand faelschlich auf 0.5).
+const std::map<Typ, std::map<Typ, double>> schwaeche = {
+    {Typ::FEUER,   {{Typ::FEUER, 0.5}, {Typ::WASSER, 0.5}, {Typ::PFLANZE, 2.0}}},
+    {Typ::WASSER,  {{Typ::FEUER, 2.0}, {Typ::WASSER, 0.5}, {Typ::PFLANZE, 0.5}}},
+    {Typ::PFLANZE, {{Typ::FEUER, 0.5}, {Typ::WASSER, 2.0}, {Typ::PFLANZE, 0.5}}},
+};
+// Die Matrix war transponiert: Angreifer und Verteidiger waren vertauscht.
+// Zusaetzlich stand PFLANZE -> PFLANZE auf 0.25 statt 0.5.
+// Fehler 2: "nicht sehr effektiv" sollte bei multiplikator <= 0.5 erscheinen, nicht < 0.5.
+
+std::string meldung(double multiplikator) {
+    if(multiplikator >= 2) {
+        return "Es ist sehr effektiv.";
+    } else if(multiplikator <= 0.5) {
+        return "Es ist nicht sehr effektiv.";
+    }
+    return "";
+}
+
+int main() {
+    assert(schwaeche.at(Typ::FEUER).at(Typ::WASSER) == 0.5);
+    assert(schwaeche.at(Typ::WASSER).at(Typ::FEUER) == 2.0);
+    assert(schwaeche.at(Typ::PFLANZE).at(Typ::WASSER) == 2.0);
+    std::cout << "Glut gegen Schiggy: " << meldung(schwaeche.at(Typ::FEUER).at(Typ::WASSER)) << std::endl;
+}
+
+=== TASK 100-req-1
+tier: 100
+cat: Daten & APIs (offline)
+title: Ich weiß, wo dein Internetprovider wohnt
+orig: Ich weiß wo dein Internetprovider wohnt
+skript: 5.4 | 5.4.2 | 10.3.7 | 5.3.5
+terms: Programmierschnittstelle|API; JSON|JSON; parsen|parse; Formatstring|format string; HTTP-Anfrage|HTTP request
+--- desc
+Im Python-Vorkurs wurde die eigene IP per Web-API abgefragt. C++ hat **keine** eingebaute HTTP-Funktion – wir arbeiten deshalb **offline** mit echten Beispielantworten. Die Logik (Antwort auswerten, URL bauen, Daten ausgeben) ist dieselbe.
+
+So antwortet `https://api.ipify.org?format=json`:
+```cpp
+const std::string antwort_ipify = R"({"ip":"203.0.113.42"})";
+```
+
+Und so `http://ip-api.com/json/203.0.113.42`:
+```cpp
+const std::string antwort_ipapi = R"({"status":"success","country":"Germany","regionName":"North Rhine-Westphalia","city":"Bonn","zip":"53113","isp":"Beispiel Telekom AG","query":"203.0.113.42"})";
+```
+
+1. Schreibe `std::optional<std::string> json_wert(const std::string& json, const std::string& schluessel)`, die aus so einem **flachen** JSON-Objekt den String-Wert zu einem Schlüssel herausholt (z. B. `"ip"` → `"203.0.113.42"`).
+2. Baue mit `std::format` die URL für ip-api aus der IP.
+3. Gib Land, Stadt, PLZ und Provider aus der zweiten Antwort aus.
+
+`R"(...)"` ist ein **Raw-String-Literal**: Anführungszeichen darin müssen nicht escaped werden.
+
+*Für später:* Echte HTTP-Anfragen gehen z. B. mit der Header-only-Bibliothek `cpp-httplib` oder mit `libcurl`; JSON parst man mit `nlohmann/json`.
+--- hint Wert finden
+Suche nach `"schluessel":"` mit `find`. Der Wert beginnt direkt dahinter und endet beim nächsten `"`.
+--- scaffold
+#include <format>
+#include <iostream>
+#include <optional>
+#include <string>
+
+const std::string antwort_ipify = R"({"ip":"203.0.113.42"})";
+const std::string antwort_ipapi = R"({"status":"success","country":"Germany","regionName":"North Rhine-Westphalia","city":"Bonn","zip":"53113","isp":"Beispiel Telekom AG","query":"203.0.113.42"})";
+
+std::optional<std::string> json_wert(const std::string& json, const std::string& schluessel) {
+    // TODO
+    return std::nullopt;
+}
+
+int main() {
+    // TODO
+}
+--- tests
+```cpp
+assert(json_wert(antwort_ipify, "ip") == "203.0.113.42");
+assert(json_wert(antwort_ipapi, "city") == "Bonn");
+assert(!json_wert(antwort_ipapi, "gibts_nicht").has_value());
+```
+URL: `http://ip-api.com/json/203.0.113.42`
+--- solution
+#include <cassert>
+#include <format>
+#include <iostream>
+#include <optional>
+#include <string>
+
+const std::string antwort_ipify = R"({"ip":"203.0.113.42"})";
+const std::string antwort_ipapi = R"({"status":"success","country":"Germany","regionName":"North Rhine-Westphalia","city":"Bonn","zip":"53113","isp":"Beispiel Telekom AG","query":"203.0.113.42"})";
+
+std::optional<std::string> json_wert(const std::string& json, const std::string& schluessel) {
+    const std::string muster = "\"" + schluessel + "\":\"";
+    std::size_t start = json.find(muster);
+    if(start == std::string::npos) {
+        return std::nullopt;
+    }
+    start += muster.size();
+    std::size_t ende = json.find('"', start);
+    if(ende == std::string::npos) {
+        return std::nullopt;
+    }
+    return json.substr(start, ende - start);
+}
+
+int main() {
+    assert(json_wert(antwort_ipify, "ip") == "203.0.113.42");
+    assert(json_wert(antwort_ipapi, "city") == "Bonn");
+    assert(!json_wert(antwort_ipapi, "gibts_nicht").has_value());
+
+    std::string ip = json_wert(antwort_ipify, "ip").value();
+    std::string url = std::format("http://ip-api.com/json/{}", ip);
+    std::cout << "Deine IP: " << ip << "\nAnfrage an: " << url << std::endl;
+
+    for(const auto& feld : {"country", "city", "zip", "isp"}) {
+        std::cout << feld << ": " << json_wert(antwort_ipapi, feld).value_or("-") << std::endl;
+    }
+}

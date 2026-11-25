@@ -1,0 +1,1418 @@
+=== TASK 100-kla-1
+tier: 100
+cat: Klassen
+title: Wie entstehen neue Menschen?
+orig: Wie entstehen neue Menschen?
+skript: 12.5.2 | 14.1.1 | 14.1.2 | 14.1.3 | 14.1.4 | 14.1.6.2
+terms: Klasse|class; Objekt / Instanz|object / instance; Attribut|attribute / member variable; Methode|method / member function; Konstruktor|constructor; Initialisierungsliste|member initializer list; Ausgabeoperator|output operator (operator<<)
+--- desc
+Erster Kontakt mit **Klassen** (*classes*) in C++.
+
+1. Erstelle eine Klasse `Mensch` mit den privaten **Attributen** `name_`, `geburtsdatum_` und `geschlecht_` (alle `std::string`). Ein **Konstruktor** mit **Initialisierungsliste** setzt sie.
+2. Schreibe eine **Methode** `void vorstellen() const`, mit der sich ein Objekt formal vorstellt:
+   `Guten Tag, ich heiße Ferris, bin am 15.05.2015 geboren und mein Geschlecht ist Krabbe.`
+3. **Bonus:** Überlade den **Ausgabeoperator** `operator<<`, damit `std::cout << chell;` die wichtigsten Daten übersichtlich ausgibt:
+```
+Name: Chell
+Geburtsdatum: unbekannt
+Geschlecht: weiblich
+```
+(Python: `__str__`, C++: `operator<<`, siehe Skript 14.1.6.2.)
+--- hint Klassengerüst nach Skript
+```cpp
+class Mensch {
+public:
+    Mensch(std::string name, std::string geburtsdatum, std::string geschlecht)
+        : name_(name), geburtsdatum_(geburtsdatum), geschlecht_(geschlecht) {}
+
+    void vorstellen() const;
+
+private:
+    std::string name_;
+    std::string geburtsdatum_;
+    std::string geschlecht_;
+};
+```
+Attribute sind laut Skript (14.1.2) stets `private`.
+--- hint operator<< und private Attribute
+Der Operator ist eine freie Funktion und darf nicht auf `private` zugreifen – außer er ist als `friend` deklariert (Skript 14.1.9), oder du bietest öffentliche Getter an.
+```cpp
+friend std::ostream& operator<<(std::ostream& out, const Mensch& m);
+```
+--- hint Warum const?
+`void vorstellen() const` verspricht, das Objekt nicht zu verändern (Skript 14.1.12). So kann die Methode auch auf `const Mensch&` aufgerufen werden.
+--- scaffold
+#include <iostream>
+#include <string>
+
+class Mensch {
+public:
+    // TODO: Konstruktor, vorstellen()
+
+private:
+    std::string name_;
+    std::string geburtsdatum_;
+    std::string geschlecht_;
+};
+
+int main() {
+    Mensch ferris("Ferris", "15.05.2015", "Krabbe");
+    ferris.vorstellen();
+
+    Mensch chell("Chell", "unbekannt", "weiblich");
+    // Bonus: std::cout << chell << std::endl;
+}
+--- tests
+```
+Guten Tag, ich heiße Ferris, bin am 15.05.2015 geboren und mein Geschlecht ist Krabbe.
+Name: Chell
+Geburtsdatum: unbekannt
+Geschlecht: weiblich
+```
+--- solution
+#include <iostream>
+#include <string>
+
+class Mensch {
+public:
+    Mensch(std::string name, std::string geburtsdatum, std::string geschlecht)
+        : name_(name), geburtsdatum_(geburtsdatum), geschlecht_(geschlecht) {}
+
+    void vorstellen() const {
+        std::cout << "Guten Tag, ich heiße " << name_ << ", bin am " << geburtsdatum_
+                  << " geboren und mein Geschlecht ist " << geschlecht_ << "." << std::endl;
+    }
+
+    friend std::ostream& operator<<(std::ostream& out, const Mensch& m);
+
+private:
+    std::string name_;
+    std::string geburtsdatum_;
+    std::string geschlecht_;
+};
+
+std::ostream& operator<<(std::ostream& out, const Mensch& m) {
+    out << "Name: " << m.name_ << "\n"
+        << "Geburtsdatum: " << m.geburtsdatum_ << "\n"
+        << "Geschlecht: " << m.geschlecht_;
+    return out;
+}
+
+int main() {
+    Mensch ferris("Ferris", "15.05.2015", "Krabbe");
+    ferris.vorstellen();
+
+    Mensch chell("Chell", "unbekannt", "weiblich");
+    std::cout << chell << std::endl;
+}
+
+=== TASK 100-kla-2
+tier: 100
+cat: Klassen
+title: DOOM
+orig: DOOM
+skript: 14.1.2 | 14.1.3 | 14.1.4 | 12.5.1 | 5.3.3
+terms: Kapselung|encapsulation; Zustand|state; Zufallszahlengenerator|random number generator; Spielschleife|game loop
+stdin: k\nk\nk\nk\nk\nk\nk\nk\nk\nk\nk\nk\nk\nk\nk\nk\nk\nk\nk\nk\n
+--- desc
+Einstieg in die Spieleentwicklung mit Klassen.
+
+**Teil 1 – Klasse `Player`**
+- Attribute: `name_` (`std::string`), `level_`, `health_`, `power_` (`int`). Startwerte: Level 1, Health 3, Power 1.
+- `void receive_damage(int damage)`: verringert `health_`; negativer Schaden heilt.
+- `void level_up()`: Level +1 – was sonst passiert, entscheidest du.
+- Getter wie `int health() const` und `bool is_alive() const`.
+
+**Teil 2 – Klasse `Monster`**
+- Attribute: `name_`, `health_`, `power_` (Startwerte frei wählbar).
+- `receive_damage` wie beim Spieler.
+- `void rage(bool an)`: bei `true` verdoppelt sich `power_`, bei `false` zurück auf den Ursprungswert. Dafür brauchst du ein zusätzliches Attribut `base_power_`.
+
+**Bonus (anspruchsvoll) – Konsolenspiel:** Ein Spieler trifft ein Monster und kann kämpfen (`k`) oder abhauen (`a`). Gekämpft wird in einer Schleife, bis einer besiegt ist. Schaden: Power + Zufallsanteil (Monster 0–3, Spieler 0–2). Hat das Monster nur noch 1 Health, gerät es in Rage. Sieg → Level-Up, Niederlage → Meldung.
+--- hint Zufallszahlen in C++
+Statt `random.randint(0, 3)`:
+```cpp
+#include <random>
+std::mt19937 gen(std::random_device{}());
+std::uniform_int_distribution<int> null_bis_drei(0, 3);
+int zufall = null_bis_drei(gen);
+```
+--- hint Kapselung
+Andere Klassen dürfen `health_` nicht direkt ändern – nur über `receive_damage`. Das ist **Kapselung** (*encapsulation*, Skript 12.5.1).
+--- scaffold
+#include <iostream>
+#include <random>
+#include <string>
+
+class Player {
+public:
+    explicit Player(std::string name) : name_(name) {}
+    // TODO
+
+private:
+    std::string name_;
+    int level_ = 1;
+    int health_ = 3;
+    int power_ = 1;
+};
+
+class Monster {
+    // TODO
+};
+
+int main() {
+    Player doomguy("Doomguy");
+    // TODO
+}
+--- tests
+```cpp
+Player p("Doomguy");
+p.receive_damage(2);   assert(p.health() == 1);
+p.receive_damage(-3);  assert(p.health() == 4);
+Monster m("Imp", 5, 2);
+m.rage(true);          assert(m.power() == 4);
+m.rage(false);         assert(m.power() == 2);
+```
+--- solution
+#include <cassert>
+#include <iostream>
+#include <random>
+#include <string>
+
+class Player {
+public:
+    explicit Player(std::string name) : name_(name) {}
+
+    void receive_damage(int damage) {
+        health_ -= damage;  // negativer Schaden heilt
+    }
+
+    void level_up() {
+        level_ += 1;
+        power_ += 1;
+        health_ = 3 + level_;
+        std::cout << name_ << " erreicht Level " << level_ << "!" << std::endl;
+    }
+
+    bool is_alive() const { return health_ > 0; }
+    int health() const { return health_; }
+    int power() const { return power_; }
+    const std::string& name() const { return name_; }
+
+private:
+    std::string name_;
+    int level_ = 1;
+    int health_ = 3;
+    int power_ = 1;
+};
+
+class Monster {
+public:
+    Monster(std::string name, int health, int power)
+        : name_(name), health_(health), power_(power), base_power_(power) {}
+
+    void receive_damage(int damage) {
+        health_ -= damage;
+    }
+
+    void rage(bool an) {
+        if(an) {
+            power_ = base_power_ * 2;
+        } else {
+            power_ = base_power_;
+        }
+    }
+
+    bool is_alive() const { return health_ > 0; }
+    int health() const { return health_; }
+    int power() const { return power_; }
+    const std::string& name() const { return name_; }
+
+private:
+    std::string name_;
+    int health_;
+    int power_;
+    int base_power_;
+};
+
+int main() {
+    // Tests
+    Player p("Test");
+    p.receive_damage(2);
+    assert(p.health() == 1);
+    p.receive_damage(-3);
+    assert(p.health() == 4);
+    Monster m("Imp", 5, 2);
+    m.rage(true);
+    assert(m.power() == 4);
+    m.rage(false);
+    assert(m.power() == 2);
+
+    // Bonus: kleines Spiel
+    std::mt19937 gen(42);
+    std::uniform_int_distribution<int> monster_wurf(0, 3);
+    std::uniform_int_distribution<int> spieler_wurf(0, 2);
+
+    Player doomguy("Doomguy");
+    Monster imp("Imp", 6, 1);
+    std::cout << "Ein wilder " << imp.name() << " erscheint! (k)aempfen oder (a)bhauen?" << std::endl;
+
+    std::string wahl;
+    while(doomguy.is_alive() && imp.is_alive() && std::cin >> wahl) {
+        if(wahl == "a") {
+            std::cout << "Du rennst weg. Feigling!" << std::endl;
+            return 0;
+        }
+        int schaden = doomguy.power() + spieler_wurf(gen);
+        imp.receive_damage(schaden);
+        std::cout << "Du triffst fuer " << schaden << ". Imp hat " << imp.health() << " HP." << std::endl;
+        if(imp.health() == 1) {
+            imp.rage(true);
+            std::cout << "Der Imp geraet in RAGE!" << std::endl;
+        }
+        if(imp.is_alive()) {
+            int gegenschaden = imp.power() + monster_wurf(gen) / 2;
+            doomguy.receive_damage(gegenschaden);
+            std::cout << "Imp trifft fuer " << gegenschaden << ". Du hast "
+                      << doomguy.health() << " HP." << std::endl;
+        }
+    }
+    if(doomguy.is_alive()) {
+        std::cout << "Sieg!" << std::endl;
+        doomguy.level_up();
+    } else {
+        std::cout << "Niederlage..." << std::endl;
+    }
+}
+
+=== TASK 100-kla-3
+tier: 100
+cat: Klassen
+title: Mach es doch besser!
+orig: Mach es doch besser!
+skript: 1.2.1 | 14.1.1 | 14.1.6 | 10.3.3 | 5.3.5 | 12.5.1
+terms: Türme von Hanoi|Towers of Hanoi; Stapel|stack; Refaktorisierung|refactoring; Spielbrett|game board; gültiger Zug|legal move
+stdin: 0 2\n0 1\n2 1\n
+--- desc
+Felix und Marc haben die **Türme von Hanoi** in C++ gebaut (Spielregeln: Skript Beispiel 1.2.4). Lies den Code, verstehe ihn und führe ihn aus.
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+class Stein {
+public:
+    explicit Stein(int größe) : größe_(größe) {}
+    int größe() const { return größe_; }
+private:
+    int größe_;
+};
+
+class Spielbrett {
+public:
+    explicit Spielbrett(int anzahl) : anzahl_(anzahl), türme_(3) {
+        for(int g = anzahl; g >= 1; g--) {
+            türme_[0].push_back(Stein(g));   // größter Stein unten
+        }
+    }
+
+    bool spielzug(int von, int nach) {
+        if(türme_[von].empty()) {
+            return false;
+        }
+        if(!türme_[nach].empty() &&
+           türme_[nach].back().größe() > türme_[von].back().größe()) {
+            return false;
+        }
+        türme_[nach].push_back(türme_[von].back());
+        türme_[von].pop_back();
+        return true;
+    }
+
+    void zeichne() const {
+        for(int ebene = anzahl_ - 1; ebene >= 0; ebene--) {
+            for(const auto& turm : türme_) {
+                int g = 0;
+                if(ebene < static_cast<int>(turm.size())) {
+                    g = turm[ebene].größe();
+                }
+                std::cout << std::string(anzahl_ - g, '.') << std::string(2 * g, '*')
+                          << std::string(anzahl_ - g, '.') << " | ";
+            }
+            std::cout << std::endl;
+        }
+    }
+
+private:
+    int anzahl_;
+    std::vector<std::vector<Stein>> türme_;
+};
+
+int main() {
+    Spielbrett brett(5);
+    brett.spielzug(0, 2);
+    brett.spielzug(0, 1);
+    brett.zeichne();
+}
+```
+
+**Aufgaben**
+1. **Fehler finden:** In `spielzug()` ist ein Fehler in einer Bedingung. Finde und korrigiere ihn. *(Tipp: Probiere den Zug `0 → 1` nach `0 → 2`.)*
+2. **Umlaute entfernen:** Umlaute in Bezeichnern sind schlechte Praxis. Passe den Code an.
+3. **Klasse `Turm` schreiben:**
+   - Konstruktor: leerer Turm (intern `std::vector<Stein>`)
+   - `std::size_t size() const`: Anzahl der Steine
+   - `int oberster() const`: Größe des obersten Steins (oder 0, wenn leer)
+   - `bool ist_add_stein_korrekt(const Stein& stein) const`
+   - `bool add(const Stein& stein)`: legt ab, `true` bei Erfolg
+   - `std::optional<Stein> remove()`: nimmt den obersten Stein herunter, `std::nullopt` wenn leer
+4. **Türme ersetzen:** `türme_` wird zu `std::vector<Turm>` (bzw. `std::array<Turm, 3>`); passe den restlichen Code an.
+5. **Gewinnprüfung:** Methode `bool gewonnen() const` in `Spielbrett`, Aufruf nach jedem Zug.
+6. **Zuglegalität:** Methode `bool ist_zug_erlaubt(int von, int nach) const`, Aufruf **vor** dem Zug (auch ungültige Turmnummern abfangen!).
+7. **Eingabe:** Eine Funktion fragt nach dem nächsten Zug.
+8. **Eine Eingabe:** Falls du zwei `std::cin`-Aufrufe brauchst, stelle auf **eine** Zeile wie `0 2` um (Tipp: `std::istringstream`).
+9. **Zufallszug:** Methode erzeugt einen zufälligen, gültigen Zug (Zahlen 0–2).
+10. **Automatisches Spiel:** `void lets_go()` macht so lange Zufallszüge, bis gewonnen ist. Kann dauern!
+
+**Bonus:** Schönere Ausgabe, z. B. `█` statt `*`.
+--- hint Der Fehler
+Ein Stein darf nur auf einen **größeren** Stein gelegt werden. Wann genau muss der Zug also verboten werden? Vergleiche `>` mit `<`.
+--- hint Zeile zerlegen (Python split)
+```cpp
+#include <sstream>
+std::string zeile;
+std::getline(std::cin, zeile);
+std::istringstream stream(zeile);
+int von, nach;
+if(stream >> von >> nach) { ... }
+```
+--- hint std::optional für remove
+```cpp
+std::optional<Stein> remove() {
+    if(steine_.empty()) {
+        return std::nullopt;
+    }
+    Stein oben = steine_.back();
+    steine_.pop_back();
+    return oben;
+}
+```
+--- scaffold
+// Kopiere den Code aus der Aufgabenstellung und arbeite die Schritte 1–10 ab.
+--- tests
+Mit 3 Steinen und den Zügen `0 2`, `0 1`, `2 1`:
+```
+Zug 0 -> 2 ok
+Zug 0 -> 1 ok
+Zug 2 -> 1 ok
+```
+`lets_go()` muss irgendwann `Gewonnen!` ausgeben.
+--- solution
+#include <array>
+#include <iostream>
+#include <optional>
+#include <random>
+#include <sstream>
+#include <string>
+#include <vector>
+
+class Stein {
+public:
+    explicit Stein(int groesse) : groesse_(groesse) {}
+    int groesse() const { return groesse_; }
+private:
+    int groesse_;
+};
+
+class Turm {
+public:
+    Turm() = default;
+
+    std::size_t size() const { return steine_.size(); }
+
+    int oberster() const {
+        if(steine_.empty()) {
+            return 0;
+        }
+        return steine_.back().groesse();
+    }
+
+    int groesse_auf_ebene(std::size_t ebene) const {
+        if(ebene < steine_.size()) {
+            return steine_[ebene].groesse();
+        }
+        return 0;
+    }
+
+    bool ist_add_stein_korrekt(const Stein& stein) const {
+        return steine_.empty() || steine_.back().groesse() > stein.groesse();
+    }
+
+    bool add(const Stein& stein) {
+        if(!ist_add_stein_korrekt(stein)) {
+            return false;
+        }
+        steine_.push_back(stein);
+        return true;
+    }
+
+    std::optional<Stein> remove() {
+        if(steine_.empty()) {
+            return std::nullopt;
+        }
+        Stein oben = steine_.back();
+        steine_.pop_back();
+        return oben;
+    }
+
+private:
+    std::vector<Stein> steine_;
+};
+
+class Spielbrett {
+public:
+    explicit Spielbrett(int anzahl) : anzahl_(anzahl), gen_(std::random_device{}()) {
+        for(int g = anzahl; g >= 1; g--) {
+            tuerme_[0].add(Stein(g));
+        }
+    }
+
+    bool ist_zug_erlaubt(int von, int nach) const {
+        if(von < 0 || von > 2 || nach < 0 || nach > 2 || von == nach) {
+            return false;
+        }
+        if(tuerme_[von].size() == 0) {
+            return false;
+        }
+        return tuerme_[nach].ist_add_stein_korrekt(Stein(tuerme_[von].oberster()));
+    }
+
+    bool spielzug(int von, int nach) {
+        if(!ist_zug_erlaubt(von, nach)) {
+            return false;
+        }
+        auto stein = tuerme_[von].remove();
+        tuerme_[nach].add(*stein);
+        return true;
+    }
+
+    bool gewonnen() const {
+        return tuerme_[2].size() == static_cast<std::size_t>(anzahl_);
+    }
+
+    std::pair<int, int> zufallszug() {
+        std::uniform_int_distribution<int> turm(0, 2);
+        while(true) {
+            int von = turm(gen_);
+            int nach = turm(gen_);
+            if(ist_zug_erlaubt(von, nach)) {
+                return {von, nach};
+            }
+        }
+    }
+
+    void lets_go() {
+        long long zuege = 0;
+        while(!gewonnen()) {
+            auto [von, nach] = zufallszug();
+            spielzug(von, nach);
+            zuege++;
+        }
+        std::cout << "Gewonnen! (nach " << zuege << " Zufallszuegen)" << std::endl;
+    }
+
+    void zeichne() const {
+        for(int ebene = anzahl_ - 1; ebene >= 0; ebene--) {
+            for(const auto& turm : tuerme_) {
+                int g = turm.groesse_auf_ebene(static_cast<std::size_t>(ebene));
+                std::cout << std::string(anzahl_ - g, '.');
+                for(int i = 0; i < 2 * g; i++) {
+                    std::cout << "█";
+                }
+                std::cout << std::string(anzahl_ - g, '.') << " | ";
+            }
+            std::cout << std::endl;
+        }
+    }
+
+private:
+    int anzahl_;
+    std::array<Turm, 3> tuerme_;
+    std::mt19937 gen_;
+};
+
+// Fragt mit einer einzigen Eingabezeile nach dem naechsten Zug.
+std::optional<std::pair<int, int>> frage_zug() {
+    std::string zeile;
+    if(!std::getline(std::cin, zeile)) {
+        return std::nullopt;
+    }
+    std::istringstream stream(zeile);
+    int von, nach;
+    if(stream >> von >> nach) {
+        return std::make_pair(von, nach);
+    }
+    return std::nullopt;
+}
+
+int main() {
+    Spielbrett brett(3);
+    while(auto zug = frage_zug()) {
+        auto [von, nach] = *zug;
+        if(brett.spielzug(von, nach)) {
+            std::cout << "Zug " << von << " -> " << nach << " ok" << std::endl;
+        } else {
+            std::cout << "Ungueltiger Zug!" << std::endl;
+        }
+        brett.zeichne();
+        if(brett.gewonnen()) {
+            std::cout << "Gewonnen!" << std::endl;
+            break;
+        }
+    }
+
+    Spielbrett automatisch(4);
+    automatisch.lets_go();
+    automatisch.zeichne();
+}
+
+=== TASK 100-kla-4
+tier: 100
+cat: Klassen
+title: Und Sie dachten, Sie seien fertig
+orig: Und Sie dachten Sie seien fertig
+skript: 13.5.3 | 10.3.7 | 14.4 | 11.3
+terms: Aufzählungstyp|enumeration (enum class); zugrunde liegender Wert|underlying value; geordnete Abbildung|ordered map; Typumwandlung|cast
+--- desc
+**Aufzählungstypen** (*enumerations*) in C++: `enum class`.
+
+```cpp
+enum class BestePokemon {
+    PIKACHU = 1,
+    GLUMANDA = 2,
+    SHIGGY = 3,
+    BISASAM = 4
+};
+```
+
+**Aufgabe 1 – Verhalten untersuchen.** Was tun diese Ausdrücke? Welche kompilieren nicht – und warum?
+```cpp
+BestePokemon p = static_cast<BestePokemon>(1);
+std::cout << static_cast<int>(BestePokemon::BISASAM) << std::endl;
+std::cout << (static_cast<int>(BestePokemon::PIKACHU) == 1) << std::endl;
+BestePokemon shiggy = BestePokemon::SHIGGY;
+std::cout << (shiggy == BestePokemon::SHIGGY) << std::endl;
+std::cout << BestePokemon::BISASAM << std::endl;       // ???
+std::cout << (BestePokemon::PIKACHU == 1) << std::endl; // ???
+```
+Python kennt `.name` – C++ nicht. Schreibe eine Funktion `std::string name(BestePokemon p)` mit `switch`.
+
+**Aufgabe 2:** Definiere `enum class Position { LINKS, MITTE, RECHTS };` (Werte ab 0).
+
+**Aufgabe 3 – Hanoi erweitern** (Fortsetzung von „Mach es doch besser!“): Ersetze die Türme durch eine `std::map<Position, Turm>` und passe den Code an. Warum könnte das besser sein als ein Array mit Index 0–2?
+--- hint enum vs. enum class
+`enum class` ist **streng typisiert** (*strongly typed*): keine automatische Umwandlung nach `int`. Das verhindert Verwechslungen – dafür brauchst du `static_cast`.
+--- hint switch
+```cpp
+switch(p) {
+    case BestePokemon::PIKACHU: return "PIKACHU";
+    ...
+}
+```
+--- scaffold
+#include <iostream>
+#include <map>
+#include <string>
+
+enum class BestePokemon {
+    PIKACHU = 1,
+    GLUMANDA = 2,
+    SHIGGY = 3,
+    BISASAM = 4
+};
+
+std::string name(BestePokemon p) {
+    // TODO
+    return "";
+}
+
+int main() {
+    // TODO
+}
+--- tests
+```cpp
+assert(name(BestePokemon::BISASAM) == "BISASAM");
+assert(static_cast<int>(Position::RECHTS) == 2);
+```
+--- solution
+#include <cassert>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+enum class BestePokemon {
+    PIKACHU = 1,
+    GLUMANDA = 2,
+    SHIGGY = 3,
+    BISASAM = 4
+};
+
+std::string name(BestePokemon p) {
+    switch(p) {
+        case BestePokemon::PIKACHU: return "PIKACHU";
+        case BestePokemon::GLUMANDA: return "GLUMANDA";
+        case BestePokemon::SHIGGY: return "SHIGGY";
+        case BestePokemon::BISASAM: return "BISASAM";
+    }
+    return "?";
+}
+
+enum class Position { LINKS, MITTE, RECHTS };
+
+// Minimaler Turm aus der vorherigen Aufgabe
+class Turm {
+public:
+    bool add(int stein) {
+        if(!steine_.empty() && steine_.back() < stein) {
+            return false;
+        }
+        steine_.push_back(stein);
+        return true;
+    }
+    int remove() {
+        int oben = steine_.back();
+        steine_.pop_back();
+        return oben;
+    }
+    bool leer() const { return steine_.empty(); }
+    std::size_t size() const { return steine_.size(); }
+private:
+    std::vector<int> steine_;
+};
+
+int main() {
+    // Aufgabe 1
+    BestePokemon p = static_cast<BestePokemon>(1);
+    std::cout << name(p) << std::endl;                                   // PIKACHU
+    std::cout << static_cast<int>(BestePokemon::BISASAM) << std::endl;   // 4
+    std::cout << (static_cast<int>(BestePokemon::PIKACHU) == 1) << std::endl; // 1
+    BestePokemon shiggy = BestePokemon::SHIGGY;
+    std::cout << (shiggy == BestePokemon::SHIGGY) << std::endl;          // 1
+    // std::cout << BestePokemon::BISASAM;      -> kompiliert nicht: kein operator<<
+    // BestePokemon::PIKACHU == 1               -> kompiliert nicht: enum class != int
+    assert(name(BestePokemon::BISASAM) == "BISASAM");
+
+    // Aufgabe 2
+    assert(static_cast<int>(Position::RECHTS) == 2);
+
+    // Aufgabe 3: Tuerme ueber Positionen ansprechen
+    std::map<Position, Turm> tuerme = {
+        {Position::LINKS, Turm()}, {Position::MITTE, Turm()}, {Position::RECHTS, Turm()}
+    };
+    for(int g = 3; g >= 1; g--) {
+        tuerme[Position::LINKS].add(g);
+    }
+    tuerme[Position::RECHTS].add(tuerme[Position::LINKS].remove());
+    std::cout << "Rechts liegen " << tuerme[Position::RECHTS].size() << " Steine" << std::endl;
+    // Vorteil: tuerme[Position::RECHTS] ist lesbarer als tuerme[2],
+    // und ungueltige Positionen wie 7 sind gar nicht erst ausdrueckbar.
+}
+
+=== TASK 100-kla-5
+tier: 100
+cat: Klassen
+title: Einladendes E-Campus
+orig: Einladendes E-Campus
+skript: 14.1.6 | 14.1.6.1 | 14.1.6.3 | 14.1.6.2 | 5.2.3 | 14.1.12
+terms: Vergleichsoperator|comparison operator; Drei-Wege-Vergleich|three-way comparison (operator<=>); natürliche Ordnung|natural ordering; sortieren|sort; Operatorüberladung|operator overloading
+--- desc
+**Aufgabe 1 – Klasse `Studi`**
+- Attribute: `vorname_`, `nachname_` (`std::string`), `matrikelnummer_` (`int`).
+- **Natürliche Ordnung:** zuerst nach Nachname, dann Vorname, dann Matrikelnummer. Implementiere dafür `operator<=>` und `operator==` (C++20, Skript 14.1.6.3).
+- `operator<<` gibt Matrikelnummer, Vorname und Nachname aus.
+
+**Aufgabe 2 – Klasse `Kurs`**
+- Attribute: `name_`, `teilnehmende_` und `tutoren_` (beide `std::vector<Studi>`).
+- `std::size_t size() const`: Anzahl der Teilnehmenden (Python: `__len__`).
+- `bool contains(const Studi& s) const`: nimmt der Studi teil **oder** tutoriert er? (Python: `__contains__`)
+- `operator==`: Kurse sind gleich, wenn ihr Name gleich ist. (`!=` erzeugt C++20 automatisch!)
+- `operator<<`: Kursname und Tutoren.
+- `add_student`, `add_tutor`, `get_students()` und `get_tutors()` (beide **sortiert** zurückgeben).
+
+**Aufgabe 3:** Lege Studis und Kurse an (z. B. „C++ Vorkurs“) und teste alles.
+--- hint Lexikographischer Vergleich mit std::tie
+```cpp
+auto operator<=>(const Studi& other) const {
+    return std::tie(nachname_, vorname_, matrikelnummer_)
+       <=> std::tie(other.nachname_, other.vorname_, other.matrikelnummer_);
+}
+```
+`std::tie` aus `<tuple>` vergleicht Element für Element.
+--- hint Default-Operator
+Wenn die Attribute schon in der richtigen Reihenfolge deklariert sind, reicht sogar `auto operator<=>(const Studi&) const = default;` (Skript 14.1.6.1).
+--- hint Sortieren
+`std::sort(kopie.begin(), kopie.end());` nutzt automatisch `operator<`, das aus `<=>` erzeugt wird.
+--- scaffold
+#include <algorithm>
+#include <cassert>
+#include <compare>
+#include <iostream>
+#include <string>
+#include <tuple>
+#include <vector>
+
+class Studi {
+    // TODO
+};
+
+class Kurs {
+    // TODO
+};
+
+int main() {
+    // TODO: testen
+}
+--- tests
+```cpp
+Studi a("Ada", "Lovelace", 1815);
+Studi b("Alan", "Turing", 1912);
+Studi c("Grace", "Hopper", 1906);
+assert(c < a && a < b);
+Kurs k("C++ Vorkurs");
+k.add_student(b); k.add_student(a); k.add_tutor(c);
+assert(k.size() == 2);
+assert(k.contains(c));
+assert(k.get_students().front() == a);
+assert(k != Kurs("Python Vorkurs"));
+```
+--- solution
+#include <algorithm>
+#include <cassert>
+#include <compare>
+#include <iostream>
+#include <string>
+#include <tuple>
+#include <vector>
+
+class Studi {
+public:
+    Studi(std::string vorname, std::string nachname, int matrikelnummer)
+        : vorname_(vorname), nachname_(nachname), matrikelnummer_(matrikelnummer) {}
+
+    auto operator<=>(const Studi& other) const {
+        return std::tie(nachname_, vorname_, matrikelnummer_)
+           <=> std::tie(other.nachname_, other.vorname_, other.matrikelnummer_);
+    }
+    bool operator==(const Studi& other) const = default;
+
+    friend std::ostream& operator<<(std::ostream& out, const Studi& s) {
+        return out << s.matrikelnummer_ << " " << s.vorname_ << " " << s.nachname_;
+    }
+
+private:
+    std::string vorname_;
+    std::string nachname_;
+    int matrikelnummer_;
+};
+
+class Kurs {
+public:
+    explicit Kurs(std::string name) : name_(name) {}
+
+    std::size_t size() const { return teilnehmende_.size(); }
+
+    bool contains(const Studi& s) const {
+        return std::find(teilnehmende_.begin(), teilnehmende_.end(), s) != teilnehmende_.end()
+            || std::find(tutoren_.begin(), tutoren_.end(), s) != tutoren_.end();
+    }
+
+    bool operator==(const Kurs& other) const { return name_ == other.name_; }
+
+    void add_student(const Studi& s) { teilnehmende_.push_back(s); }
+    void add_tutor(const Studi& s) { tutoren_.push_back(s); }
+
+    std::vector<Studi> get_students() const {
+        std::vector<Studi> kopie = teilnehmende_;
+        std::sort(kopie.begin(), kopie.end());
+        return kopie;
+    }
+
+    std::vector<Studi> get_tutors() const {
+        std::vector<Studi> kopie = tutoren_;
+        std::sort(kopie.begin(), kopie.end());
+        return kopie;
+    }
+
+    friend std::ostream& operator<<(std::ostream& out, const Kurs& k) {
+        out << "Kurs: " << k.name_ << ", Tutoren:";
+        for(const auto& t : k.get_tutors()) {
+            out << " [" << t << "]";
+        }
+        return out;
+    }
+
+private:
+    std::string name_;
+    std::vector<Studi> teilnehmende_;
+    std::vector<Studi> tutoren_;
+};
+
+int main() {
+    Studi a("Ada", "Lovelace", 1815);
+    Studi b("Alan", "Turing", 1912);
+    Studi c("Grace", "Hopper", 1906);
+    assert(c < a && a < b);
+
+    Kurs k("C++ Vorkurs");
+    k.add_student(b);
+    k.add_student(a);
+    k.add_tutor(c);
+    assert(k.size() == 2);
+    assert(k.contains(c));
+    assert(!k.contains(Studi("Linus", "Torvalds", 1969)));
+    assert(k.get_students().front() == a);
+    assert(k != Kurs("Python Vorkurs"));
+    assert(k == Kurs("C++ Vorkurs"));
+
+    std::cout << k << std::endl;
+    for(const auto& s : k.get_students()) {
+        std::cout << s << std::endl;
+    }
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 100-lis-1
+tier: 100
+cat: Listen
+title: Number on my list
+orig: Number on my list
+skript: 5.2.3 | 10.3.1 | 11.3
+terms: dynamisches Array|dynamic array; anhängen|append (push_back); Index|index; Teilbereich|slice / subrange (std::span); umkehren|reverse
+--- desc
+Gegeben ist `std::vector<int> a = {2, 4, 6, 8, 10};`
+
+**Teil 1:** Hänge `42` an.
+
+**Teil 2:** Gib aus:
+1. das Element `42`,
+2. nur die ersten 3 Elemente,
+3. die Zahlen `6` und `8`,
+4. nur die letzten 4 Elemente.
+
+C++ hat kein `a[1:3]` wie Python. Nutze Schleifen über Indizes – oder `std::span` (C++20) mit `.first(n)`, `.last(n)`, `.subspan(offset, n)`.
+
+*Hinweis:* Mit `std::string` geht das ähnlich: `s.substr(start, länge)`.
+
+**Teil 3:** Finde heraus, was die folgenden Werkzeuge tun:
+```cpp
+std::vector<int> b = {2, 2, 2, 4};
+std::cout << std::count(b.begin(), b.end(), 2) << std::endl;
+std::string hallo = "Hallo";
+std::cout << std::count(hallo.begin(), hallo.end(), 'l') << std::endl;
+std::cout << std::find(a.begin(), a.end(), 8) - a.begin() << std::endl;
+std::cout << *std::min_element(a.begin(), a.end()) << std::endl;
+std::cout << *std::max_element(a.begin(), a.end()) << std::endl;
+a.erase(a.begin() + 2);
+std::reverse(a.begin(), a.end());
+```
+--- hint std::span
+```cpp
+#include <span>
+std::span<const int> alles(a);
+for(const auto& x : alles.first(3)) { ... }
+```
+--- hint Iteratoren
+`a.begin()` zeigt auf das erste Element, `a.end()` **hinter** das letzte. `a.begin() + 2` zeigt auf Index 2. Viele Algorithmen arbeiten mit solchen Bereichen `[anfang, ende)`.
+--- scaffold
+#include <algorithm>
+#include <iostream>
+#include <span>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<int> a = {2, 4, 6, 8, 10};
+    // TODO
+}
+--- tests
+```
+1) 42
+2) 2 4 6
+3) 6 8
+4) 8 10 42 ... (die letzten 4: 6 8 10 42)
+```
+--- solution
+#include <algorithm>
+#include <iostream>
+#include <span>
+#include <string>
+#include <vector>
+
+void drucke(std::span<const int> bereich) {
+    for(const auto& x : bereich) {
+        std::cout << x << ' ';
+    }
+    std::cout << std::endl;
+}
+
+int main() {
+    std::vector<int> a = {2, 4, 6, 8, 10};
+
+    // Teil 1
+    a.push_back(42);
+
+    // Teil 2
+    std::span<const int> alles(a);
+    std::cout << "1) " << a.back() << std::endl;     // oder a[5]
+    std::cout << "2) ";
+    drucke(alles.first(3));
+    std::cout << "3) ";
+    drucke(alles.subspan(2, 2));
+    std::cout << "4) ";
+    drucke(alles.last(4));
+
+    // Teil 3
+    std::vector<int> b = {2, 2, 2, 4};
+    std::cout << "count(2): " << std::count(b.begin(), b.end(), 2) << std::endl;
+    std::string hallo = "Hallo";
+    std::cout << "count('l'): " << std::count(hallo.begin(), hallo.end(), 'l') << std::endl;
+    std::cout << "Index von 8: " << std::find(a.begin(), a.end(), 8) - a.begin() << std::endl;
+    std::cout << "min: " << *std::min_element(a.begin(), a.end()) << std::endl;
+    std::cout << "max: " << *std::max_element(a.begin(), a.end()) << std::endl;
+    a.erase(a.begin() + 2);  // entfernt Index 2 (die 6)
+    drucke(a);
+    std::reverse(a.begin(), a.end());
+    drucke(a);
+}
+
+=== TASK 100-lis-2
+tier: 100
+cat: Listen
+title: Wer ist der Größte?
+orig: Wer ist der Größte?
+skript: 5.4 | 5.3.4 | 5.4.2 | 5.3.5
+terms: Maximum|maximum; Laufvariable|running variable; leere Eingabe|empty input; Vorbedingung|precondition
+--- desc
+Schreibe eine Funktion `int max_list(const std::vector<int>& liste)`, die das Maximum zurückgibt – **ohne** `std::max_element`.
+
+Beispiel: `max_list({4, 3, 8, 2})` → `8`
+
+Was soll bei einer **leeren** Liste passieren? Python würde abstürzen. Wirf in C++ eine `std::invalid_argument` (Skript 5.3.5).
+
+**Spezialtipp:** Danach darfst du's mit `std::ranges::max(liste)` vergleichen.
+--- hint Variable außerhalb der Schleife
+Merke dir das bisher Größte in einer Variablen **vor** der Schleife. Starte mit dem ersten Element – nicht mit 0 (warum nicht? Teste `{-5, -3}`).
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+int max_list(const std::vector<int>& liste) {
+    // TODO
+    return 0;
+}
+
+int main() {
+    assert(max_list({4, 3, 8, 2}) == 8);
+    assert(max_list({-5, -3}) == -3);
+    assert(max_list({7}) == 7);
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert(max_list({4, 3, 8, 2}) == 8);
+assert(max_list({-5, -3}) == -3);
+assert(max_list({7}) == 7);
+// max_list({}) wirft std::invalid_argument
+```
+--- solution
+#include <algorithm>
+#include <cassert>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+int max_list(const std::vector<int>& liste) {
+    if(liste.empty()) {
+        throw std::invalid_argument("max_list: Liste ist leer");
+    }
+    int groesstes = liste.front();
+    for(const auto& x : liste) {
+        if(x > groesstes) {
+            groesstes = x;
+        }
+    }
+    return groesstes;
+}
+
+int main() {
+    assert(max_list({4, 3, 8, 2}) == 8);
+    assert(max_list({-5, -3}) == -3);
+    assert(max_list({7}) == 7);
+    try {
+        max_list({});
+        assert(false);
+    } catch(const std::invalid_argument& e) {
+        std::cout << "Erwartet: " << e.what() << std::endl;
+    }
+    std::vector<int> v = {4, 3, 8, 2};
+    assert(std::ranges::max(v) == 8);
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 100-lis-3
+tier: 100
+cat: Listen
+title: Nur so durchschnittlich
+orig: Nur so durchschnittlich
+skript: 5.4 | 5.2.1 | 5.6 | 14.6
+terms: arithmetisches Mittel|arithmetic mean; Gleitkommazahl|floating-point number; Summe|sum; Funktionstemplate|function template
+--- desc
+1. Schreibe `double mittelwert(const std::vector<double>& liste)`, die den arithmetischen Mittelwert berechnet.
+   Beispiel: `mittelwert({2, 4, 6.5, 2, 8})` → `4.5`
+2. In Python durfte die Liste `int` und `float` mischen. In C++ hat ein `std::vector` **einen** Elementtyp. Was passiert, wenn du `std::vector<int>` übergeben willst?
+3. **Typangaben (statt Python-Type-Hints):** In C++ sind Typen Pflicht. Mache die Funktion mit einem **Template** (*template*, Skript 14.6) für beliebige Zahlentypen nutzbar: `template <typename T> double mittelwert(const std::vector<T>& liste)`.
+--- hint Summe
+`std::accumulate(liste.begin(), liste.end(), 0.0)` aus `<numeric>` summiert – Achtung: Der Startwert `0.0` (nicht `0`!) bestimmt den Ergebnistyp.
+--- scaffold
+#include <cassert>
+#include <cmath>
+#include <iostream>
+#include <numeric>
+#include <vector>
+
+double mittelwert(const std::vector<double>& liste) {
+    // TODO
+    return 0.0;
+}
+
+int main() {
+    assert(std::abs(mittelwert({2, 4, 6.5, 2, 8}) - 4.5) < 1e-9);
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert(std::abs(mittelwert({2, 4, 6.5, 2, 8}) - 4.5) < 1e-9);
+assert(mittelwert(std::vector<int>{1, 2}) == 1.5);   // Template-Version
+```
+Gleitkommazahlen vergleicht man nie mit `==`, sondern mit Toleranz.
+--- solution
+#include <cassert>
+#include <cmath>
+#include <iostream>
+#include <numeric>
+#include <stdexcept>
+#include <vector>
+
+template <typename T>
+double mittelwert(const std::vector<T>& liste) {
+    if(liste.empty()) {
+        throw std::invalid_argument("mittelwert: leere Liste");
+    }
+    double summe = std::accumulate(liste.begin(), liste.end(), 0.0);
+    return summe / static_cast<double>(liste.size());
+}
+
+int main() {
+    assert(std::abs(mittelwert(std::vector<double>{2, 4, 6.5, 2, 8}) - 4.5) < 1e-9);
+    assert(mittelwert(std::vector<int>{1, 2}) == 1.5);
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 100-lis-4
+tier: 100
+cat: Listen
+title: Alles eine Frage der Länge
+orig: Alles eine Frage der Länge
+skript: 5.3.4 | 5.4 | 2.1
+terms: Zähler|counter; Laufzeit|running time; Iteration|iteration
+--- desc
+Schreibe `std::size_t laenge_list(const std::vector<int>& liste)`, die die Länge zurückgibt – **ohne** `.size()` (und ohne `std::distance`).
+
+Beispiel: `laenge_list({1, 0, 9, 4, 8})` → `5`
+
+**Nachdenkfrage:** Welche **Laufzeit** (*running time*) hat deine Funktion in Abhängigkeit von n (Skript Kapitel 2)? Und welche hat `.size()`?
+--- hint Wie Lehrkräfte auf Klassenfahrt
+Gehe einmal durch und zähle mit: Ein Zähler, der bei jedem Element um 1 steigt.
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <vector>
+
+std::size_t laenge_list(const std::vector<int>& liste) {
+    // TODO
+    return 0;
+}
+
+int main() {
+    assert(laenge_list({1, 0, 9, 4, 8}) == 5);
+    assert(laenge_list({}) == 0);
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert(laenge_list({1, 0, 9, 4, 8}) == 5);
+assert(laenge_list({}) == 0);
+```
+--- solution
+#include <cassert>
+#include <iostream>
+#include <vector>
+
+// Laufzeit: Theta(n), weil jedes Element einmal besucht wird.
+// std::vector::size() ist dagegen O(1): die Groesse ist gespeichert.
+std::size_t laenge_list(const std::vector<int>& liste) {
+    std::size_t zaehler = 0;
+    for([[maybe_unused]] const auto& element : liste) {
+        zaehler++;
+    }
+    return zaehler;
+}
+
+int main() {
+    assert(laenge_list({1, 0, 9, 4, 8}) == 5);
+    assert(laenge_list({}) == 0);
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 100-lis-5
+tier: 100
+cat: Listen
+title: (Un)ordentliche Listen
+orig: (Un)ordentliche Listen
+skript: 10.3.1 | 11.2.6 | 10.2.3 | 11.3
+terms: einfügen|insert; löschen|erase; umkehren|reverse; vertauschen|swap; Iterator|iterator
+--- desc
+Starte jeweils mit `std::vector<int> v = {1, 2, 3, 4, 5, 6, 7};` und verändere es mit Methoden von `std::vector` und Algorithmen aus `<algorithm>`, sodass herauskommt:
+
+1. `[7, 6, 5, 4, 3, 2, 1]`
+2. `[1, 2, 3, 5, 6, 7]`
+3. `[3, 4, 5]`
+4. `[1, 3, 2, 4, 5, 6, 7]`
+5. `[1, 2, 3, 4, 5, 6, 7, 8]`
+6. `[0, 1, 2, 3, 4, 5, 6, 7]`
+7. `[2, 3, 6, 7]`
+8. `[3, 7, 5, 6, 1]`
+
+**Bonus:** Löse alle außer 5 und 6 ohne `push_back`.
+
+**Nachdenkfrage:** Warum ist `v.insert(v.begin(), 0)` (Aufgabe 6) langsamer als `push_back`? (Skript 11.2.6)
+--- hint Nützliche Werkzeuge
+`std::reverse`, `v.erase(it)`, `v.erase(von, bis)`, `v.insert(it, wert)`, `std::swap(v[i], v[j])`, `std::vector<int>(v.begin() + a, v.begin() + b)`.
+--- scaffold
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+void drucke(const std::vector<int>& v) {
+    for(const auto& x : v) {
+        std::cout << x << ' ';
+    }
+    std::cout << std::endl;
+}
+
+int main() {
+    const std::vector<int> start = {1, 2, 3, 4, 5, 6, 7};
+    {
+        std::vector<int> v = start;
+        // TODO 1
+        drucke(v);
+    }
+    // TODO 2-8
+}
+--- tests
+Jede Ausgabezeile muss der jeweiligen Zielliste entsprechen.
+--- solution
+#include <algorithm>
+#include <cassert>
+#include <iostream>
+#include <vector>
+
+void drucke(const std::vector<int>& v) {
+    for(const auto& x : v) {
+        std::cout << x << ' ';
+    }
+    std::cout << std::endl;
+}
+
+int main() {
+    const std::vector<int> start = {1, 2, 3, 4, 5, 6, 7};
+    {   // 1
+        std::vector<int> v = start;
+        std::reverse(v.begin(), v.end());
+        assert((v == std::vector<int>{7, 6, 5, 4, 3, 2, 1}));
+        drucke(v);
+    }
+    {   // 2
+        std::vector<int> v = start;
+        v.erase(v.begin() + 3);
+        assert((v == std::vector<int>{1, 2, 3, 5, 6, 7}));
+        drucke(v);
+    }
+    {   // 3
+        std::vector<int> v(start.begin() + 2, start.begin() + 5);
+        assert((v == std::vector<int>{3, 4, 5}));
+        drucke(v);
+    }
+    {   // 4
+        std::vector<int> v = start;
+        std::swap(v[1], v[2]);
+        assert((v == std::vector<int>{1, 3, 2, 4, 5, 6, 7}));
+        drucke(v);
+    }
+    {   // 5
+        std::vector<int> v = start;
+        v.push_back(8);
+        drucke(v);
+    }
+    {   // 6 (insert am Anfang verschiebt alle Elemente -> Theta(n))
+        std::vector<int> v = start;
+        v.insert(v.begin(), 0);
+        drucke(v);
+    }
+    {   // 7
+        std::vector<int> v = start;
+        v.erase(v.begin() + 3, v.begin() + 5);  // 4, 5 weg
+        v.erase(v.begin());                     // 1 weg
+        assert((v == std::vector<int>{2, 3, 6, 7}));
+        drucke(v);
+    }
+    {   // 8
+        std::vector<int> v = {start[2], start[6], start[4], start[5], start[0]};
+        assert((v == std::vector<int>{3, 7, 5, 6, 1}));
+        drucke(v);
+    }
+}
+
+=== TASK 100-lis-6
+tier: 100
+cat: Listen
+title: Auf die Technik kommt es an
+orig: Auf die Technik kommt es an
+skript: 5.2.3 | 5.3.3 | 5.3.4 | 3.2.2
+terms: zweidimensionales Array|2D array / nested vector; Zeile|row; Spalte|column; Median|median; Statistik|statistics
+--- desc
+**Aufgabe 0:** Erzeuge `[[1,1,1,1], [2,2,2,2], [3,3,3,3], [4,4,4,4]]` als `std::vector<std::vector<int>>`, **ohne** es abzutippen.
+
+**Aufgabe 1:** Gib aus: die vierte Zeile, das zweite Element der dritten Zeile, die erste Spalte.
+
+**Aufgabe 2:** Gib alle Elemente einzeln aus – erst zeilenweise, dann spaltenweise.
+
+**Aufgabe 3:** Bestimme Anzahl der Zeilen und Spalten.
+
+**Aufgabe 4:** Berechne die Summe jeder Spalte, jeder Zeile und der gesamten Matrix.
+
+**Aufgabe 5:** Prüfe, ob in jeder Zeile dieselben Elemente stehen.
+
+**Aufgabe 6:** Wie oft kommt die `1` vor?
+
+**Aufgabe 7 (C++-Variante):** In Python sollte man die Typen der Elemente ermitteln. In C++ steht der Typ zur Kompilierzeit fest – lass ihn dir mit `static_assert(std::is_same_v<decltype(m[0][0]), int&>)` bestätigen. Warum `int&` und nicht `int`?
+
+**Bonus – Statistik:** Minimum, Maximum, Durchschnitt und Median je Zeile, Spalte und gesamt.
+--- hint Konstruktor-Trick
+`std::vector<int>(4, 3)` erzeugt `{3, 3, 3, 3}`. Damit kannst du die Zeilen in einer Schleife bauen.
+--- hint Spaltenweise
+Vertausche einfach die Rollen der Schleifen: außen über Spalten-Index `s`, innen über Zeilen-Index `z`, Zugriff `m[z][s]`.
+--- hint Median
+Sortiere eine Kopie. Bei gerader Anzahl ist der Median der Durchschnitt der beiden mittleren Werte.
+--- scaffold
+#include <algorithm>
+#include <iostream>
+#include <type_traits>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> m;
+    // TODO
+}
+--- tests
+```
+Zeilensummen: 4 8 12 16
+Spaltensummen: 10 10 10 10
+Gesamt: 40
+Anzahl 1: 4
+```
+--- solution
+#include <algorithm>
+#include <iostream>
+#include <numeric>
+#include <type_traits>
+#include <vector>
+
+double median(std::vector<int> werte) {  // bewusst Kopie: wird sortiert
+    std::sort(werte.begin(), werte.end());
+    std::size_t n = werte.size();
+    if(n % 2 == 1) {
+        return werte[n / 2];
+    }
+    return (werte[n / 2 - 1] + werte[n / 2]) / 2.0;
+}
+
+int main() {
+    // 0
+    std::vector<std::vector<int>> m;
+    for(int i = 1; i <= 4; i++) {
+        m.push_back(std::vector<int>(4, i));
+    }
+
+    // 1
+    for(const auto& x : m[3]) { std::cout << x << ' '; }
+    std::cout << "| " << m[2][1] << " | ";
+    for(const auto& zeile : m) { std::cout << zeile[0] << ' '; }
+    std::cout << std::endl;
+
+    // 2
+    for(const auto& zeile : m) {
+        for(const auto& x : zeile) { std::cout << x << '\n'; }
+    }
+    for(std::size_t s = 0; s < m[0].size(); s++) {
+        for(std::size_t z = 0; z < m.size(); z++) { std::cout << m[z][s] << '\n'; }
+    }
+
+    // 3
+    std::cout << "Zeilen: " << m.size() << ", Spalten: " << m[0].size() << std::endl;
+
+    // 4
+    std::cout << "Zeilensummen: ";
+    int gesamt = 0;
+    for(const auto& zeile : m) {
+        int summe = std::accumulate(zeile.begin(), zeile.end(), 0);
+        gesamt += summe;
+        std::cout << summe << ' ';
+    }
+    std::cout << "\nSpaltensummen: ";
+    for(std::size_t s = 0; s < m[0].size(); s++) {
+        int summe = 0;
+        for(const auto& zeile : m) { summe += zeile[s]; }
+        std::cout << summe << ' ';
+    }
+    std::cout << "\nGesamt: " << gesamt << std::endl;
+
+    // 5
+    bool alle_gleich = true;
+    for(const auto& zeile : m) {
+        if(std::adjacent_find(zeile.begin(), zeile.end(), std::not_equal_to<>()) != zeile.end()) {
+            alle_gleich = false;
+        }
+    }
+    std::cout << "Jede Zeile einheitlich: " << std::boolalpha << alle_gleich << std::endl;
+
+    // 6
+    int einsen = 0;
+    for(const auto& zeile : m) { einsen += std::count(zeile.begin(), zeile.end(), 1); }
+    std::cout << "Anzahl 1: " << einsen << std::endl;
+
+    // 7: m[0][0] liefert eine Referenz auf das Element (lvalue), daher int&
+    static_assert(std::is_same_v<decltype(m[0][0]), int&>);
+
+    // Bonus: Statistik gesamt
+    std::vector<int> alle;
+    for(const auto& zeile : m) { alle.insert(alle.end(), zeile.begin(), zeile.end()); }
+    auto [mini, maxi] = std::minmax_element(alle.begin(), alle.end());
+    std::cout << "min " << *mini << ", max " << *maxi
+              << ", avg " << std::accumulate(alle.begin(), alle.end(), 0.0) / alle.size()
+              << ", median " << median(alle) << std::endl;
+}

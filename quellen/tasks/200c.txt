@@ -1,0 +1,957 @@
+=== TASK 200-flow-1
+tier: 200
+cat: Flowcharts
+title: Your Vote for a Better World!
+orig: Your Vote for a Better World!
+skript: 1.1 | 5.3.5 | 10.3.7 | 5.3.4
+terms: Ablaufdiagramm|flowchart; try/catch-Block|try/catch block; Stimmauszählung|vote counting; ungültige Stimme|invalid vote
+--- flow
+digraph G {
+ s [label="Start", t=term];
+ p1 [label="stimmen = {Kandidat: 0, ...}\nungueltig = 0", t=proc];
+ d1 [label="Noch ein Stimmzettel\nim Stapel?", t=dec];
+ i1 [label="Lies Stimmzettel name", t=io];
+ t1 [label="try:\nstimmen.at(name) += 1", t=try];
+ c1 [label="catch out_of_range:\nungueltig += 1", t=proc];
+ p2 [label="Sieger = Kandidat mit\nden meisten Stimmen", t=proc];
+ o1 [label="Gib alle Ergebnisse,\nungueltig und Sieger aus", t=io];
+ e [label="Ende", t=term];
+ s -> p1 -> d1;
+ d1 -> i1 [label="ja"]; i1 -> t1;
+ t1 -> d1 [label="ok"];
+ t1 -> c1 [label="Exception", style=dashed];
+ c1 -> d1;
+ d1 -> p2 [label="nein"]; p2 -> o1 -> e;
+}
+--- desc
+Im Python-Vorkurs hat ein Selenium-Skript automatisch online abgestimmt. Wir bleiben offline und bauen die **Auszählung** – laut Diagramm mit einem neuen Element: dem `try`/`catch`-Block (Skript 5.3.5).
+
+```cpp
+const std::vector<std::string> kandidaten = {"Vanille", "Schoko", "Erdbeer", "Pistazie"};
+const std::vector<std::string> stimmzettel = {
+    "Schoko", "Vanille", "Pistazie", "Schoko", "Mango", "Erdbeer", "Schoko",
+    "Vanille", "schoko", "Pistazie", "Schoko", "", "Pistazie", "Vanille"
+};
+```
+
+1. Implementiere das Diagramm. Ungültige Stimmen erkennst du daran, dass `stimmen.at(name)` eine `std::out_of_range` wirft.
+2. Gib Ergebnisse, Anzahl ungültiger Stimmen und den Sieger aus.
+
+**Bonus:** Lies die Stimmzettel stattdessen bis Dateiende von der Standardeingabe (`while(std::getline(std::cin, name))`).
+**Shenanigans:** Was müsste man ändern, damit `schoko` (klein) auch zählt? Ist das fair?
+--- hint at() statt []
+`stimmen[name]++` würde für „Mango“ einfach einen neuen Kandidaten anlegen! `at()` wirft dagegen eine Exception – genau, was das Diagramm will.
+--- scaffold
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+int main() {
+    const std::vector<std::string> kandidaten = {"Vanille", "Schoko", "Erdbeer", "Pistazie"};
+    const std::vector<std::string> stimmzettel = {
+        "Schoko", "Vanille", "Pistazie", "Schoko", "Mango", "Erdbeer", "Schoko",
+        "Vanille", "schoko", "Pistazie", "Schoko", "", "Pistazie", "Vanille"
+    };
+    // TODO
+}
+--- tests
+```
+Erdbeer: 1
+Pistazie: 3
+Schoko: 4
+Vanille: 3
+Ungueltig: 3
+Sieger: Schoko
+```
+--- solution
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+int main() {
+    const std::vector<std::string> kandidaten = {"Vanille", "Schoko", "Erdbeer", "Pistazie"};
+    const std::vector<std::string> stimmzettel = {
+        "Schoko", "Vanille", "Pistazie", "Schoko", "Mango", "Erdbeer", "Schoko",
+        "Vanille", "schoko", "Pistazie", "Schoko", "", "Pistazie", "Vanille"
+    };
+
+    std::map<std::string, int> stimmen;
+    for(const auto& k : kandidaten) {
+        stimmen[k] = 0;
+    }
+    int ungueltig = 0;
+
+    for(const auto& name : stimmzettel) {
+        try {
+            stimmen.at(name) += 1;
+        } catch(const std::out_of_range&) {
+            ungueltig += 1;
+        }
+    }
+
+    std::string sieger;
+    int max_stimmen = -1;
+    for(const auto& [name, anzahl] : stimmen) {
+        std::cout << name << ": " << anzahl << std::endl;
+        if(anzahl > max_stimmen) {
+            max_stimmen = anzahl;
+            sieger = name;
+        }
+    }
+    std::cout << "Ungueltig: " << ungueltig << std::endl;
+    std::cout << "Sieger: " << sieger << std::endl;
+}
+
+=== TASK 200-flow-2
+tier: 200
+cat: Flowcharts
+title: Die Flowcharts schlagen zurück
+orig: Die Flowcharts schlagen zurück
+skript: 1.1 | 5.3.3 | 5.3.2 | 10.3.7
+terms: Schere-Stein-Papier|rock-paper-scissors; Spielschleife|game loop; Eingabevalidierung|input validation; Punktestand|score
+stdin: stein\npapier\nbrunnen\nschere\nexit\n
+--- flow
+digraph G {
+ s [label="Start", t=term];
+ i1 [label="Lies Wahl des Spielers", t=io];
+ d1 [label="Wahl == \"exit\" ?", t=dec];
+ p1 [label="Computer wählt zufällig\nschere, stein oder papier", t=proc];
+ o1 [label="Gib Wahl des\nComputers aus", t=io];
+ d2 [label="Wahl == Computer ?", t=dec];
+ o2 [label="Gib \"Unentschieden\" aus", t=io];
+ d3 [label="Spieler schlägt\nComputer?", t=dec];
+ o3 [label="Gib \"Gewonnen!\" aus", t=io];
+ o4 [label="Gib \"Verloren!\" aus", t=io];
+ e [label="Ende", t=term];
+ s -> i1 -> d1;
+ d1 -> e [label="ja"];
+ d1 -> p1 [label="nein"]; p1 -> o1 -> d2;
+ d2 -> o2 [label="ja"]; d2 -> d3 [label="nein"];
+ d3 -> o3 [label="ja"]; d3 -> o4 [label="nein"];
+ o2 -> i1; o3 -> i1; o4 -> i1;
+}
+--- desc
+Implementiere das Spiel aus dem Diagramm: **Schere, Stein, Papier** gegen den Computer.
+
+Regeln: Schere schlägt Papier, Papier schlägt Stein, Stein schlägt Schere.
+
+**Bonus 1:** Prüfe, ob die Eingabe gültig ist (sonst erneut fragen, ohne dass der Computer zieht).
+**Bonus 2:** Zähle, wie oft Spieler und Computer gewonnen haben, und gib den Stand nach `exit` aus.
+
+Tipp für saubere Logik: Eine Map `schlaegt = {{"schere", "papier"}, ...}` beantwortet „Spieler schlägt Computer?“ in einer Zeile.
+--- hint Zufällige Wahl
+```cpp
+const std::vector<std::string> optionen = {"schere", "stein", "papier"};
+std::uniform_int_distribution<std::size_t> wahl(0, optionen.size() - 1);
+std::string computer = optionen[wahl(gen)];
+```
+--- scaffold
+#include <iostream>
+#include <map>
+#include <random>
+#include <string>
+#include <vector>
+
+int main() {
+    const std::map<std::string, std::string> schlaegt = {
+        {"schere", "papier"}, {"papier", "stein"}, {"stein", "schere"}
+    };
+    // TODO
+}
+--- tests
+Spielt bis `exit`; ungültige Eingaben wie `brunnen` werden abgelehnt. Am Ende z. B. `Spieler 2 : 1 Computer`.
+--- solution
+#include <iostream>
+#include <map>
+#include <random>
+#include <string>
+#include <vector>
+
+int main() {
+    const std::map<std::string, std::string> schlaegt = {
+        {"schere", "papier"}, {"papier", "stein"}, {"stein", "schere"}
+    };
+    const std::vector<std::string> optionen = {"schere", "stein", "papier"};
+    std::mt19937 gen(std::random_device{}());
+    std::uniform_int_distribution<std::size_t> zufall(0, optionen.size() - 1);
+
+    int punkte_spieler = 0;
+    int punkte_computer = 0;
+    std::string wahl;
+
+    while(std::cout << "Schere, Stein oder Papier? " && std::cin >> wahl && wahl != "exit") {
+        if(!schlaegt.contains(wahl)) {
+            std::cout << "Ungueltige Eingabe!" << std::endl;
+            continue;
+        }
+        std::string computer = optionen[zufall(gen)];
+        std::cout << "Computer: " << computer << std::endl;
+        if(wahl == computer) {
+            std::cout << "Unentschieden" << std::endl;
+        } else if(schlaegt.at(wahl) == computer) {
+            std::cout << "Gewonnen!" << std::endl;
+            punkte_spieler++;
+        } else {
+            std::cout << "Verloren!" << std::endl;
+            punkte_computer++;
+        }
+    }
+    std::cout << "\nSpieler " << punkte_spieler << " : " << punkte_computer << " Computer" << std::endl;
+}
+
+=== TASK 200-dbg-1
+tier: 200
+cat: Debugger
+title: Halt Stopp!
+orig: Halt Stopp!
+skript: A.3 | 5.3.3
+terms: bedingter Haltepunkt|conditional breakpoint; Bedingungsausdruck|condition expression; Trefferanzahl|hit count
+--- desc
+Setze **bedingte Haltepunkte** (*conditional breakpoints*), sodass das Programm anhält, wenn:
+
+1. `e == 0`
+2. `elem` gleich `{2, 0, 4}` ist (noch unsortiert!)
+3. `b` die Länge 5 hat
+4. die Länge von `elem` gleich `e` ist
+
+```cpp
+#include <algorithm>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> a = {{0, 3, 2}, {2, 0, 4}, {0, 2, 1}, {4, 6, 3}};
+    std::vector<int> b;
+    for(auto& elem : a) {
+        b.push_back(elem.front());
+        std::sort(elem.begin(), elem.end());
+        for(std::size_t i = 0; i < elem.size(); i++) {
+            int e = elem[i];
+            int temp = elem[(i + 1) % elem.size()];
+            b.push_back(temp);
+            elem.pop_back();
+        }
+    }
+}
+```
+Kompiliere mit `-g -O0`. In VS Code: Rechtsklick auf den roten Punkt → *Edit Breakpoint* → *Expression*. In gdb: `break 12 if e == 0`.
+--- hint Vergleich in der Bedingung
+In gdb sind Vergleiche ganzer Vektoren umständlich – prüfe einzelne Elemente: `elem[0] == 2 && elem[1] == 0 && elem[2] == 4` bzw. `b.size() == 5`.
+--- scaffold
+// Code aus der Aufgabenstellung übernehmen, mit -g kompilieren, debuggen.
+--- tests
+Halt 1 tritt zum ersten Mal im ersten Durchlauf bei `i == 0` auf (sortiert: `{0, 2, 3}`).
+--- solution
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> a = {{0, 3, 2}, {2, 0, 4}, {0, 2, 1}, {4, 6, 3}};
+    std::vector<int> b;
+    for(auto& elem : a) {
+        // 2) Haltepunkt hier mit: elem[0] == 2 && elem[1] == 0 && elem[2] == 4
+        b.push_back(elem.front());
+        std::sort(elem.begin(), elem.end());
+        for(std::size_t i = 0; i < elem.size(); i++) {
+            int e = elem[i];
+            // 1) Bedingung: e == 0
+            // 4) Bedingung: elem.size() == e   (gdb: elem.size() == (unsigned long)e)
+            int temp = elem[(i + 1) % elem.size()];
+            b.push_back(temp);
+            // 3) Bedingung: b.size() == 5
+            elem.pop_back();
+            (void)e;
+        }
+    }
+    std::cout << "b hat " << b.size() << " Elemente" << std::endl;
+}
+
+=== TASK 200-dbg-2
+tier: 200
+cat: Debugger
+title: Ist doch alles richtig, oder?
+orig: Ist doch alles richtig, oder?
+skript: A.3 | 1.2.1 | 8.1 | 5.4.2
+terms: Baum|tree; Rekursion|recursion; Akkumulator|accumulator; Aufrufstapel|call stack
+--- desc
+Das Programm soll alle Blüten **und** Äpfel eines Baumes zählen (es sind 3 Blüten und 1 Apfel), liefert aber das Falsche. Finde die Fehler mit Haltepunkten und schrittweisem Durchgehen – achte besonders auf den **Aufrufstapel** (*call stack*).
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Knoten {
+    std::string art;               // "zweig", "bluete" oder "apfel"
+    std::vector<Knoten> kinder;
+};
+
+// Zaehlt alle Blueten und Aepfel im Baum.
+int zaehle_aepfel_und_blueten(const Knoten& teil) {
+    int anzahl = 0;
+    for(const auto& kind : teil.kinder) {
+        if(kind.art == "bluete") {
+            anzahl += 1;
+        } else if(kind.art == "zweig") {
+            anzahl = zaehle_aepfel_und_blueten(kind);
+        }
+    }
+    return anzahl;
+}
+
+int main() {
+    Knoten baum{"wurzel", {
+        Knoten{"zweig", {Knoten{"bluete", {}}}},
+        Knoten{"zweig", {
+            Knoten{"zweig", {Knoten{"bluete", {}}}},
+            Knoten{"zweig", {Knoten{"apfel", {}}}}
+        }},
+        Knoten{"zweig", {}},
+        Knoten{"zweig", {Knoten{"bluete", {}}}}
+    }};
+    std::cout << zaehle_aepfel_und_blueten(baum) << std::endl;
+}
+```
+Bäume behandelt das Skript in Kapitel 8 – hier siehst du, warum Rekursion (1.2.1) dafür so natürlich ist.
+--- hint Zwei Fehler
+Ein Fehler steckt in einer Bedingung, einer in einer Zuweisung. Was passiert mit `anzahl`, wenn nach einer Blüte noch ein Zweig kommt?
+--- scaffold
+// Code aus der Aufgabenstellung übernehmen, mit -g kompilieren, debuggen.
+--- tests
+Erwartete Ausgabe: `4`
+--- solution
+#include <cassert>
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Knoten {
+    std::string art;
+    std::vector<Knoten> kinder;
+};
+
+int zaehle_aepfel_und_blueten(const Knoten& teil) {
+    int anzahl = 0;
+    for(const auto& kind : teil.kinder) {
+        if(kind.art == "bluete" || kind.art == "apfel") {    // Fehler 1: Aepfel fehlten
+            anzahl += 1;
+        } else if(kind.art == "zweig") {
+            anzahl += zaehle_aepfel_und_blueten(kind);         // Fehler 2: = statt +=
+        }
+    }
+    return anzahl;
+}
+
+int main() {
+    Knoten baum{"wurzel", {
+        Knoten{"zweig", {Knoten{"bluete", {}}}},
+        Knoten{"zweig", {
+            Knoten{"zweig", {Knoten{"bluete", {}}}},
+            Knoten{"zweig", {Knoten{"apfel", {}}}}
+        }},
+        Knoten{"zweig", {}},
+        Knoten{"zweig", {Knoten{"bluete", {}}}}
+    }};
+    int n = zaehle_aepfel_und_blueten(baum);
+    assert(n == 4);
+    std::cout << n << std::endl;
+}
+
+=== TASK 200-mod-1
+tier: 200
+cat: Module & Bibliotheken
+title: Meister Cppoogway
+orig: Meister Pyoogway
+skript: 12.5.2 | 14.1.3 | 1.2.1 | 5.7
+terms: Schildkrötengrafik|turtle graphics; Vektorgrafik|vector graphics (SVG); Dateiausgabe|file output; Trigonometrie|trigonometry; Headerdatei|header file
+--- desc
+Python bringt das Modul `turtle` mit, C++ nicht. Also baust du dir deine eigene Schildkröte! Meister Cppoogway zieht mit einer Hacke Linien über ein Feld – du speicherst diese Linien und schreibst sie am Ende als **SVG-Datei** (eine Vektorgrafik, die jeder Browser anzeigt).
+
+**Aufgabe 1 – Klasse `Turtle`**
+- Zustand: Position `x_`, `y_`, Blickrichtung `winkel_` (Grad), Stift `unten_` (`bool`), Farbe `farbe_`.
+- Methoden: `forward(double)`, `backward(double)`, `right(double)`, `left(double)`, `up()`, `down()`, `color(std::string)`, `circle(double radius)` (Näherung durch z. B. 72 kleine Schritte).
+- `void speichere(const std::string& dateiname) const` schreibt alle Linien als `<line .../>` in eine SVG-Datei.
+
+**Aufgabe 2 – Muster** (Größe per Parameter): Quadrat, gleichseitiges Dreieck, Würfel (Schrägbild mit Pythagoras/`std::sqrt`), überraschter Smiley, Herz.
+
+**Bonus:** Füllfarben. **Bonus 2 (schwer, rekursiv):** Koch-Kurve und Pythagoras-Baum (Skript 1.2.1).
+
+**Aufgabe 3:** Steuere die Schildkröte über Eingaben (`f 100`, `r 90`, …) und speichere am Ende.
+
+**Bonus 3:** Lagere `Turtle` in `turtle.hpp`/`turtle.cpp` aus (Skript 5.7) – so entsteht dein eigenes „Modul“.
+--- hint Bewegung berechnen
+```cpp
+#include <cmath>
+#include <numbers>
+double rad = winkel_ * std::numbers::pi / 180.0;
+double nx = x_ + strecke * std::cos(rad);
+double ny = y_ + strecke * std::sin(rad);
+```
+SVG hat die y-Achse nach **unten** – „rechts drehen“ heißt also Winkel **erhöhen**.
+--- hint SVG-Gerüst
+```cpp
+std::ofstream datei(dateiname);
+datei << "<svg xmlns='http://www.w3.org/2000/svg' viewBox='-300 -300 600 600'>\n";
+datei << "<line x1='0' y1='0' x2='100' y2='0' stroke='green'/>\n";
+datei << "</svg>\n";
+```
+--- hint Quadrat
+```cpp
+void quadrat(Turtle& t, double laenge) {
+    for(int i = 0; i < 4; i++) {
+        t.forward(laenge);
+        t.right(90);
+    }
+}
+```
+--- scaffold
+#include <cmath>
+#include <fstream>
+#include <iostream>
+#include <numbers>
+#include <string>
+#include <vector>
+
+struct Linie {
+    double x1, y1, x2, y2;
+    std::string farbe;
+};
+
+class Turtle {
+public:
+    void forward(double strecke) {
+        // TODO
+    }
+    void right(double grad) { winkel_ += grad; }
+    // TODO: backward, left, up, down, color, circle, speichere
+
+private:
+    double x_ = 0, y_ = 0, winkel_ = 0;
+    bool unten_ = true;
+    std::string farbe_ = "black";
+    std::vector<Linie> linien_;
+};
+
+int main() {
+    Turtle t;
+    // TODO: zeichnen
+    // t.speichere("bild.svg");
+}
+--- tests
+Öffne die erzeugte `bild.svg` im Browser. Ein Quadrat der Länge 100 besteht aus 4 Linien und endet wieder bei (0, 0).
+--- solution
+#include <cassert>
+#include <cmath>
+#include <fstream>
+#include <iostream>
+#include <numbers>
+#include <string>
+#include <vector>
+
+struct Linie {
+    double x1, y1, x2, y2;
+    std::string farbe;
+};
+
+class Turtle {
+public:
+    void forward(double strecke) {
+        double rad = winkel_ * std::numbers::pi / 180.0;
+        double nx = x_ + strecke * std::cos(rad);
+        double ny = y_ + strecke * std::sin(rad);
+        if(unten_) {
+            linien_.push_back({x_, y_, nx, ny, farbe_});
+        }
+        x_ = nx;
+        y_ = ny;
+    }
+    void backward(double strecke) { forward(-strecke); }
+    void right(double grad) { winkel_ += grad; }
+    void left(double grad) { winkel_ -= grad; }
+    void up() { unten_ = false; }
+    void down() { unten_ = true; }
+    void color(const std::string& farbe) { farbe_ = farbe; }
+    void gehe_zu(double x, double y) { x_ = x; y_ = y; }
+
+    // Dreht sich zum Zielpunkt und laeuft hin (wie turtle.setpos mit Stift unten).
+    void linie_zu(double zx, double zy) {
+        double dx = zx - x_, dy = zy - y_;
+        winkel_ = std::atan2(dy, dx) * 180.0 / std::numbers::pi;
+        forward(std::sqrt(dx * dx + dy * dy));
+    }
+
+    void circle(double radius) {
+        const int schritte = 72;
+        double umfang = 2 * std::numbers::pi * radius;
+        for(int i = 0; i < schritte; i++) {
+            forward(umfang / schritte);
+            right(360.0 / schritte);
+        }
+    }
+
+    double x() const { return x_; }
+    double y() const { return y_; }
+    std::size_t anzahl_linien() const { return linien_.size(); }
+
+    void speichere(const std::string& dateiname) const {
+        std::ofstream datei(dateiname);
+        datei << "<svg xmlns='http://www.w3.org/2000/svg' viewBox='-300 -300 600 600'>\n";
+        for(const auto& l : linien_) {
+            datei << "<line x1='" << l.x1 << "' y1='" << l.y1 << "' x2='" << l.x2
+                  << "' y2='" << l.y2 << "' stroke='" << l.farbe << "' stroke-width='2'/>\n";
+        }
+        datei << "</svg>\n";
+    }
+
+private:
+    double x_ = 0, y_ = 0, winkel_ = 0;
+    bool unten_ = true;
+    std::string farbe_ = "black";
+    std::vector<Linie> linien_;
+};
+
+void quadrat(Turtle& t, double laenge) {
+    for(int i = 0; i < 4; i++) {
+        t.forward(laenge);
+        t.right(90);
+    }
+}
+
+void dreieck(Turtle& t, double laenge) {
+    for(int i = 0; i < 3; i++) {
+        t.forward(laenge);
+        t.right(120);  // Aussenwinkel = 180 - 60
+    }
+}
+
+// Schraegbild: vorderes Quadrat, hinteres Quadrat (versetzt), 4 Verbindungskanten.
+void wuerfel(Turtle& t, double a) {
+    double tiefe = a / 2;                     // Kante nach hinten unter 45 Grad
+    double v = tiefe / std::sqrt(2.0);        // Pythagoras: v^2 + v^2 = tiefe^2
+    double sx = t.x(), sy = t.y();
+    const double ecken_x[] = {0, a, a, 0};
+    const double ecken_y[] = {0, 0, a, a};
+    for(int seite = 0; seite < 2; seite++) {  // vorne (versatz 0) und hinten (versatz v)
+        double ox = sx + seite * v, oy = sy - seite * v;
+        t.up(); t.gehe_zu(ox, oy); t.down();
+        for(int i = 1; i <= 4; i++) {
+            t.linie_zu(ox + ecken_x[i % 4], oy + ecken_y[i % 4]);
+        }
+    }
+    for(int i = 0; i < 4; i++) {
+        t.up(); t.gehe_zu(sx + ecken_x[i], sy + ecken_y[i]); t.down();
+        t.linie_zu(sx + ecken_x[i] + v, sy + ecken_y[i] - v);
+    }
+}
+
+void smiley(Turtle& t, double r) {
+    double sx = t.x(), sy = t.y();
+    t.circle(r);                                     // Gesicht
+    t.up(); t.gehe_zu(sx - r * 0.35, sy + r * 0.6); t.down();
+    t.circle(r * 0.12);                              // Auge links
+    t.up(); t.gehe_zu(sx + r * 0.35, sy + r * 0.6); t.down();
+    t.circle(r * 0.12);                              // Auge rechts
+    t.up(); t.gehe_zu(sx, sy + r * 1.25); t.down();
+    t.circle(r * 0.2);                               // ueberraschter "O"-Mund
+}
+
+void herz(Turtle& t, double groesse) {
+    // Herzkurve: x = 16 sin^3(s), y = -(13 cos s - 5 cos 2s - 2 cos 3s - cos 4s)
+    double f = groesse / 32;
+    double sx = t.x(), sy = t.y();
+    t.color("red");
+    for(int i = 0; i <= 100; i++) {
+        double s = 2 * std::numbers::pi * i / 100;
+        double x = 16 * std::pow(std::sin(s), 3);
+        double y = -(13 * std::cos(s) - 5 * std::cos(2 * s) - 2 * std::cos(3 * s) - std::cos(4 * s));
+        if(i == 0) {
+            t.up(); t.gehe_zu(sx + x * f, sy + y * f); t.down();
+        } else {
+            t.linie_zu(sx + x * f, sy + y * f);  // Punkt fuer Punkt entlang der Kurve
+        }
+    }
+    t.color("black");
+}
+
+int main() {
+    Turtle t;
+    quadrat(t, 100);
+    assert(t.anzahl_linien() == 4);
+    assert(std::abs(t.x()) < 1e-9 && std::abs(t.y()) < 1e-9);
+    t.up(); t.gehe_zu(-250, 150); t.down();
+    dreieck(t, 80);
+    t.up(); t.gehe_zu(120, -250); t.down();
+    wuerfel(t, 80);
+    t.up(); t.gehe_zu(-150, -250); t.down();
+    smiley(t, 50);
+    t.up(); t.gehe_zu(150, 150); t.down();
+    herz(t, 120);
+    t.speichere("bild.svg");
+    std::cout << t.anzahl_linien() << " Linien in bild.svg gespeichert" << std::endl;
+}
+
+=== TASK 200-mod-2
+tier: 200
+cat: Module & Bibliotheken
+title: QR-Code (Pixelkunst)
+orig: QR-Code
+skript: A.1 | A.1.1 | 5.3.5 | 10.3.1
+terms: Kommandozeilenparameter|command-line arguments (argc/argv); Binärdatei|binary file; Bildformat|image format; Standardwert|default value
+--- desc
+Im Python-Vorkurs wurde ein QR-Code über eine Web-API geholt und als PNG gespeichert, und `argparse` las die Parameter. Offline lernen wir die gleichen zwei Dinge: **Dateien schreiben** und **Kommandozeilenparameter** (Skript A.1.1).
+
+Gegeben ist ein QR-artiges Muster als Text (`#` = schwarz, `.` = weiß):
+```cpp
+const std::vector<std::string> muster = {
+    "#######..#.#.#######",
+    "#.....#.##...#.....#",
+    "#.###.#..#.#.#.###.#",
+    "#.###.#.#.##.#.###.#",
+    "#.###.#..##..#.###.#",
+    "#.....#.#..#.#.....#",
+    "#######.#.#.#.######",
+    "........##.#........",
+    "#.#.###..#.##.#.#.#.",
+    ".##..#.##.#..##.#.##",
+    "##.#.#..#.##.#..##.#",
+    "........#.#.##.#.#..",
+    "#######..##.#.#.##.#",
+    "#.....#.#.#..##.#..#",
+    "#.###.#..#.#.#.##.#.",
+    "#.###.#.##.#.##.#..#",
+    "#.###.#.#..##.#.#.##",
+    "#.....#..#.#.#..#..#",
+    "#######.#.##..#.##.#"
+};
+```
+
+1. Schreibe das Muster als Bild im einfachen **PBM-Format** (Portable Bitmap, `P1`) in eine Datei. Jedes Muster-Pixel soll 10×10 Bildpixel groß sein. PBM-Dateien öffnen z. B. GIMP, IrfanView oder viele Online-Viewer.
+2. Nimm über `int main(int argc, char* argv[])` den **Ausgabedateinamen** und optional eine **Textdatei mit eigenem Muster** entgegen.
+3. Ohne Parameter wird das eingebaute Muster nach `qr-code.pbm` geschrieben.
+
+**Bonus:** Schreibe stattdessen eine SVG-Datei (Rechtecke). **Bonus 2:** Schreibe das Bild als echtes Binärformat (`P4`, `std::ios::binary`) – 8 Pixel pro Byte.
+--- hint PBM P1
+```
+P1
+200 190
+0 0 1 1 ...
+```
+Kopfzeile `P1`, dann Breite und Höhe, dann eine `1` (schwarz) oder `0` (weiß) pro Pixel.
+--- hint argv
+`argv[0]` ist der Programmname, `argv[1]` der erste Parameter. `argc` ist die Anzahl inklusive Programmname.
+--- scaffold
+#include <fstream>
+#include <iostream>
+#include <string>
+#include <vector>
+
+const std::vector<std::string> muster = {
+    // ... siehe Aufgabe
+};
+
+void schreibe_pbm(const std::vector<std::string>& bild, const std::string& dateiname, int skalierung) {
+    // TODO
+}
+
+int main(int argc, char* argv[]) {
+    // TODO
+}
+--- tests
+`./qr` erzeugt `qr-code.pbm` mit Kopfzeile `P1` und `200 190`. `./qr bild.pbm mein_muster.txt` liest das Muster aus der Datei.
+--- solution
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+const std::vector<std::string> muster = {
+    "#######..#.#.#######",
+    "#.....#.##...#.....#",
+    "#.###.#..#.#.#.###.#",
+    "#.###.#.#.##.#.###.#",
+    "#.###.#..##..#.###.#",
+    "#.....#.#..#.#.....#",
+    "#######.#.#.#.######",
+    "........##.#........",
+    "#.#.###..#.##.#.#.#.",
+    ".##..#.##.#..##.#.##",
+    "##.#.#..#.##.#..##.#",
+    "........#.#.##.#.#..",
+    "#######..##.#.#.##.#",
+    "#.....#.#.#..##.#..#",
+    "#.###.#..#.#.#.##.#.",
+    "#.###.#.##.#.##.#..#",
+    "#.###.#.#..##.#.#.##",
+    "#.....#..#.#.#..#..#",
+    "#######.#.##..#.##.#"
+};
+
+std::vector<std::string> lies_muster(const std::string& dateiname) {
+    std::ifstream datei(dateiname);
+    if(!datei) {
+        throw std::runtime_error("Kann Datei nicht oeffnen: " + dateiname);
+    }
+    std::vector<std::string> bild;
+    std::string zeile;
+    while(std::getline(datei, zeile)) {
+        if(!zeile.empty()) {
+            bild.push_back(zeile);
+        }
+    }
+    return bild;
+}
+
+void schreibe_pbm(const std::vector<std::string>& bild, const std::string& dateiname, int skalierung) {
+    std::ofstream datei(dateiname);
+    if(!datei) {
+        throw std::runtime_error("Kann Datei nicht schreiben: " + dateiname);
+    }
+    std::size_t breite = bild.front().size() * static_cast<std::size_t>(skalierung);
+    std::size_t hoehe = bild.size() * static_cast<std::size_t>(skalierung);
+    datei << "P1\n" << breite << " " << hoehe << "\n";
+    for(const auto& zeile : bild) {
+        for(int wy = 0; wy < skalierung; wy++) {
+            for(const auto& c : zeile) {
+                for(int wx = 0; wx < skalierung; wx++) {
+                    datei << (c == '#' ? "1 " : "0 ");
+                }
+            }
+            datei << "\n";
+        }
+    }
+}
+
+int main(int argc, char* argv[]) {
+    std::string ausgabe = "qr-code.pbm";
+    std::vector<std::string> bild = muster;
+    try {
+        if(argc >= 2) {
+            ausgabe = argv[1];
+        }
+        if(argc >= 3) {
+            bild = lies_muster(argv[2]);
+        }
+        schreibe_pbm(bild, ausgabe, 10);
+        std::cout << "Gespeichert: " << ausgabe << std::endl;
+    } catch(const std::exception& e) {
+        std::cerr << "Fehler: " << e.what() << std::endl;
+        return 1;
+    }
+}
+
+=== TASK 200-mod-3
+tier: 200
+cat: Module & Bibliotheken
+title: In wie vielen Tagen ist Semesterbeginn?
+orig: In wie vielen Tagen ist Semesterbeginn?
+skript: 14.1.4 | 5.3.5 | 14.1.6 | 2.1
+terms: Kalenderrechnung|calendar arithmetic; Zeitdauer|duration; Standardbibliothek|standard library; Lesbarkeit|readability
+--- desc
+Erfahre, wie gute Bibliotheken die Lesbarkeit verbessern.
+
+**Aufgabe 1 – ohne Bibliothek:** Schreibe eine Klasse `Datum` (Tag, Monat, Jahr), die im Konstruktor prüft, ob das Datum im gregorianischen Kalender gültig ist (Schaltjahre! Siehe „Jäger des verlorenen Tages“), sonst `std::invalid_argument`. Schreibe `int tage_zwischen(const Datum& d1, const Datum& d2)`.
+
+**Aufgabe 2 – mit `<chrono>`:** Schreibe dasselbe mit `std::chrono::year_month_day` und `std::chrono::sys_days`.
+
+**Bonus:** Vergleiche beide Programme bezüglich Komplexität und Lesbarkeit.
+
+**Zusatz:** Was passiert bei `std::chrono::year_month_day{std::chrono::year{3939}, std::chrono::month{39}, std::chrono::day{39}}`? Prüfe `.ok()`. Wie unterscheidet sich das von Pythons sofortiger Exception?
+--- hint Tage zählen ohne Bibliothek
+Idee: Wandle jedes Datum in „Tage seit dem 1.1. des Jahres 1“ um (Jahre × 365 + Schalttage + Tage der Vormonate + Tag). Die Differenz zweier solcher Zahlen ist das Ergebnis.
+--- hint chrono
+```cpp
+using namespace std::chrono;
+sys_days a = year{2042}/1/1;
+sys_days b = year{2077}/12/10;
+std::cout << (b - a).count() << " Tage\n";
+```
+--- scaffold
+#include <cassert>
+#include <chrono>
+#include <iostream>
+#include <stdexcept>
+
+class Datum {
+    // TODO
+};
+
+int tage_zwischen(const Datum& d1, const Datum& d2) {
+    // TODO
+    return 0;
+}
+
+int main() {
+    // TODO
+}
+--- tests
+```cpp
+assert(tage_zwischen(Datum(1, 1, 2042), Datum(10, 12, 2077)) == 13127);
+assert(tage_zwischen(Datum(28, 2, 2024), Datum(1, 3, 2024)) == 2);
+// Datum(29, 2, 2023) wirft std::invalid_argument
+```
+--- solution
+#include <cassert>
+#include <chrono>
+#include <iostream>
+#include <stdexcept>
+
+bool ist_schaltjahr(int jahr) {
+    return (jahr % 4 == 0 && jahr % 100 != 0) || jahr % 400 == 0;
+}
+
+int tage_im_monat(int monat, int jahr) {
+    static const int tage[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if(monat == 2 && ist_schaltjahr(jahr)) {
+        return 29;
+    }
+    return tage[monat - 1];
+}
+
+class Datum {
+public:
+    Datum(int tag, int monat, int jahr) : tag_(tag), monat_(monat), jahr_(jahr) {
+        if(jahr < 1583 || monat < 1 || monat > 12 || tag < 1 || tag > tage_im_monat(monat, jahr)) {
+            throw std::invalid_argument("Kein gueltiges gregorianisches Datum");
+        }
+    }
+
+    // Tage seit dem 1.1. des Jahres 1 (proleptisch gregorianisch)
+    long tagesnummer() const {
+        long j = jahr_ - 1;
+        long tage = j * 365 + j / 4 - j / 100 + j / 400;
+        for(int m = 1; m < monat_; m++) {
+            tage += tage_im_monat(m, jahr_);
+        }
+        return tage + tag_;
+    }
+
+private:
+    int tag_, monat_, jahr_;
+};
+
+int tage_zwischen(const Datum& d1, const Datum& d2) {
+    return static_cast<int>(d2.tagesnummer() - d1.tagesnummer());
+}
+
+int tage_zwischen_chrono(std::chrono::year_month_day a, std::chrono::year_month_day b) {
+    using namespace std::chrono;
+    if(!a.ok() || !b.ok()) {
+        throw std::invalid_argument("Ungueltiges Datum");
+    }
+    return (sys_days{b} - sys_days{a}).count();
+}
+
+int main() {
+    using namespace std::chrono;
+    assert(tage_zwischen(Datum(1, 1, 2042), Datum(10, 12, 2077)) == 13127);
+    assert(tage_zwischen(Datum(28, 2, 2024), Datum(1, 3, 2024)) == 2);
+    try {
+        Datum(29, 2, 2023);
+        assert(false);
+    } catch(const std::invalid_argument&) {
+    }
+
+    assert(tage_zwischen_chrono(year{2042} / 1 / 1, year{2077} / 12 / 10) == 13127);
+    year_month_day unsinn{year{3939}, month{39}, day{39}};
+    std::cout << std::boolalpha << "3939-39-39 ok? " << unsinn.ok() << std::endl;  // false, keine Exception
+    std::cout << "Just " << tage_zwischen_chrono(year{2042} / 1 / 1, year{2077} / 12 / 10)
+              << " days left!" << std::endl;
+}
+
+=== TASK 200-mod-4
+tier: 200
+cat: Module & Bibliotheken
+title: Rechnen mit Operatoren
+orig: Rechnen mit Operatoren
+skript: 14.5 | 14.5.1 | 10.3.7 | 12.6.4
+terms: Funktionsobjekt|function object (functor); Lambda-Ausdruck|lambda expression; std::function|std::function; Nachschlagetabelle|lookup table; Dispatch|dispatch
+stdin: 6 * 7\n5 >= 9\n10 % 4\n1 ^ 2\n
+--- desc
+Ein Taschenrechner liest `zahl1 operator zahl2` (z. B. `6 * 7`) und rechnet.
+
+Die naive Lösung ist eine lange `if`/`else if`-Kette. **Verboten!** Zur Auswahl der Operation sind kein `if`, kein `switch` und keine Schleifen-Tricks erlaubt (Bedingungen nur zur Prüfung, ob die Eingabe gültig ist).
+
+Unterstütze mindestens `+ - * / %` und `> < >= <= == !=`.
+
+Python hat dafür das Modul `operator`. C++ hat in `<functional>` fertige **Funktionsobjekte** (*function objects*, Skript 14.5): `std::plus<>`, `std::minus<>`, `std::multiplies<>`, `std::divides<>`, `std::modulus<>`, `std::greater<>`, … Und eine Map kann Funktionen als Werte speichern!
+--- hint std::function in einer Map
+```cpp
+#include <functional>
+const std::map<std::string, std::function<double(double, double)>> ops = {
+    {"+", std::plus<>()},
+    {"%", [](double a, double b) { return std::fmod(a, b); }},
+    {">", std::greater<>()},
+};
+double ergebnis = ops.at(op)(a, b);
+```
+Die Lambda-Funktion (Skript 14.5.1) wird gebraucht, weil `std::modulus` nur für Ganzzahlen funktioniert.
+--- hint Vergleiche liefern bool
+`std::greater<>()(5, 9)` ist `false` – in `double` umgewandelt `0`. Willst du `true`/`false` ausgeben, brauchst du eine zweite Map mit `std::function<bool(double, double)>`.
+--- scaffold
+#include <functional>
+#include <iostream>
+#include <map>
+#include <sstream>
+#include <string>
+
+int main() {
+    // TODO
+}
+--- tests
+```
+6 * 7  -> 42
+5 >= 9 -> false
+10 % 4 -> 2
+1 ^ 2  -> Unbekannter Operator
+```
+--- solution
+#include <cmath>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <sstream>
+#include <string>
+
+int main() {
+    const std::map<std::string, std::function<double(double, double)>> arithmetik = {
+        {"+", std::plus<>()},
+        {"-", std::minus<>()},
+        {"*", std::multiplies<>()},
+        {"/", std::divides<>()},
+        {"%", [](double a, double b) { return std::fmod(a, b); }},
+        {"**", [](double a, double b) { return std::pow(a, b); }},
+    };
+    const std::map<std::string, std::function<bool(double, double)>> vergleiche = {
+        {">", std::greater<>()},
+        {"<", std::less<>()},
+        {">=", std::greater_equal<>()},
+        {"<=", std::less_equal<>()},
+        {"==", std::equal_to<>()},
+        {"!=", std::not_equal_to<>()},
+    };
+
+    std::string zeile;
+    std::cout << std::boolalpha;
+    while(std::getline(std::cin, zeile)) {
+        std::istringstream stream(zeile);
+        double a, b;
+        std::string op;
+        if(!(stream >> a >> op >> b)) {
+            std::cout << "Ungueltige Eingabe" << std::endl;
+            continue;
+        }
+        // Bedingungen nur zur Gueltigkeitspruefung:
+        if(arithmetik.contains(op)) {
+            std::cout << arithmetik.at(op)(a, b) << std::endl;
+        } else if(vergleiche.contains(op)) {
+            std::cout << vergleiche.at(op)(a, b) << std::endl;
+        } else {
+            std::cout << "Unbekannter Operator" << std::endl;
+        }
+    }
+}

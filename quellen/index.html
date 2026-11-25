@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++-Vorkurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhiges Lern-Notizbuch, präzise wie eine gute Referenz, freundlich wie Catppuccin.
+   IDEA: ein Übungsheft im Terminal – jede Aufgabe ein Kästchen zum Abhaken.
+   PICTURE: das Fortschrittsraster – 106 Kästchen, nach Stufen gefärbt, füllen sich beim Abhaken.
+   COLOUR and TYPE: Catppuccin Mocha immer (auch im Light-Theme): base-Grund, mauve als Akzent,
+   green/peach/red für die Stufen 100/200/500. Outfit für Titel, Inter für Text, JetBrains Mono für Code.
+   LAYOUT: Kopfleiste mit Gesamtfortschritt, Seitenleiste als Aufgabenliste mit Checkboxen, Inhalt rechts (max. 860px). */
+:root{color-scheme:dark;
+--crust:#11111b;--mantle:#181825;--base:#1e1e2e;--s0:#313244;--s1:#45475a;--s2:#585b70;
+--o0:#6c7086;--o1:#7f849c;--o2:#9399b2;--sub0:#a6adc8;--sub1:#bac2de;--text:#cdd6f4;
+--lav:#b4befe;--blue:#89b4fa;--sapph:#74c7ec;--sky:#89dceb;--teal:#94e2d5;--green:#a6e3a1;
+--yellow:#f9e2af;--peach:#fab387;--maroon:#eba0ac;--red:#f38ba8;--mauve:#cba6f7;--pink:#f5c2e7;
+--t100:var(--green);--t200:var(--peach);--t500:var(--red);
+--ui:"Inter",system-ui,sans-serif;--head:"Outfit","Inter",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--base);color:var(--text);font:16px/1.6 var(--ui);overflow-x:clip}
+a{color:var(--blue)}
+code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere}
+:not(pre)>code{background:var(--s0);color:var(--peach);padding:.1em .35em;border-radius:5px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--mauve);outline-offset:2px}
+
+/* Kopfleiste */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px max(2vw,14px);background:var(--mantle);border-bottom:1px solid var(--s0)}
+.mark{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--mauve);color:var(--crust);font:700 15px var(--head);flex:none}
+.brand{font:700 20px/1.1 var(--head);margin:0}
+.brand small{display:block;font:400 12.5px var(--ui);color:var(--o2);margin-top:2px}
+.grow{flex:1}
+.prog{display:flex;align-items:center;gap:10px;font:600 14px var(--ui);white-space:nowrap}
+.bar{width:140px;height:8px;border-radius:99px;background:var(--s0);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--mauve));width:0;transition:width .4s}
+.sync{font-size:12.5px;padding:4px 10px;border-radius:99px;background:var(--s0);color:var(--sub0);white-space:nowrap}
+.sync.ok{color:var(--green)}.sync.warn{color:var(--yellow)}
+.menu{display:none;min-width:44px;min-height:44px;border:0;border-radius:10px;background:var(--s0);cursor:pointer;font-size:20px}
+
+/* Grundraster */
+.wrap{display:grid;grid-template-columns:320px minmax(0,1fr);min-height:calc(100vh - 61px)}
+.side{background:var(--mantle);border-right:1px solid var(--s0);padding:14px 12px 40px;position:sticky;top:61px;height:calc(100vh - 61px);overflow-y:auto}
+main{padding:clamp(20px,3.5vw,48px) max(4vw,16px) 80px;max-width:940px;width:100%}
+
+/* Seitenleiste */
+.search{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--s1);background:var(--base);font-size:16px}
+.search::placeholder{color:var(--o1)}
+.chips{display:flex;gap:6px;margin:10px 0 6px;flex-wrap:wrap}
+.chip{border:1px solid var(--s1);background:none;border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:13.5px;color:var(--sub0)}
+.chip[aria-pressed=true]{background:var(--mauve);color:var(--crust);border-color:var(--mauve);font-weight:600}
+.navlink{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;text-decoration:none;color:var(--text);font-weight:500;min-height:42px}
+.navlink:hover,.row:hover{background:var(--s0)}
+.navlink.on,.row.on{background:var(--s0);box-shadow:inset 3px 0 0 var(--mauve)}
+.tier{margin-top:14px}
+.tier>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;font:700 16px var(--head)}
+.tier>summary::-webkit-details-marker{display:none}
+.tier>summary::after{content:"▾";margin-left:auto;color:var(--o1);transition:transform .2s}
+.tier:not([open])>summary::after{transform:rotate(-90deg)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.cnt{font:500 12.5px var(--ui);color:var(--o2)}
+.cat{font-size:12.5px;color:var(--o1);margin:12px 10px 4px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;padding:4px 8px;border-radius:9px}
+.row a{flex:1;text-decoration:none;color:var(--sub1);font-size:14.5px;padding:7px 0;line-height:1.35}
+.row.done a{color:var(--o1);text-decoration:line-through;text-decoration-color:var(--s2)}
+.empty{color:var(--o1);font-size:14px;padding:10px}
+
+/* Checkbox */
+.cb{appearance:none;width:22px;height:22px;flex:none;border:2px solid var(--s2);border-radius:6px;cursor:pointer;display:grid;place-items:center;margin:0;transition:background .15s,border-color .15s}
+.cb::after{content:"";width:6px;height:11px;border:solid var(--crust);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px);opacity:0}
+.cb:checked{background:var(--green);border-color:var(--green)}
+.cb:checked::after{opacity:1}
+.cb:hover{border-color:var(--mauve)}
+.row .cb{margin:9px 0}
+
+/* Start */
+.hero h1,.task h1,.guide h1{font:700 clamp(30px,4.2vw,46px)/1.08 var(--head);margin:0 0 12px;text-wrap:balance}
+.lead{color:var(--sub0);font-size:17px;max-width:62ch;margin:0 0 26px}
+.grid-card{background:var(--mantle);border:1px solid var(--s0);border-radius:16px;padding:20px}
+.raster-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.raster-head b{font:700 clamp(34px,5vw,52px)/1 var(--head)}
+.raster-head span{color:var(--o2);font-size:14px}
+.raster{display:grid;gap:18px}
+.rtier h3{font:600 14px var(--ui);margin:0 0 8px;display:flex;gap:8px;align-items:center;color:var(--sub1)}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:5px}
+.cell{aspect-ratio:1;border-radius:6px;border:1.5px solid var(--c);background:transparent;cursor:pointer;padding:0;opacity:.55;transition:transform .15s,opacity .15s,background .25s}
+.cell.done{background:var(--c);opacity:1}
+.cell:hover{transform:scale(1.15);opacity:1}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:22px}
+.step h3{font:600 17px var(--head);margin:0 0 6px}
+.step p{margin:0;color:var(--sub0);font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:13.5px;color:var(--sub0)}
+.legend span{display:flex;align-items:center;gap:7px}
+
+/* Aufgabe */
+.crumb{font-size:13.5px;color:var(--o2);margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{font:600 12.5px var(--ui);padding:3px 10px;border-radius:99px;color:var(--crust);background:var(--c)}
+.meta{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:4px 0 26px}
+.orig{color:var(--o2);font-size:14px}
+.donebtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 16px 8px 12px;border-radius:12px;background:var(--s0);border:1px solid var(--s1);cursor:pointer;font-weight:600}
+.donebtn.is{background:color-mix(in srgb,var(--green) 18%,var(--base));border-color:var(--green);color:var(--green)}
+.sec{margin:30px 0}
+.sec>h2{font:600 21px/1.2 var(--head);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.sec>h2::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--mauve)}
+.body p{margin:.7em 0}
+.body ul,.body ol{padding-left:1.3em}
+.body li{margin:.3em 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--s0);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--mantle);color:var(--lav);font-weight:600}
+td code{white-space:nowrap;overflow-wrap:normal}
+pre{position:relative;background:var(--crust);border:1px solid var(--s0);border-radius:12px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 var(--mono);margin:12px 0}
+pre code{font-size:inherit;color:var(--text)}
+.copy{position:absolute;top:8px;right:8px;border:1px solid var(--s1);background:var(--s0);border-radius:8px;padding:4px 10px;font-size:12.5px;cursor:pointer;color:var(--sub0);min-height:30px}
+.copy:hover{color:var(--text)}
+.flow{background:var(--mantle);border:1px solid var(--s0);border-radius:14px;padding:16px;margin:16px 0;display:flex;justify-content:center;overflow-x:auto}
+.flow-svg{max-width:100%;height:auto;max-height:720px}
+.terms{display:flex;flex-wrap:wrap;gap:8px}
+.term{background:var(--mantle);border:1px solid var(--s0);border-radius:10px;padding:6px 12px;font-size:14.5px}
+.term b{font-weight:600;color:var(--text)}
+.term i{color:var(--sky);font-style:normal}
+.refs{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.refs li{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 12px;background:var(--mantle);border-radius:10px;border:1px solid var(--s0)}
+.refs .no{font:600 13.5px var(--mono);color:var(--mauve)}
+.refs .pg{font-size:13px;color:var(--o2);white-space:nowrap}
+details.hint,details.sol{background:var(--mantle);border:1px solid var(--s0);border-radius:12px;margin:8px 0}
+details.hint>summary,details.sol>summary{cursor:pointer;padding:12px 16px;font-weight:600;min-height:44px;list-style:none;display:flex;gap:10px;align-items:center}
+details.hint>summary::-webkit-details-marker,details.sol>summary::-webkit-details-marker{display:none}
+details.hint>summary::before{content:"?";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--yellow);color:var(--crust);font-size:13px}
+details.sol>summary::before{content:"!";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--red);color:var(--crust);font-size:13px}
+details[open]>summary{border-bottom:1px solid var(--s0)}
+details>.body{padding:4px 16px 12px}
+.warn{color:var(--maroon);font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:44px;padding-top:20px;border-top:1px solid var(--s0);flex-wrap:wrap}
+.pager a{display:flex;flex-direction:column;text-decoration:none;color:var(--text);padding:10px 14px;border-radius:12px;background:var(--mantle);border:1px solid var(--s0);max-width:48%;min-height:44px}
+.pager a span{font-size:12.5px;color:var(--o2)}
+.pager a.next{margin-left:auto;text-align:right}
+.guide .body h2{font:600 24px var(--head);margin:36px 0 8px;color:var(--lav)}
+.guide .body h2+p{color:var(--o2);font-size:14px}
+.loading{color:var(--o2);padding:40px 0}
+
+/* Prism – Catppuccin */
+.token.comment,.token.prolog{color:var(--o1);font-style:italic}
+.token.keyword,.token.boolean{color:var(--mauve)}
+.token.string,.token.char{color:var(--green)}
+.token.number{color:var(--peach)}
+.token.function{color:var(--blue)}
+.token.class-name{color:var(--yellow)}
+.token.operator{color:var(--sky)}
+.token.punctuation{color:var(--o2)}
+.token.macro,.token.directive,.token.property{color:var(--pink)}
+.token.macro .token.string{color:var(--green)}
+
+@media(max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;inset:61px 0 0 0;z-index:15;height:auto;transform:translateX(-100%);transition:transform .25s;width:min(360px,92vw);box-shadow:0 0 40px #0008}
+  .side.open{transform:none}
+  .menu{display:block}
+  .bar{width:80px}
+  .brand small{display:none}
+}
+@media(max-width:520px){
+  .prog .lbl{display:none}
+  .sync{display:none}
+  .refs li{grid-template-columns:4.4em minmax(0,1fr)}
+  .refs .pg{grid-column:2}
+  .pager a{max-width:100%;width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="menu" id="menu" aria-label="Aufgabenliste öffnen">☰</button>
+  <div class="mark" aria-hidden="true">C++</div>
+  <div>
+    <p class="brand">C++-Vorkurs<small>Aufgaben aus dem Python-Vorkurs der Uni Bonn · nach dem AlPro-Skript</small></p>
+  </div>
+  <div class="grow"></div>
+  <div class="prog"><span class="lbl" id="progtxt">0 / 0 erledigt</span><div class="bar"><i id="progbar"></i></div></div>
+  <span class="sync" id="sync">Verbinde…</span>
+</header>
+<div class="wrap">
+  <nav class="side" id="side" aria-label="Aufgaben">
+    <input class="search" id="q" type="search" placeholder="Aufgabe oder Begriff suchen…" autocomplete="off">
+    <div class="chips" role="group" aria-label="Filter">
+      <button class="chip" data-f="alle" aria-pressed="true">Alle</button>
+      <button class="chip" data-f="offen" aria-pressed="false">Offen</button>
+      <button class="chip" data-f="erledigt" aria-pressed="false">Erledigt</button>
+    </div>
+    <a class="navlink" href="#start" id="nav-start">Übersicht</a>
+    <a class="navlink" href="#leitfaden" id="nav-guide">Skript-Leitfaden</a>
+    <div id="list"></div>
+  </nav>
+  <main id="main"><p class="loading">Lade Aufgaben…</p></main>
+</div>
+
+<script>window.Prism = window.Prism || {}; window.Prism.manual = true;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+<script>
+{
+const TIERS = [
+  {n: 100, name: "100 Punkte", sub: "Einstieg", c: "var(--t100)"},
+  {n: 200, name: "200 Punkte", sub: "Mittel", c: "var(--t200)"},
+  {n: 500, name: "500 Punkte", sub: "Anspruchsvoll", c: "var(--t500)"},
+];
+const tierOf = n => TIERS.find(t => t.n === n);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const LS_KEY = "cpp-vorkurs-erledigt";
+
+let tasks = [], byId = new Map(), guide = "";
+let done = new Set();
+let filter = "alle", query = "";
+
+/* ---------- Speichern: Konto (db) mit lokalem Fallback ---------- */
+let docRef = null, saveTimer = null, writeChain = Promise.resolve(), dirty = false;
+const setSync = (txt, cls) => { const el = $("#sync"); el.textContent = txt; el.className = "sync " + (cls || ""); };
+
+function loadLocal() {
+  try { return new Set(JSON.parse(localStorage.getItem(LS_KEY) || "[]")); } catch { return new Set(); }
+}
+function saveLocal() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify([...done])); } catch {}
+}
+function cleanIds(obj) {
+  const s = new Set();
+  if (obj && typeof obj === "object") for (const k of Object.keys(obj)) if (byId.has(k) && obj[k]) s.add(k);
+  return s;
+}
+function scheduleSave() {
+  saveLocal();
+  if (!docRef) return;
+  dirty = true;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const body = {done: Object.fromEntries([...done].map(id => [id, true])), updated: Date.now()};
+    writeChain = writeChain.then(() => docRef.set(body)).then(() => {
+      dirty = false; setSync("✓ Synchronisiert", "ok");
+    }).catch(() => { dirty = false; setSync("Nur lokal gespeichert", "warn"); });
+  }, 400);
+}
+
+async function connect() {
+  if (!window.claude || typeof window.claude.use !== "function") { setSync("Nur lokal gespeichert", "warn"); return; }
+  try {
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    const uid = user ? await user.id() : null;
+    if (!db || !uid) { setSync("Nur lokal gespeichert", "warn"); return; }
+    docRef = db.doc("data/users/" + uid + "/fortschritt");
+    let first = true;
+    const timer = setTimeout(() => setSync("Sync nicht erreichbar", "warn"), 10000);
+    docRef.onSnapshot(snap => {
+      if (snap.metadata.fromCache && first) return;
+      clearTimeout(timer);
+      if (first) {
+        first = false;
+        if (!snap.exists && done.size) { scheduleSave(); return; }  // lokale Haken einmalig hochladen
+      }
+      if (dirty || snap.metadata.hasPendingWrites) return;
+      if (snap.exists) { done = cleanIds(snap.data().done); saveLocal(); refresh(); }
+      setSync("✓ Synchronisiert", "ok");
+    }, () => { clearTimeout(timer); setSync("Nur lokal gespeichert", "warn"); });
+  } catch { setSync("Nur lokal gespeichert", "warn"); }
+}
+
+function toggle(id, on) {
+  if (on) done.add(id); else done.delete(id);
+  scheduleSave();
+  refresh();
+}
+
+/* ---------- Seitenleiste ---------- */
+function matches(t) {
+  if (filter === "offen" && done.has(t.id)) return false;
+  if (filter === "erledigt" && !done.has(t.id)) return false;
+  if (!query) return true;
+  const hay = (t.title + " " + t.orig + " " + t.cat + " " + t.terms.map(x => x.join(" ")).join(" ")).toLowerCase();
+  return query.split(/\s+/).every(w => hay.includes(w));
+}
+
+function renderList() {
+  const cur = location.hash.slice(1);
+  const out = TIERS.map(tier => {
+    const all = tasks.filter(t => t.tier === tier.n);
+    const vis = all.filter(matches);
+    const nDone = all.filter(t => done.has(t.id)).length;
+    let html = "", lastCat = "";
+    for (const t of vis) {
+      if (t.cat !== lastCat) { html += `<div class="cat">${esc(t.cat)}</div>`; lastCat = t.cat; }
+      const d = done.has(t.id);
+      html += `<div class="row${d ? " done" : ""}${cur === t.id ? " on" : ""}">
+        <input type="checkbox" class="cb" data-id="${t.id}" ${d ? "checked" : ""} aria-label="${esc(t.title)} erledigt">
+        <a href="#${t.id}">${esc(t.title)}</a></div>`;
+    }
+    if (!vis.length) html = `<div class="empty">Keine Treffer.</div>`;
+    return `<details class="tier" open><summary><span class="dot" style="background:${tier.c}"></span>${tier.name}
+      <span class="cnt">${nDone}/${all.length}</span></summary>${html}</details>`;
+  }).join("");
+  $("#list").innerHTML = out;
+  $("#nav-start").classList.toggle("on", cur === "" || cur === "start");
+  $("#nav-guide").classList.toggle("on", cur === "leitfaden");
+}
+
+function renderProgress() {
+  const n = done.size, all = tasks.length;
+  $("#progtxt").textContent = `${n} / ${all} erledigt`;
+  $("#progbar").style.width = all ? (100 * n / all) + "%" : "0";
+}
+
+/* ---------- Ansichten ---------- */
+function viewStart() {
+  const n = done.size;
+  const raster = TIERS.map(tier => {
+    const ts = tasks.filter(t => t.tier === tier.n);
+    const k = ts.filter(t => done.has(t.id)).length;
+    return `<div class="rtier"><h3><span class="dot" style="background:${tier.c}"></span>${tier.name} · ${tier.sub} <span class="cnt">${k}/${ts.length}</span></h3>
+      <div class="cells">${ts.map(t => `<button class="cell${done.has(t.id) ? " done" : ""}" style="--c:${tier.c}" data-go="${t.id}" title="${esc(t.title)}" aria-label="${esc(t.title)}"></button>`).join("")}</div></div>`;
+  }).join("");
+  const next = tasks.find(t => !done.has(t.id));
+  return `<section class="hero">
+    <h1>${n === 0 ? "Bereit für C++?" : n === tasks.length ? "Alles geschafft!" : "Weiter geht's."}</h1>
+    <p class="lead">Alle ${tasks.length} Aufgaben des Python-Vorkurses, übertragen nach C++20 – mit Code-Gerüst, Testfällen, versteckter Musterlösung und Verweisen ins AlPro-Skript.
+    ${next ? `Nächste offene Aufgabe: <a href="#${next.id}">${esc(next.title)}</a>.` : ""}</p>
+    <div class="grid-card">
+      <div class="raster-head"><b>${n}<span style="font-size:.45em;color:var(--o2)"> / ${tasks.length}</span></b><span>Jedes Kästchen ist eine Aufgabe – anklicken öffnet sie.</span></div>
+      <div class="raster">${raster}</div>
+    </div>
+    <div class="steps">
+      <div class="grid-card step"><h3>1 · Lesen</h3><p>Aufgabe, Fachbegriffe (deutsch/englisch) und die passenden Skript-Abschnitte ansehen.</p></div>
+      <div class="grid-card step"><h3>2 · Coden</h3><p>Code-Gerüst kopieren und kompilieren:<br><code>clang++ -std=c++20 -Wall -Wextra -g a.cpp</code><br>Unterwegs: godbolt.org</p></div>
+      <div class="grid-card step"><h3>3 · Prüfen & abhaken</h3><p>Tests laufen lassen, erst dann die Musterlösung öffnen. Der Haken wird in deinem Konto gespeichert.</p></div>
+    </div>
+    <div class="legend"><span><span class="dot" style="background:var(--t100)"></span>100: Grundlagen</span><span><span class="dot" style="background:var(--t200)"></span>200: Mittel</span><span><span class="dot" style="background:var(--t500)"></span>500: Projekte</span></div>
+  </section>`;
+}
+
+function codeBlock(code, label) {
+  return `<pre><button class="copy" data-copy>Kopieren</button><code class="language-cpp" aria-label="${label}">${esc(code)}</code></pre>`;
+}
+
+function viewTask(t) {
+  const tier = tierOf(t.tier);
+  const i = tasks.indexOf(t), prev = tasks[i - 1], next = tasks[i + 1];
+  const d = done.has(t.id);
+  return `<article class="task">
+    <div class="crumb"><span class="badge" style="--c:${tier.c}">${tier.name}</span>${esc(t.cat)}</div>
+    <h1>${esc(t.title)}</h1>
+    <div class="meta">
+      <button class="donebtn${d ? " is" : ""}" data-toggle="${t.id}"><input type="checkbox" class="cb" tabindex="-1" ${d ? "checked" : ""} aria-hidden="true">${d ? "Erledigt" : "Als erledigt markieren"}</button>
+      ${t.orig ? `<span class="orig">Python-Original: „${esc(t.orig)}“</span>` : ""}
+    </div>
+    <section class="sec"><h2>Aufgabe</h2>${t.flow ? `<div class="flow">${t.flow}</div>` : ""}<div class="body">${t.desc}</div></section>
+    <section class="sec"><h2>Fachbegriffe</h2><div class="terms">${t.terms.map(([de, en]) => `<span class="term"><b>${esc(de)}</b> · <i>${esc(en)}</i></span>`).join("")}</div></section>
+    <section class="sec"><h2>Im Skript</h2><ul class="refs">${t.skript.map(r => `<li><span class="no">${esc(r.sec)}</span><span>${esc(r.title)}</span><span class="pg">S. ${r.page}</span></li>`).join("")}</ul></section>
+    ${t.hints.length ? `<section class="sec"><h2>Tipps</h2>${t.hints.map(h => `<details class="hint"><summary>${esc(h.title)}</summary><div class="body">${h.body}</div></details>`).join("")}</section>` : ""}
+    <section class="sec"><h2>Code-Gerüst</h2>${codeBlock(t.scaffold, "Code-Gerüst")}</section>
+    <section class="sec"><h2>Tests</h2><div class="body">${t.tests}</div></section>
+    <section class="sec"><h2>Musterlösung</h2><details class="sol"><summary>Musterlösung anzeigen</summary><div class="body"><p class="warn">Erst selbst probieren! Die Lösung kompiliert mit clang++ -std=c++20 -Wall -Wextra ohne Warnungen.</p>${codeBlock(t.solution, "Musterlösung")}</div></details></section>
+    <nav class="pager">${prev ? `<a href="#${prev.id}"><span>← Zurück</span>${esc(prev.title)}</a>` : ""}${next ? `<a class="next" href="#${next.id}"><span>Weiter →</span>${esc(next.title)}</a>` : ""}</nav>
+  </article>`;
+}
+
+function viewGuide() {
+  return `<article class="guide"><div class="body">${guide}</div></article>`;
+}
+
+function highlight(root) {
+  if (!window.Prism || !Prism.languages || !Prism.languages.cpp) return;
+  root.querySelectorAll("pre code").forEach(el => {
+    if (!el.className.includes("language-")) el.classList.add("language-cpp");
+    if (el.classList.contains("language-none")) return;
+    Prism.highlightElement(el);
+  });
+}
+
+let lastView = null;
+function render(scrollTop) {
+  const id = location.hash.slice(1);
+  const main = $("#main");
+  const t = byId.get(id);
+  main.innerHTML = t ? viewTask(t) : id === "leitfaden" ? viewGuide() : viewStart();
+  main.querySelectorAll("pre code").forEach(el => {
+    const pre = el.parentElement;
+    if (!pre.querySelector(".copy")) pre.insertAdjacentHTML("afterbegin", '<button class="copy" data-copy>Kopieren</button>');
+  });
+  highlight(main);
+  if (scrollTop && lastView !== id) window.scrollTo(0, 0);
+  lastView = id;
+  if (t) document.title = t.title + " · C++-Vorkurs";
+  else document.title = "C++-Vorkurs";
+}
+
+function refresh() {
+  // Nur Status neu zeichnen, offene Details/Scrollposition der Aufgabe behalten
+  renderList(); renderProgress();
+  const id = location.hash.slice(1);
+  const btn = document.querySelector(`[data-toggle="${CSS.escape(id)}"]`);
+  if (btn) {
+    const d = done.has(id);
+    btn.classList.toggle("is", d);
+    btn.lastChild.textContent = d ? "Erledigt" : "Als erledigt markieren";
+    btn.querySelector(".cb").checked = d;
+  } else if (!byId.has(id) && id !== "leitfaden") {
+    render(false);
+  }
+}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener("change", e => {
+  const cb = e.target.closest(".row .cb");
+  if (cb) toggle(cb.dataset.id, cb.checked);
+});
+document.addEventListener("click", e => {
+  const tg = e.target.closest("[data-toggle]");
+  if (tg) { toggle(tg.dataset.toggle, !done.has(tg.dataset.toggle)); return; }
+  const go = e.target.closest("[data-go]");
+  if (go) { location.hash = go.dataset.go; return; }
+  const cp = e.target.closest("[data-copy]");
+  if (cp) {
+    const code = cp.parentElement.querySelector("code").textContent;
+    navigator.clipboard.writeText(code).then(() => { cp.textContent = "Kopiert ✓"; setTimeout(() => cp.textContent = "Kopieren", 1500); })
+      .catch(() => { cp.textContent = "Bitte markieren"; });
+    return;
+  }
+  if (e.target.closest(".side a")) $("#side").classList.remove("open");
+});
+$("#menu").addEventListener("click", () => $("#side").classList.toggle("open"));
+$("#q").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); renderList(); });
+document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+  filter = b.dataset.f;
+  document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  renderList();
+}));
+window.addEventListener("hashchange", () => { render(true); renderList(); });
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input, textarea") || e.altKey || e.ctrlKey || e.metaKey) return;
+  const t = byId.get(location.hash.slice(1));
+  if (!t) return;
+  const i = tasks.indexOf(t);
+  if (e.key === "ArrowRight" && tasks[i + 1]) location.hash = tasks[i + 1].id;
+  if (e.key === "ArrowLeft" && tasks[i - 1]) location.hash = tasks[i - 1].id;
+});
+
+/* ---------- Start ---------- */
+(window.KURS_DATA ? Promise.resolve(window.KURS_DATA) : fetch("kurs.json").then(r => r.json())).then(data => {
+  tasks = data.tasks; guide = data.guide;
+  byId = new Map(tasks.map(t => [t.id, t]));
+  done = cleanIds(Object.fromEntries([...loadLocal()].map(id => [id, true])));
+  renderList(); renderProgress(); render(true);
+  connect();
+}).catch(() => {
+  $("#main").innerHTML = '<p class="loading">Die Aufgaben konnten nicht geladen werden. Bitte die Seite neu laden.</p>';
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,643 @@
+=== TASK 100-flow-1
+tier: 100
+cat: Flowcharts
+title: Angriff der Flowcharts
+orig: Angriff der Flowcharts
+skript: 1.1 | 5.3.2 | 5.2.4
+terms: Ablaufdiagramm|flowchart; Verzweigung|branch; Bedingung|condition; Syntaxfehler|syntax error
+stdin: 7 Felix
+--- flow
+digraph G {
+ s [label="Start", t=term];
+ i1 [label="Lies Integer n\nund String name", t=io];
+ d1 [label="n == 2 ?", t=dec];
+ o1 [label="Gib \"Juhu\" aus", t=io];
+ d2 [label="n < 2 ?", t=dec];
+ o2 [label="Gib \"Yeah\" aus", t=io];
+ d3 [label="n > 10 ODER\nname == \"Felix\" ?", t=dec];
+ o3 [label="Gib \"Jippi\" aus", t=io];
+ o4 [label="Gib \"Hmm...\" aus", t=io];
+ e [label="Ende", t=term];
+ s -> i1 -> d1;
+ d1 -> o1 [label="ja"]; d1 -> d2 [label="nein"];
+ d2 -> o2 [label="ja"]; d2 -> d3 [label="nein"];
+ d3 -> o3 [label="ja"]; d3 -> o4 [label="nein"];
+ o1 -> e; o2 -> e; o3 -> e; o4 -> e;
+}
+--- desc
+Der folgende C++-Code soll genau das tun, was das **Ablaufdiagramm** (*flowchart*) oben zeigt. Leider haben sich mehrere Fehler eingeschlichen: ein fehlender Vergleichswert, eine nicht deklarierte Variable, ein fehlendes Semikolon und ein leerer `else`-Zweig.
+
+Korrigiere den Code, sodass er kompiliert und sich exakt wie das Diagramm verhält.
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    int n;
+    std::cout << "Gib einen Integer ein: ";
+    std::cin >> n;
+
+    if(n == 2) {
+        std::cout << "Juhu" << std::endl;
+    } else if(n < 2) {
+        std::cout << "Yeah" << std::endl
+    } else if(n > ??? || name == "Felix") {
+        std::cout << "Jippi" << std::endl;
+    } else {
+    }
+}
+```
+--- hint Variable deklarieren
+In C++ muss jede **Variable** (*variable*) vor der Benutzung mit Typ deklariert werden: `std::string name;` und danach mit `std::cin >> name;` einlesen.
+--- hint Vergleichswert
+Schau ins Diagramm: Mit welcher Zahl wird `n` in der dritten Raute verglichen?
+--- scaffold
+#include <iostream>
+#include <string>
+
+int main() {
+    int n;
+    std::cout << "Gib einen Integer ein: ";
+    std::cin >> n;
+
+    if(n == 2) {
+        std::cout << "Juhu" << std::endl;
+    } else if(n < 2) {
+        std::cout << "Yeah" << std::endl
+    } else if(n > ??? || name == "Felix") {
+        std::cout << "Jippi" << std::endl;
+    } else {
+    }
+}
+--- tests
+| Eingabe | Erwartete Ausgabe |
+|---|---|
+| `2 Anna` | `Juhu` |
+| `-5 Anna` | `Yeah` |
+| `11 Anna` | `Jippi` |
+| `7 Felix` | `Jippi` |
+| `7 Anna` | `Hmm...` |
+--- solution
+#include <iostream>
+#include <string>
+
+int main() {
+    int n;
+    std::string name;
+    std::cout << "Gib einen Integer ein: ";
+    std::cin >> n;
+    std::cout << "Gib einen Namen ein: ";
+    std::cin >> name;
+
+    if(n == 2) {
+        std::cout << "Juhu" << std::endl;
+    } else if(n < 2) {
+        std::cout << "Yeah" << std::endl;   // Semikolon ergänzt
+    } else if(n > 10 || name == "Felix") {  // Vergleichswert aus dem Diagramm
+        std::cout << "Jippi" << std::endl;
+    } else {
+        std::cout << "Hmm..." << std::endl; // leerer Zweig gefüllt
+    }
+}
+
+=== TASK 100-flow-3
+tier: 100
+cat: Flowcharts
+title: Der Aufstieg der Flowcharts
+orig: Der Aufstieg der Flowcharts
+skript: 1.1 | 5.3.3 | 5.2.2
+terms: Schleife|loop; Akkumulator|accumulator; Abbruchbedingung|termination condition
+stdin: 4 8 15 16 23 42 0
+--- flow
+digraph G {
+ s [label="Start", t=term];
+ p1 [label="summe = 0\nanzahl = 0", t=proc];
+ i1 [label="Lies Integer x", t=io];
+ d1 [label="x == 0 ?", t=dec];
+ p2 [label="summe = summe + x\nanzahl = anzahl + 1", t=proc];
+ d2 [label="anzahl > 0 ?", t=dec];
+ o1 [label="Gib summe und\nsumme / anzahl aus", t=io];
+ o2 [label="Gib \"Keine Zahlen\" aus", t=io];
+ e [label="Ende", t=term];
+ s -> p1 -> i1 -> d1;
+ d1 -> p2 [label="nein"]; p2 -> i1;
+ d1 -> d2 [label="ja"];
+ d2 -> o1 [label="ja"]; d2 -> o2 [label="nein"];
+ o1 -> e; o2 -> e;
+}
+--- desc
+Implementiere das Programm aus dem Ablaufdiagramm in C++.
+
+Das Programm liest so lange ganze Zahlen ein, bis eine `0` eingegeben wird. Danach gibt es die **Summe** und den **Durchschnitt** (*average*) der eingegebenen Zahlen aus (die `0` zählt nicht mit). Achte darauf, dass der Durchschnitt als Kommazahl (`double`) berechnet wird.
+--- hint Welche Schleife?
+Der Pfeil von „summe = summe + x“ zurück zu „Lies Integer x“ ist eine **Schleife** (*loop*). Da du vorher nicht weißt, wie oft sie läuft, passt eine `while`-Schleife.
+--- hint Ganzzahldivision
+`int / int` ergibt in C++ wieder `int` (Nachkommastellen werden abgeschnitten). Wandle vorher um: `static_cast<double>(summe) / anzahl`.
+--- scaffold
+#include <iostream>
+
+int main() {
+    int summe = 0;
+    int anzahl = 0;
+    // TODO: Zahlen einlesen bis 0, aufsummieren, Ergebnis ausgeben
+}
+--- tests
+Eingabe: `4 8 15 16 23 42 0`
+
+```
+Summe: 108
+Durchschnitt: 18
+```
+
+Eingabe: `0` → `Keine Zahlen`
+--- solution
+#include <iostream>
+
+int main() {
+    int summe = 0;
+    int anzahl = 0;
+    int x = 0;
+
+    std::cin >> x;
+    while(x != 0) {
+        summe = summe + x;
+        anzahl = anzahl + 1;
+        std::cin >> x;
+    }
+
+    if(anzahl > 0) {
+        std::cout << "Summe: " << summe << std::endl;
+        std::cout << "Durchschnitt: " << static_cast<double>(summe) / anzahl << std::endl;
+    } else {
+        std::cout << "Keine Zahlen" << std::endl;
+    }
+}
+
+=== TASK 100-flow-4
+tier: 100
+cat: Flowcharts
+title: Flowcharts: A C++ Story
+orig: Flowcharts: A Python Story
+skript: 1.1 | 5.3.3 | 5.2.4
+terms: Zählschleife|counting loop; Modulo-Operator|modulo operator; gerade/ungerade|even/odd
+stdin: 5
+--- flow
+digraph G {
+ s [label="Start", t=term];
+ i1 [label="Lies Integer n", t=io];
+ d0 [label="n < 0 ?", t=dec];
+ o0 [label="Gib \"Nur positive\nZahlen!\" aus", t=io];
+ p1 [label="i = n", t=proc];
+ d1 [label="i >= 0 ?", t=dec];
+ d2 [label="i % 2 == 0 ?", t=dec];
+ o1 [label="Gib i + \" ist gerade\" aus", t=io];
+ o2 [label="Gib i + \" ist ungerade\" aus", t=io];
+ p2 [label="i = i - 1", t=proc];
+ o3 [label="Gib \"Start!\" aus", t=io];
+ e [label="Ende", t=term];
+ s -> i1 -> d0;
+ d0 -> o0 [label="ja"]; o0 -> e;
+ d0 -> p1 [label="nein"]; p1 -> d1;
+ d1 -> d2 [label="ja"];
+ d2 -> o1 [label="ja"]; d2 -> o2 [label="nein"];
+ o1 -> p2; o2 -> p2; p2 -> d1;
+ d1 -> o3 [label="nein"]; o3 -> e;
+}
+--- desc
+Implementiere den **Countdown** aus dem Ablaufdiagramm in C++.
+
+Für jede Zahl von `n` herunter bis `0` wird ausgegeben, ob sie gerade oder ungerade ist. Am Ende erscheint `Start!`. Negative Eingaben werden abgelehnt.
+
+**Bonus:** Schreibe die Schleife einmal als `while`- und einmal als `for`-Schleife. Welche Variante bildet das Diagramm direkter ab?
+--- hint Gerade oder ungerade?
+Eine Zahl ist gerade, wenn der Rest bei Division durch 2 null ist: `i % 2 == 0`.
+--- scaffold
+#include <iostream>
+
+int main() {
+    int n;
+    std::cin >> n;
+    // TODO
+}
+--- tests
+Eingabe `3`:
+```
+3 ist ungerade
+2 ist gerade
+1 ist ungerade
+0 ist gerade
+Start!
+```
+--- solution
+#include <iostream>
+
+int main() {
+    int n;
+    std::cin >> n;
+
+    if(n < 0) {
+        std::cout << "Nur positive Zahlen!" << std::endl;
+        return 0;
+    }
+
+    for(int i = n; i >= 0; i = i - 1) {
+        if(i % 2 == 0) {
+            std::cout << i << " ist gerade" << std::endl;
+        } else {
+            std::cout << i << " ist ungerade" << std::endl;
+        }
+    }
+    std::cout << "Start!" << std::endl;
+}
+
+=== TASK 100-flow-5
+tier: 100
+cat: Flowcharts
+title: Das Erwachen der Flowcharts
+orig: Das Erwachen der Flowcharts
+skript: 1.1 | 5.3.2 | 5.4
+terms: verschachtelte Verzweigung|nested branch; Maximum|maximum; Rückgabewert|return value
+stdin: 3 17 9
+--- flow
+digraph G {
+ s [label="Start", t=term];
+ i1 [label="Lies a, b, c", t=io];
+ d1 [label="a >= b ?", t=dec];
+ d2 [label="a >= c ?", t=dec];
+ d3 [label="b >= c ?", t=dec];
+ pa [label="max = a", t=proc];
+ pb [label="max = b", t=proc];
+ pc [label="max = c", t=proc];
+ o1 [label="Gib max aus", t=io];
+ e [label="Ende", t=term];
+ s -> i1 -> d1;
+ d1 -> d2 [label="ja"]; d1 -> d3 [label="nein"];
+ d2 -> pa [label="ja"]; d2 -> pc [label="nein"];
+ d3 -> pb [label="ja"]; d3 -> pc [label="nein"];
+ pa -> o1; pb -> o1; pc -> o1; o1 -> e;
+}
+--- desc
+Implementiere das Diagramm: Es bestimmt das **Maximum** dreier ganzer Zahlen mit **verschachtelten Verzweigungen** (*nested branches*).
+
+1. Setze das Diagramm direkt in `main` um.
+2. Lagere die Logik in eine **Funktion** (*function*) `int max3(int a, int b, int c)` aus, die das Maximum zurückgibt.
+3. **Bonus:** Löse es zusätzlich mit `std::max` aus `<algorithm>`.
+--- hint Funktion
+Eine Funktion in C++: `int max3(int a, int b, int c) { ... return ...; }`. Sie steht **vor** `main`, damit der Compiler sie kennt (oder du deklarierst sie vorher, siehe Skript 5.4.3).
+--- scaffold
+#include <iostream>
+#include <cassert>
+
+int max3(int a, int b, int c) {
+    // TODO: Diagramm umsetzen
+    return 0;
+}
+
+int main() {
+    assert(max3(1, 2, 3) == 3);
+    assert(max3(3, 2, 1) == 3);
+    assert(max3(2, 3, 1) == 3);
+    assert(max3(-1, -1, -1) == -1);
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert(max3(1, 2, 3) == 3);
+assert(max3(3, 2, 1) == 3);
+assert(max3(2, 3, 1) == 3);
+assert(max3(-1, -1, -1) == -1);
+```
+--- solution
+#include <algorithm>
+#include <cassert>
+#include <iostream>
+
+int max3(int a, int b, int c) {
+    int max = 0;
+    if(a >= b) {
+        if(a >= c) {
+            max = a;
+        } else {
+            max = c;
+        }
+    } else {
+        if(b >= c) {
+            max = b;
+        } else {
+            max = c;
+        }
+    }
+    return max;
+}
+
+// Bonus
+int max3_std(int a, int b, int c) {
+    return std::max({a, b, c});
+}
+
+int main() {
+    assert(max3(1, 2, 3) == 3);
+    assert(max3(3, 2, 1) == 3);
+    assert(max3(2, 3, 1) == 3);
+    assert(max3(-1, -1, -1) == -1);
+    assert(max3_std(2, 9, 4) == 9);
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 100-flow-6
+tier: 100
+cat: Flowcharts
+title: One Flowchart to rule them all
+orig: One Flowchart to rule them all
+skript: 1.1 | 5.3.3 | 5.2.3
+terms: Zeichenkette|string; Wort zählen|word count; Groß-/Kleinschreibung|case sensitivity; Eingabestrom|input stream
+stdin: Ein Ring sie zu knechten ihn zu finden ENDE
+--- flow
+digraph G {
+ s [label="Start", t=term];
+ p1 [label="woerter = 0\nringe = 0", t=proc];
+ i1 [label="Lies nächstes Wort w", t=io];
+ d1 [label="w == \"ENDE\" ?", t=dec];
+ p2 [label="woerter = woerter + 1", t=proc];
+ p3 [label="klein = w in\nKleinbuchstaben", t=proc];
+ d2 [label="klein == \"ring\" ?", t=dec];
+ p4 [label="ringe = ringe + 1", t=proc];
+ o1 [label="Gib woerter und\nringe aus", t=io];
+ e [label="Ende", t=term];
+ s -> p1 -> i1 -> d1;
+ d1 -> p2 [label="nein"]; p2 -> p3 -> d2;
+ d2 -> p4 [label="ja"]; p4 -> i1;
+ d2 -> i1 [label="nein"];
+ d1 -> o1 [label="ja"]; o1 -> e;
+}
+--- desc
+Ein epischer Text soll analysiert werden. Implementiere das Diagramm: Lies **Wort für Wort** von der Eingabe, bis das Wort `ENDE` kommt. Zähle alle Wörter und wie oft das Wort „Ring“ vorkommt – unabhängig von **Groß-/Kleinschreibung** (*case-insensitive*).
+
+Teste mit einem eigenen kleinen Fantasy-Text, z. B. `Ein Ring sie zu knechten ihn zu finden ENDE`.
+
+**Bonus:** Zähle auch Wörter wie `Ring,` oder `Ringe` mit, indem du Satzzeichen entfernst bzw. prüfst, ob das Wort mit „ring“ beginnt.
+--- hint Wortweise einlesen
+`std::cin >> w;` liest automatisch bis zum nächsten Leerzeichen – also genau ein Wort.
+--- hint Kleinbuchstaben
+Gehe mit einer Referenz durch den String und wandle jedes Zeichen um:
+```cpp
+for(char& c : klein) {
+    c = std::tolower(static_cast<unsigned char>(c));
+}
+```
+(`#include <cctype>`)
+--- scaffold
+#include <iostream>
+#include <string>
+#include <cctype>
+
+int main() {
+    int woerter = 0;
+    int ringe = 0;
+    std::string w;
+    // TODO
+}
+--- tests
+Eingabe: `Ein Ring sie zu knechten RING ihn zu finden ENDE`
+```
+Woerter: 9
+Ringe: 2
+```
+--- solution
+#include <cctype>
+#include <iostream>
+#include <string>
+
+int main() {
+    int woerter = 0;
+    int ringe = 0;
+    std::string w;
+
+    while(std::cin >> w && w != "ENDE") {
+        woerter = woerter + 1;
+
+        std::string klein = w;
+        for(char& c : klein) {
+            c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        }
+
+        if(klein == "ring") {
+            ringe = ringe + 1;
+        }
+    }
+
+    std::cout << "Woerter: " << woerter << std::endl;
+    std::cout << "Ringe: " << ringe << std::endl;
+}
+
+=== TASK 100-typ-1
+tier: 100
+cat: Datentypen
+title: Ich bin was auch immer du willst
+orig: Ich bin was auch immer du willst
+skript: 5.2.1 | 5.6 | 14.4 | 5.2.3
+terms: Datentyp|data type; Typumwandlung|type conversion / cast; implizite Konvertierung|implicit conversion; abschneiden|truncate; runden|round
+--- desc
+Experimentiere mit den C++-**Fundamentaltypen** (*fundamental types*) `bool`, `int`, `double`, `char` sowie mit `std::string` und `std::vector`. Gib jeweils das Ergebnis mit `std::cout` aus (Tipp: `std::cout << std::boolalpha;` zeigt `true`/`false` statt `1`/`0`).
+
+1. **Wahrheitswert bestimmen:** Was ergibt `bool` für einen leeren `std::vector<int>`, einen mit 3 Elementen, einen leeren `std::string` und `"cpp"`? *(Achtung: Anders als in Python lassen sich Container nicht direkt in `bool` umwandeln – nutze `.empty()`. Probiere aus, was der Compiler bei `bool b = std::vector<int>{};` sagt.)*
+2. **In `bool` umwandeln:** `1`, `0`, `1.0`, `0.0`, `0.5`, `-3`.
+3. **Zahlen umwandeln:**
+   - `42` (`int`) in `double`.
+   - `42.42` (`double`) in `int` – was passiert?
+   - Ist das dasselbe wie Runden? Teste `42.72` mit `static_cast<int>` und mit `std::round`.
+4. **In Strings umwandeln:** einen `int` und einen `bool` mit `std::to_string`. Wandle `"cpp"` in einen `std::vector<char>` um.
+5. **`bool` umwandeln:** in `int` und in `double`.
+6. **Was nicht (so einfach) geht:** `"cpp"` in einen `int` (`std::stoi`), `69` in einen `std::vector`. Welche Fehler bekommst du – zur **Kompilierzeit** (*compile time*) oder zur **Laufzeit** (*runtime*)?
+
+**Bonus:** Was passiert bei `char c = 65;` und `int x = 'A';`?
+--- hint static_cast
+Die saubere, explizite Umwandlung in C++ ist `static_cast<Zieltyp>(wert)`, z. B. `static_cast<int>(42.42)`. Das Skript behandelt das in Abschnitt 5.6.
+--- hint std::stoi
+`std::stoi("cpp")` wirft zur Laufzeit eine `std::invalid_argument`-Exception. Fang sie mit `try`/`catch` ab, um weiterzumachen.
+--- scaffold
+#include <cmath>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::cout << std::boolalpha;
+
+    // 1. Wahrheitswerte
+    std::vector<int> leer;
+    std::vector<int> drei = {1, 2, 3};
+    std::cout << "leerer vector leer? " << leer.empty() << std::endl;
+    // TODO: weiter experimentieren
+}
+--- tests
+Erwartete Beobachtungen (Auszug):
+```
+static_cast<int>(42.42) -> 42
+static_cast<int>(42.72) -> 42   (abgeschnitten!)
+std::round(42.72)       -> 43
+static_cast<bool>(0.5)  -> true
+std::to_string(true)    -> "1"
+```
+--- solution
+#include <cmath>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+int main() {
+    std::cout << std::boolalpha;
+
+    // 1. "Wahrheitswert" von Containern: nur ueber empty()
+    std::vector<int> leer;
+    std::vector<int> drei = {1, 2, 3};
+    std::string leerer_string;
+    std::string cpp = "cpp";
+    std::cout << "1) leer nicht leer? " << !leer.empty() << std::endl;          // false
+    std::cout << "1) drei nicht leer? " << !drei.empty() << std::endl;          // true
+    std::cout << "1) \"\" nicht leer? " << !leerer_string.empty() << std::endl; // false
+    std::cout << "1) \"cpp\" nicht leer? " << !cpp.empty() << std::endl;        // true
+    // bool b = std::vector<int>{};  // Compilerfehler: keine Umwandlung moeglich
+
+    // 2. Zahlen -> bool: alles ungleich 0 ist true
+    std::cout << "2) " << static_cast<bool>(1) << " " << static_cast<bool>(0) << " "
+              << static_cast<bool>(1.0) << " " << static_cast<bool>(0.0) << " "
+              << static_cast<bool>(0.5) << " " << static_cast<bool>(-3) << std::endl;
+
+    // 3. Zahlen umwandeln
+    std::cout << "3) " << static_cast<double>(42) << std::endl;       // 42
+    std::cout << "3) " << static_cast<int>(42.42) << std::endl;       // 42 (abgeschnitten)
+    std::cout << "3) " << static_cast<int>(42.72) << std::endl;       // 42 -> kein Runden!
+    std::cout << "3) " << std::round(42.72) << std::endl;             // 43
+
+    // 4. In Strings umwandeln
+    std::cout << "4) " << std::to_string(42) << " " << std::to_string(true) << std::endl; // "42" "1"
+    std::vector<char> buchstaben(cpp.begin(), cpp.end());
+    for(const auto& c : buchstaben) {
+        std::cout << c << ' ';
+    }
+    std::cout << std::endl;
+
+    // 5. bool -> int / double
+    std::cout << "5) " << static_cast<int>(true) << " " << static_cast<double>(false) << std::endl;
+
+    // 6. Was nicht geht
+    try {
+        int zahl = std::stoi("cpp");
+        std::cout << zahl << std::endl;
+    } catch(const std::invalid_argument& e) {
+        std::cout << "6) stoi(\"cpp\") wirft zur Laufzeit: " << e.what() << std::endl;
+    }
+    // std::vector<int> v = 69;  // Compilerfehler (explicit-Konstruktor)
+    std::vector<int> v(69);      // Achtung: erzeugt 69 Nullen, nicht {69}!
+    std::cout << "6) std::vector<int> v(69) hat " << v.size() << " Elemente" << std::endl;
+
+    // Bonus
+    char c = 65;
+    int x = 'A';
+    std::cout << "Bonus) " << c << " " << x << std::endl; // A 65
+}
+
+=== TASK 100-if-1
+tier: 100
+cat: If-Abfragen
+title: Größer und Kleiner
+orig: Größer und Kleiner
+skript: 5.3.2 | 5.2.4
+terms: Vergleichsoperator|comparison operator; logisches Und|logical and; Intervall|interval
+--- desc
+Schreibe eine Funktion `bool zwischen_5_und_10(int zahl)`, die prüft, ob eine Zahl **zwischen 5 und 10** liegt (beide Grenzen eingeschlossen).
+
+Achtung, Python-Falle: Der Ausdruck `5 <= zahl <= 10` kompiliert in C++ zwar, macht aber etwas völlig anderes! Finde heraus, was, und schreibe die Bedingung korrekt mit `&&`.
+--- hint Warum 5 <= zahl <= 10 falsch ist
+C++ wertet von links aus: `(5 <= zahl)` ergibt `true`/`false`, also `1`/`0`. Danach wird `1 <= 10` bzw. `0 <= 10` geprüft – das ist immer wahr.
+--- scaffold
+#include <cassert>
+#include <iostream>
+
+bool zwischen_5_und_10(int zahl) {
+    // TODO
+    return false;
+}
+
+int main() {
+    assert(zwischen_5_und_10(5));
+    assert(zwischen_5_und_10(7));
+    assert(zwischen_5_und_10(10));
+    assert(!zwischen_5_und_10(4));
+    assert(!zwischen_5_und_10(11));
+    assert(!zwischen_5_und_10(42));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert(zwischen_5_und_10(5));
+assert(zwischen_5_und_10(10));
+assert(!zwischen_5_und_10(4));
+assert(!zwischen_5_und_10(42));
+```
+--- solution
+#include <cassert>
+#include <iostream>
+
+bool zwischen_5_und_10(int zahl) {
+    return zahl >= 5 && zahl <= 10;
+}
+
+int main() {
+    assert(zwischen_5_und_10(5));
+    assert(zwischen_5_und_10(7));
+    assert(zwischen_5_und_10(10));
+    assert(!zwischen_5_und_10(4));
+    assert(!zwischen_5_und_10(11));
+    assert(!zwischen_5_und_10(42));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 100-if-2
+tier: 100
+cat: If-Abfragen
+title: Wahr oder falsch
+orig: Wahr oder falsch
+stdin: 1
+skript: 5.3.2 | 5.2.1
+terms: Wahrheitswert|boolean; if-Anweisung|if statement; Zweig|branch
+--- desc
+Schreibe ein Programm mit einer `if`-Abfrage: Es prüft, ob ein gegebener `bool`-Wert `true` oder `false` ist, und gibt je nachdem `Wahr` bzw. `Falsch` aus.
+
+Lies den Wert von der Konsole ein (`0` oder `1`).
+
+**Bonus:** Mit `std::cin >> std::boolalpha >> wert;` kannst du direkt `true`/`false` eintippen.
+--- hint Grundgerüst
+Laut Skript (5.3.2) verwendet man bei `if` immer geschweifte Klammern:
+```cpp
+if(bedingung) {
+    // wenn erfüllt
+} else {
+    // sonst
+}
+```
+--- scaffold
+#include <iostream>
+
+int main() {
+    bool wert;
+    std::cin >> wert;
+    // TODO
+}
+--- tests
+Eingabe `1` → `Wahr`, Eingabe `0` → `Falsch`
+--- solution
+#include <iostream>
+
+int main() {
+    bool wert;
+    std::cin >> wert;
+    if(wert) {
+        std::cout << "Wahr" << std::endl;
+    } else {
+        std::cout << "Falsch" << std::endl;
+    }
+}

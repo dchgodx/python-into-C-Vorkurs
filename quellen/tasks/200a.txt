@@ -1,0 +1,1279 @@
+=== TASK 200-if-1
+tier: 200
+cat: If-Abfragen
+title: Jäger des verlorenen Tages
+orig: Jäger des verlorenen Tages
+skript: 5.3.2 | 5.2.4 | 5.4
+terms: Schaltjahr|leap year; verschachtelte Bedingung|nested condition; Teilbarkeit|divisibility; Kurzschlussauswertung|short-circuit evaluation
+--- desc
+Schreibe `bool ist_schaltjahr(int jahr)`. Ein Jahr ist ein **Schaltjahr** (*leap year*), wenn es
+
+- durch 4, aber nicht durch 100 teilbar ist, **oder**
+- durch 400 teilbar ist.
+
+Beispiele: 1900 nein, 2000 ja, 2004 ja, 2022 nein.
+
+Löse es zweimal: (a) mit **verschachtelten** `if`/`else`-Blöcken, (b) als **ein** logischer Ausdruck.
+--- hint Verschachtelung
+```cpp
+if(jahr % 4 == 0) {
+    if(...) {
+        ...
+    } else {
+        ...
+    }
+} else {
+    return false;
+}
+```
+--- scaffold
+#include <cassert>
+#include <iostream>
+
+bool ist_schaltjahr(int jahr) {
+    // TODO
+    return false;
+}
+
+int main() {
+    assert(!ist_schaltjahr(1900));
+    assert(ist_schaltjahr(2000));
+    assert(ist_schaltjahr(2004));
+    assert(!ist_schaltjahr(2022));
+    assert(ist_schaltjahr(2024));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert(!ist_schaltjahr(1900));
+assert(ist_schaltjahr(2000));
+assert(ist_schaltjahr(2004));
+assert(!ist_schaltjahr(2022));
+```
+--- solution
+#include <cassert>
+#include <iostream>
+
+bool ist_schaltjahr_verschachtelt(int jahr) {
+    if(jahr % 4 == 0) {
+        if(jahr % 100 == 0) {
+            if(jahr % 400 == 0) {
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            return true;
+        }
+    } else {
+        return false;
+    }
+}
+
+bool ist_schaltjahr(int jahr) {
+    return (jahr % 4 == 0 && jahr % 100 != 0) || jahr % 400 == 0;
+}
+
+int main() {
+    for(int j : {1900, 2000, 2004, 2022, 2024}) {
+        assert(ist_schaltjahr(j) == ist_schaltjahr_verschachtelt(j));
+    }
+    assert(!ist_schaltjahr(1900));
+    assert(ist_schaltjahr(2000));
+    assert(ist_schaltjahr(2004));
+    assert(!ist_schaltjahr(2022));
+    assert(ist_schaltjahr(2024));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 200-dic-1
+tier: 200
+cat: Dictionaries (Maps)
+title: Schlüssel durch Eingabe hinzufügen – Teil 2
+orig: Schlüssel durch input hinzufügen - Teil 2
+skript: 5.6 | 5.4 | 5.3.5 | 10.3.7 | 12.6.4
+terms: Variante|variant (std::variant); Besucher|visitor (std::visit); Typumwandlung|type conversion; Funktion auslagern|extract function
+stdin: 42\nint\nantwort\nstring\n3.14\ndouble\n
+--- desc
+In Python kann ein dict Werte beliebiger Typen enthalten. C++ ist statisch typisiert – aber mit `std::variant` (C++17) kann eine Variable **einen von mehreren** festgelegten Typen enthalten:
+
+```cpp
+using Wert = std::variant<int, double, bool, std::string>;
+```
+
+1. **Wert einlesen und umwandeln:** Lies einen Text ein, dann den gewünschten Typ (`int`, `double`, `bool`, `string`). Wandle den Text in diesen Typ um und gib ihn aus.
+2. **Paar hinzufügen:** Mache das zweimal – für Schlüssel und Wert – und füge das Paar in `std::map<Wert, Wert> meine_map` ein. Gib die Map aus.
+3. **In eine Funktion auslagern:** Der Code aus 2 ist doppelt. Schreibe `Wert frage_wert(const std::string& frage)`, die den Fragetext ausgibt, beide Eingaben liest und den umgewandelten Wert zurückgibt.
+
+Ungültige Umwandlungen (z. B. `"abc"` als `int`) sollen eine verständliche Fehlermeldung erzeugen.
+--- hint Umwandeln
+`std::stoi(text)`, `std::stod(text)`; für `bool`: `text == "true" || text == "1"`.
+--- hint Variant ausgeben
+```cpp
+std::visit([](const auto& x) { std::cout << x; }, wert);
+```
+Die Lambda-Funktion (Skript 14.5.1) wird für den tatsächlich enthaltenen Typ instanziiert.
+--- scaffold
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <variant>
+
+using Wert = std::variant<int, double, bool, std::string>;
+
+Wert frage_wert(const std::string& frage) {
+    // TODO
+    return 0;
+}
+
+int main() {
+    std::map<Wert, Wert> meine_map;
+    // TODO
+}
+--- tests
+Eingabe `42 int`, `antwort string` → Map enthält `42 => antwort` (Schlüssel ist ein `int`!).
+--- solution
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <variant>
+
+using Wert = std::variant<int, double, bool, std::string>;
+
+Wert wandle_um(const std::string& text, const std::string& typ) {
+    if(typ == "int") {
+        return std::stoi(text);
+    } else if(typ == "double") {
+        return std::stod(text);
+    } else if(typ == "bool") {
+        return text == "true" || text == "1";
+    } else if(typ == "string") {
+        return text;
+    }
+    throw std::invalid_argument("Unbekannter Typ: " + typ);
+}
+
+void drucke(const Wert& w) {
+    std::visit([](const auto& x) { std::cout << x; }, w);
+}
+
+Wert frage_wert(const std::string& frage) {
+    while(true) {
+        std::string text, typ;
+        std::cout << frage << " (Wert und Typ): " << std::endl;
+        if(!(std::getline(std::cin, text) && std::getline(std::cin, typ))) {
+            throw std::runtime_error("Eingabe beendet");
+        }
+        try {
+            return wandle_um(text, typ);
+        } catch(const std::exception& e) {
+            std::cout << "Fehler: '" << text << "' passt nicht zu " << typ << std::endl;
+        }
+    }
+}
+
+int main() {
+    std::map<Wert, Wert> meine_map;
+    Wert schluessel = frage_wert("Gib einen Schluessel an");
+    Wert wert = frage_wert("Gib einen Wert an");
+    meine_map[schluessel] = wert;
+    meine_map[frage_wert("Noch ein Schluessel")] = true;
+
+    for(const auto& [k, v] : meine_map) {
+        drucke(k);
+        std::cout << " => ";
+        drucke(v);
+        std::cout << "   (Schluessel-Typindex " << k.index() << ")" << std::endl;
+    }
+}
+
+=== TASK 200-dic-2
+tier: 200
+cat: Dictionaries (Maps)
+title: Kleines Map-1×1
+orig: Kleines Dictionary 1x1
+skript: 10.3.7 | 5.3.3 | 5.3.2
+terms: verschachtelte Abbildung|nested map; Zufallszahl|random number; Nachschlagen|lookup
+stdin: 0
+--- desc
+**Teil 1:** Baue das kleine Einmaleins als verschachtelte Map: `std::map<int, std::map<int, int>> einmaleins`. Die äußeren Schlüssel 1–10 sind die „Reihen“, die inneren Schlüssel 1–10 bilden auf das Produkt ab. Fülle sie mit zwei verschachtelten for-Schleifen.
+
+**Teil 2:** Erzeuge zwei Zufallszahlen zwischen 1 und 10 (`<random>`), frage das Produkt ab und schlage das richtige Ergebnis in der Map nach. Richtig → `Mathecrack`, falsch → `Grundschuldropout`.
+
+**Bonus:** Frage 5 Aufgaben hintereinander und zähle die Punkte.
+--- hint Zufallszahlen
+```cpp
+std::mt19937 gen(std::random_device{}());
+std::uniform_int_distribution<int> eins_bis_zehn(1, 10);  // inklusive 10
+```
+--- scaffold
+#include <iostream>
+#include <map>
+#include <random>
+
+int main() {
+    std::map<int, std::map<int, int>> einmaleins;
+    // TODO
+}
+--- tests
+`einmaleins[7][8] == 56`, `einmaleins.size() == 10`
+--- solution
+#include <cassert>
+#include <iostream>
+#include <map>
+#include <random>
+
+int main() {
+    std::map<int, std::map<int, int>> einmaleins;
+    for(int reihe = 1; reihe <= 10; reihe++) {
+        for(int faktor = 1; faktor <= 10; faktor++) {
+            einmaleins[reihe][faktor] = reihe * faktor;
+        }
+    }
+    assert(einmaleins.at(7).at(8) == 56);
+    assert(einmaleins.size() == 10);
+
+    std::mt19937 gen(std::random_device{}());
+    std::uniform_int_distribution<int> eins_bis_zehn(1, 10);
+    int a = eins_bis_zehn(gen);
+    int b = eins_bis_zehn(gen);
+    std::cout << a << " * " << b << " = ? ";
+    int antwort = 0;
+    std::cin >> antwort;
+    if(antwort == einmaleins.at(a).at(b)) {
+        std::cout << "Mathecrack" << std::endl;
+    } else {
+        std::cout << "Grundschuldropout (richtig: " << einmaleins.at(a).at(b) << ")" << std::endl;
+    }
+}
+
+=== TASK 200-for-1
+tier: 200
+cat: Schleifen
+title: Fliesenleger des Königs
+orig: Fliesenleger des Königs
+skript: 5.3.3 | 5.4
+terms: Schachbrettmuster|checkerboard pattern; Parität|parity; Parameter|parameter
+--- desc
+1. Schreibe `void schachbrett()`, die ein 8×8-Feld aus `#` und `o` ausgibt (erste Zeile beginnt mit `#`, zweite mit `o` usw.):
+```
+#o#o#o#o
+o#o#o#o#
+#o#o#o#o
+o#o#o#o#
+#o#o#o#o
+o#o#o#o#
+#o#o#o#o
+o#o#o#o#
+```
+2. Erweitere sie zu `void schachbrett(int groesse)`.
+
+**Bonus:** Gib das Brett nicht direkt aus, sondern gib einen `std::string` zurück – dann kannst du es mit `assert` testen.
+--- hint Bedingung
+Schau dir `(zeile + spalte) % 2` an.
+--- scaffold
+#include <iostream>
+#include <string>
+
+std::string schachbrett(int groesse) {
+    std::string brett;
+    // TODO
+    return brett;
+}
+
+int main() {
+    std::cout << schachbrett(8);
+}
+--- tests
+```cpp
+assert(schachbrett(3) == "#o#\no#o\n#o#\n");
+```
+--- solution
+#include <cassert>
+#include <iostream>
+#include <string>
+
+std::string schachbrett(int groesse) {
+    std::string brett;
+    for(int zeile = 0; zeile < groesse; zeile++) {
+        for(int spalte = 0; spalte < groesse; spalte++) {
+            if((zeile + spalte) % 2 == 0) {
+                brett += '#';
+            } else {
+                brett += 'o';
+            }
+        }
+        brett += '\n';
+    }
+    return brett;
+}
+
+int main() {
+    assert(schachbrett(3) == "#o#\no#o\n#o#\n");
+    std::cout << schachbrett(8);
+}
+
+=== TASK 200-for-2
+tier: 200
+cat: Schleifen
+title: Wochenende am See
+orig: Wochenende am See
+skript: 10.3.7 | 5.3.4 | 10.3.1
+terms: zusammenführen|merge; Einkaufsliste|shopping list; Leerraum|whitespace; formatierte Ausgabe|formatted output
+--- desc
+Alice, Bob und Eve planen ein Wochenende am See:
+
+```cpp
+std::vector<std::string> alice = {"Bananen ", "Brot", "Schokolade ", "Rotwein "};
+std::vector<std::string> bob = {"Bier", "Bier", "Chips "};
+std::vector<std::string> eve = {"Brot", "Schokolade ", "Chips ", "Bier", "Wasser "};
+```
+
+Achtung: Manche Einträge haben **Leerzeichen am Ende** – `"Chips "` und `"Chips"` wären verschiedene Schlüssel!
+
+1. Führe die drei Listen zusammen und erstelle eine `std::map<std::string, int>` mit Mengenangaben.
+2. Gib die Gesamtliste gut lesbar aus – z. B. als Tabelle mit `std::setw` (`<iomanip>`) oder `std::format("{:<12}{:>3}", ...)`.
+--- hint Listen aneinanderhängen
+```cpp
+std::vector<std::string> alles = alice;
+alles.insert(alles.end(), bob.begin(), bob.end());
+```
+--- hint Trimmen
+`find_last_not_of(' ')` + `substr` (siehe „Total tolle Tasks …“).
+--- scaffold
+#include <format>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> alice = {"Bananen ", "Brot", "Schokolade ", "Rotwein "};
+    std::vector<std::string> bob = {"Bier", "Bier", "Chips "};
+    std::vector<std::string> eve = {"Brot", "Schokolade ", "Chips ", "Bier", "Wasser "};
+    // TODO
+}
+--- tests
+```
+Artikel      Anzahl
+Bananen           1
+Bier              3
+Brot              2
+Chips             2
+Rotwein           1
+Schokolade        2
+Wasser            1
+```
+--- solution
+#include <format>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+std::string trim(const std::string& s) {
+    std::size_t anfang = s.find_first_not_of(' ');
+    if(anfang == std::string::npos) {
+        return "";
+    }
+    return s.substr(anfang, s.find_last_not_of(' ') - anfang + 1);
+}
+
+int main() {
+    std::vector<std::string> alice = {"Bananen ", "Brot", "Schokolade ", "Rotwein "};
+    std::vector<std::string> bob = {"Bier", "Bier", "Chips "};
+    std::vector<std::string> eve = {"Brot", "Schokolade ", "Chips ", "Bier", "Wasser "};
+
+    std::vector<std::string> alles = alice;
+    alles.insert(alles.end(), bob.begin(), bob.end());
+    alles.insert(alles.end(), eve.begin(), eve.end());
+
+    std::map<std::string, int> einkauf;
+    for(const auto& artikel : alles) {
+        einkauf[trim(artikel)]++;
+    }
+
+    std::cout << std::format("{:<12}{:>7}", "Artikel", "Anzahl") << std::endl;
+    for(const auto& [artikel, anzahl] : einkauf) {
+        std::cout << std::format("{:<12}{:>7}", artikel, anzahl) << std::endl;
+    }
+}
+
+=== TASK 200-for-3
+tier: 200
+cat: Schleifen
+title: Sort, sort, sort
+orig: Sort, sort, sort
+skript: 3.2.1 | 3.1 | 2.3.2 | 5.4.2
+terms: Sortieralgorithmus|sorting algorithm; Minsort / Selectionsort|selection sort; out of place|out-of-place; Laufzeit|running time
+--- desc
+Implementiere **Minsort out of place** (im Skript Abschnitt 3.2.1 ausführlich beschrieben!):
+
+Suche wiederholt das kleinste noch nicht übernommene Element und hänge es an ein **neues** Array an. Die Eingabe wird nicht durch Tauschen umsortiert.
+
+`std::vector<int> minsort(std::vector<int> folge)` – Beispiel: `minsort({3, 6, 2, 7, 4})` → `{2, 3, 4, 6, 7}`
+
+**Fragen:**
+- Warum nimmt die Funktion die Folge **per Wert** (Kopie) entgegen (Skript 5.4.2)?
+- Welche Laufzeit hat das Verfahren (Skript 2.3.2)?
+--- hint Das Skript hilft
+Listing 3.2.1 im Skript zeigt eine Implementierung von Minsort out of place. Versuch es erst selbst!
+--- hint Minimum entfernen
+`auto it = std::min_element(folge.begin(), folge.end());` liefert einen Iterator aufs Minimum. `folge.erase(it);` entfernt es.
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <vector>
+
+std::vector<int> minsort(std::vector<int> folge) {
+    std::vector<int> sortiert;
+    // TODO
+    return sortiert;
+}
+
+int main() {
+    assert((minsort({3, 6, 2, 7, 4}) == std::vector<int>{2, 3, 4, 6, 7}));
+    assert((minsort({}) == std::vector<int>{}));
+    assert((minsort({5, 1, 5, 1}) == std::vector<int>{1, 1, 5, 5}));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert((minsort({3, 6, 2, 7, 4}) == std::vector<int>{2, 3, 4, 6, 7}));
+assert((minsort({}) == std::vector<int>{}));
+assert((minsort({5, 1, 5, 1}) == std::vector<int>{1, 1, 5, 5}));
+```
+--- solution
+#include <cassert>
+#include <iostream>
+#include <vector>
+
+// Per Wert: Wir duerfen die Kopie veraendern, ohne die Eingabe des Aufrufers anzufassen.
+// Laufzeit: Theta(n^2) - n-mal Minimum suchen (Theta(n)) und loeschen (O(n)).
+std::vector<int> minsort(std::vector<int> folge) {
+    std::vector<int> sortiert;
+    sortiert.reserve(folge.size());
+    while(!folge.empty()) {
+        std::size_t min_index = 0;
+        for(std::size_t i = 1; i < folge.size(); i++) {
+            if(folge[i] < folge[min_index]) {
+                min_index = i;
+            }
+        }
+        sortiert.push_back(folge[min_index]);
+        folge.erase(folge.begin() + static_cast<long>(min_index));
+    }
+    return sortiert;
+}
+
+int main() {
+    assert((minsort({3, 6, 2, 7, 4}) == std::vector<int>{2, 3, 4, 6, 7}));
+    assert((minsort({}) == std::vector<int>{}));
+    assert((minsort({5, 1, 5, 1}) == std::vector<int>{1, 1, 5, 5}));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 200-for-4
+tier: 200
+cat: Schleifen
+title: Rausschmeißer
+orig: Rausschmeißer
+skript: 5.4 | 12.6.4 | 14.6 | 5.4.4
+terms: Funktionstemplate|function template; Standardargument|default argument; generische Programmierung|generic programming; Kopie|copy
+--- desc
+1. Schreibe `std::vector<int> remove_element(const std::vector<int>& liste, int element)`, die eine **Kopie** ohne alle Vorkommen von `element` zurückgibt.
+   `remove_element({2, 4, 4, 6, 7}, 4)` → `{2, 6, 7}`
+2. Ergänze ein **Standardargument** `bool remove_only_first = false`. Bei `true` wird nur das erste Vorkommen ausgelassen:
+   `remove_element({2, 4, 4, 6, 7}, 4, true)` → `{2, 4, 6, 7}`
+3. **Bonus:** In Python funktionierte die Funktion auch mit Strings – sogar gemischt. In C++ machst du sie mit einem **Funktionstemplate** (Skript 12.6.4, 14.6) für beliebige Elementtypen nutzbar:
+   `remove_element(std::vector<std::string>{"2", "Cyber", "Cyber", "42"}, std::string("Cyber"))`.
+   Gemischte Typen in einem Array gehen in C++ nur mit `std::variant` – warum ist das meistens gar nicht nötig?
+
+**Vergleich:** C++20 hat `std::erase(v, x)` – das verändert aber das Original.
+--- hint Template
+```cpp
+template <typename T>
+std::vector<T> remove_element(const std::vector<T>& liste, const T& element, bool remove_only_first = false)
+```
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <string>
+#include <vector>
+
+std::vector<int> remove_element(const std::vector<int>& liste, int element) {
+    // TODO
+    return liste;
+}
+
+int main() {
+    assert((remove_element({2, 4, 4, 6, 7}, 4) == std::vector<int>{2, 6, 7}));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert((remove_element(std::vector<int>{2, 4, 4, 6, 7}, 4) == std::vector<int>{2, 6, 7}));
+assert((remove_element(std::vector<int>{2, 4, 4, 6, 7}, 4, true) == std::vector<int>{2, 4, 6, 7}));
+std::vector<std::string> s = {"2", "Cyber", "Cyber", "42"};
+assert((remove_element(s, std::string("Cyber")) == std::vector<std::string>{"2", "42"}));
+```
+--- solution
+#include <cassert>
+#include <iostream>
+#include <string>
+#include <vector>
+
+template <typename T>
+std::vector<T> remove_element(const std::vector<T>& liste, const T& element, bool remove_only_first = false) {
+    std::vector<T> ergebnis;
+    bool schon_entfernt = false;
+    for(const auto& x : liste) {
+        if(x == element && !(remove_only_first && schon_entfernt)) {
+            schon_entfernt = true;
+            continue;
+        }
+        ergebnis.push_back(x);
+    }
+    return ergebnis;
+}
+
+int main() {
+    assert((remove_element(std::vector<int>{2, 4, 4, 6, 7}, 4) == std::vector<int>{2, 6, 7}));
+    assert((remove_element(std::vector<int>{2, 4, 4, 6, 7}, 4, true) == std::vector<int>{2, 4, 6, 7}));
+    std::vector<std::string> s = {"2", "Cyber", "Cyber", "42"};
+    assert((remove_element(s, std::string("Cyber")) == std::vector<std::string>{"2", "42"}));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 200-for-5
+tier: 200
+cat: Schleifen
+title: Seifenblasensortierer
+orig: Seifenblasensortierer
+skript: 3.1 | 3.2.2 | 5.4.2 | 2.3
+terms: Bubblesort|bubble sort; in place|in-place; vertauschen|swap; Durchlauf|pass; Referenzparameter|reference parameter
+--- desc
+Implementiere **Bubblesort** *in place*: `void bubblesort(std::vector<int>& folge)`.
+
+- Durchlaufe das Array von links nach rechts.
+- Vergleiche jedes Element mit seinem rechten Nachbarn. Ist das linke **größer**, tausche beide.
+- Wiederhole, bis in einem Durchlauf kein Tausch mehr nötig war.
+
+**Fragen:**
+- Warum ist der Parameter hier eine **nicht-konstante Referenz** (Skript 5.4.2)?
+- Nach dem ersten Durchlauf steht etwas Bestimmtes ganz rechts – was? Wie kannst du das ausnutzen?
+- Vergleiche mit Minsort in place aus dem Skript (3.2.2).
+--- hint Teilaufgaben
+Zerlege das Problem: Schreibe erst den Tausch zweier Elemente (`std::swap(folge[i], folge[i + 1])`), dann einen Durchlauf, dann die Wiederholung.
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <vector>
+
+void bubblesort(std::vector<int>& folge) {
+    // TODO
+}
+
+int main() {
+    std::vector<int> v = {5, 1, 4, 2, 8};
+    bubblesort(v);
+    assert((v == std::vector<int>{1, 2, 4, 5, 8}));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+std::vector<int> v = {5, 1, 4, 2, 8};
+bubblesort(v);
+assert((v == std::vector<int>{1, 2, 4, 5, 8}));
+```
+--- solution
+#include <algorithm>
+#include <cassert>
+#include <iostream>
+#include <vector>
+
+// Referenz: Wir sortieren die Folge des Aufrufers direkt (in place).
+void bubblesort(std::vector<int>& folge) {
+    if(folge.size() < 2) {
+        return;
+    }
+    std::size_t grenze = folge.size() - 1;  // rechts von grenze ist schon sortiert
+    bool getauscht = true;
+    while(getauscht) {
+        getauscht = false;
+        for(std::size_t i = 0; i < grenze; i++) {
+            if(folge[i] > folge[i + 1]) {
+                std::swap(folge[i], folge[i + 1]);
+                getauscht = true;
+            }
+        }
+        // Nach jedem Durchlauf ist das groesste verbleibende Element ganz rechts.
+        if(grenze > 0) {
+            grenze--;
+        }
+    }
+}
+
+int main() {
+    std::vector<int> v = {5, 1, 4, 2, 8};
+    bubblesort(v);
+    assert((v == std::vector<int>{1, 2, 4, 5, 8}));
+    std::vector<int> leer;
+    bubblesort(leer);
+    std::vector<int> gross = {9, 8, 7, 6, 5, 4, 3, 2, 1, 0};
+    bubblesort(gross);
+    assert(std::is_sorted(gross.begin(), gross.end()));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 200-for-6
+tier: 200
+cat: Schleifen
+title: Split
+orig: Split
+skript: 5.4 | 14.1.13 | 5.2.3
+terms: Paar|pair (std::pair); strukturierte Bindung|structured binding; Randfall|edge case; frühes Zurückkehren|early return
+--- desc
+1. Schreibe `std::pair<std::vector<int>, std::vector<int>> split_list(const std::vector<int>& liste, int n)`, die die Liste in zwei neue Listen teilt: die ersten `n` Elemente und den Rest.
+   `split_list({1, 2, 3, 4, 5, 6}, 3)` → `({1, 2, 3}, {4, 5, 6})`
+2. **Randfälle:**
+   - `n < 0` → erste Liste leer.
+   - `n > liste.size()` → zweite Liste leer.
+
+C++-Funktionen geben genau einen Wert zurück – mehrere Werte bündelt man in `std::pair`, `std::tuple` oder einer eigenen `struct` (Skript 5.4, 14.1.13). Beim Aufrufer entpackt eine **strukturierte Bindung** sie wieder:
+```cpp
+auto [vorne, hinten] = split_list(liste, 3);
+```
+--- hint Vorzeitig zurückkehren
+Eine Funktion darf mehrere `return`-Anweisungen haben – behandle die Randfälle zuerst.
+--- hint Teilbereich kopieren
+`std::vector<int>(liste.begin(), liste.begin() + n)` kopiert die ersten `n` Elemente.
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <utility>
+#include <vector>
+
+std::pair<std::vector<int>, std::vector<int>> split_list(const std::vector<int>& liste, int n) {
+    // TODO
+    return {};
+}
+
+int main() {
+    auto [vorne, hinten] = split_list({1, 2, 3, 4, 5, 6}, 3);
+    assert((vorne == std::vector<int>{1, 2, 3}));
+    assert((hinten == std::vector<int>{4, 5, 6}));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+auto [a, b] = split_list({1, 2, 3, 4, 5, 6}, 3);   // {1,2,3}, {4,5,6}
+auto [c, d] = split_list({1, 2, 3}, -1);            // {}, {1,2,3}
+auto [e, f] = split_list({1, 2, 3}, 10);            // {1,2,3}, {}
+```
+--- solution
+#include <cassert>
+#include <iostream>
+#include <utility>
+#include <vector>
+
+std::pair<std::vector<int>, std::vector<int>> split_list(const std::vector<int>& liste, int n) {
+    if(n <= 0) {
+        return {{}, liste};
+    }
+    if(static_cast<std::size_t>(n) >= liste.size()) {
+        return {liste, {}};
+    }
+    std::vector<int> vorne(liste.begin(), liste.begin() + n);
+    std::vector<int> hinten(liste.begin() + n, liste.end());
+    return {vorne, hinten};
+}
+
+int main() {
+    auto [a, b] = split_list({1, 2, 3, 4, 5, 6}, 3);
+    assert((a == std::vector<int>{1, 2, 3}) && (b == std::vector<int>{4, 5, 6}));
+    auto [c, d] = split_list({1, 2, 3}, -1);
+    assert(c.empty() && (d == std::vector<int>{1, 2, 3}));
+    auto [e, f] = split_list({1, 2, 3}, 10);
+    assert((e == std::vector<int>{1, 2, 3}) && f.empty());
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 200-for-7
+tier: 200
+cat: Schleifen
+title: Willkommen in der Matrix
+orig: Willkommen in der Matrix
+skript: 14.1.6 | 14.1.7 | 5.3.3 | 5.3.5 | 2.1
+terms: Matrixmultiplikation|matrix multiplication; Operatorüberladung|operator overloading; Dimension|dimension; Zeilen-/Spaltenanzahl|rows/columns
+--- desc
+Implementiere die **Matrixmultiplikation**. Eine Matrix ist ein `std::vector<std::vector<double>>`.
+
+1. `Matrix mal(const Matrix& a, const Matrix& b)` mit `using Matrix = std::vector<std::vector<double>>;`. Passen die Dimensionen nicht (Spalten von `a` ≠ Zeilen von `b`), wirf eine `std::invalid_argument`.
+2. **Bonus:** Schreibe eine Klasse `Matrix` und überlade `operator*` (Python: `__matmul__` mit `@`). Überlade außerdem `operator<<` zur Ausgabe.
+3. **Nachdenkfrage:** Wie viele Multiplikationen braucht das Produkt zweier n×n-Matrizen?
+--- hint Formel
+`c[i][j] = Summe über k von a[i][k] * b[k][j]` – also drei verschachtelte Schleifen.
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+using Matrix = std::vector<std::vector<double>>;
+
+Matrix mal(const Matrix& a, const Matrix& b) {
+    // TODO
+    return {};
+}
+
+int main() {
+    Matrix a = {{1, 2, 3}, {4, 5, 6}};
+    Matrix b = {{7, 8}, {9, 10}, {11, 12}};
+    assert((mal(a, b) == Matrix{{58, 64}, {139, 154}}));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+Matrix a = {{1, 2, 3}, {4, 5, 6}};
+Matrix b = {{7, 8}, {9, 10}, {11, 12}};
+assert((mal(a, b) == Matrix{{58, 64}, {139, 154}}));
+// mal(a, a) wirft std::invalid_argument
+```
+--- solution
+#include <cassert>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+using Matrix = std::vector<std::vector<double>>;
+
+// Fuer n x n: n^3 Multiplikationen -> Theta(n^3)
+Matrix mal(const Matrix& a, const Matrix& b) {
+    if(a.empty() || b.empty() || a[0].size() != b.size()) {
+        throw std::invalid_argument("Dimensionen passen nicht");
+    }
+    std::size_t n = a.size(), m = b.size(), p = b[0].size();
+    Matrix c(n, std::vector<double>(p, 0.0));
+    for(std::size_t i = 0; i < n; i++) {
+        for(std::size_t j = 0; j < p; j++) {
+            for(std::size_t k = 0; k < m; k++) {
+                c[i][j] += a[i][k] * b[k][j];
+            }
+        }
+    }
+    return c;
+}
+
+class MatrixKlasse {
+public:
+    explicit MatrixKlasse(Matrix daten) : daten_(daten) {}
+    MatrixKlasse operator*(const MatrixKlasse& rechts) const { return MatrixKlasse(mal(daten_, rechts.daten_)); }
+    friend std::ostream& operator<<(std::ostream& out, const MatrixKlasse& m) {
+        for(const auto& zeile : m.daten_) {
+            for(const auto& x : zeile) {
+                out << x << '\t';
+            }
+            out << '\n';
+        }
+        return out;
+    }
+private:
+    Matrix daten_;
+};
+
+int main() {
+    Matrix a = {{1, 2, 3}, {4, 5, 6}};
+    Matrix b = {{7, 8}, {9, 10}, {11, 12}};
+    assert((mal(a, b) == Matrix{{58, 64}, {139, 154}}));
+    try {
+        mal(a, a);
+        assert(false);
+    } catch(const std::invalid_argument&) {
+    }
+    std::cout << MatrixKlasse(a) * MatrixKlasse(b);
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 200-for-8
+tier: 200
+cat: Schleifen
+title: Spawn more overlords!
+orig: Spawn more overlords!
+skript: 10.3.3 | 11.2.1 | 11.2.6 | 2.1 | 10.3.7
+terms: Stapel|stack; push/pop|push/pop; Kapazität|capacity; Zeitmessung|time measurement (std::chrono); Laufzeitvergleich|benchmark
+--- desc
+Du bist Praktikant:in bei der Schneesturm GmbH. Im Spiel *CraftStar* belegt jede Einheit Versorgungsplätze; maximal sind **200** belegt.
+
+| Einheit | Platz | | Einheit | Platz |
+|---|---|---|---|---|
+| Drone | 1 | | Mutalisk | 2 |
+| Zergling* | 1 | | Corruptor | 2 |
+| Baneling | 1 | | Infestor | 2 |
+| Queen | 2 | | Broodlord | 2 |
+| Roach | 2 | | Swarmhost | 3 |
+| Hydralisk | 2 | | Viper | 3 |
+| | | | Ultralisk | 6 |
+
+\*Zerglinge spawnen immer zu zweit.
+
+**Aufgabe 1:** Speichere die Einheiten in einem `std::vector<std::string>`. Schreibe `push(einheit)` (hinten anfügen, wenn genug Platz) und `pop()` (letzte Einheit entfernen). Nach jeder Operation wird der belegte Platz ausgegeben. Kapsle das in einer Klasse `Armee`.
+
+**Bonus:** Start mit 14 Platz, davon 12 durch Drones belegt. Ein Overlord erhöht den verfügbaren Platz um 8 (Maximum bleibt 200).
+
+**Aufgabe 2:** Speichere gleichnamige Einheiten gruppiert, z. B. als `std::map<std::string, std::vector<std::string>>` oder nur als Anzahl `std::map<std::string, int>`. Schreibe Funktionen, mit denen man die Anzahl prüfen kann.
+
+**Aufgabe 3:** Vergleiche die Laufzeit von `push`/`pop` beider Varianten mit `std::chrono::steady_clock` (z. B. 100 000 Operationen).
+--- hint Zeitmessung in C++
+```cpp
+#include <chrono>
+auto start = std::chrono::steady_clock::now();
+// ... messen ...
+auto dauer = std::chrono::steady_clock::now() - start;
+std::cout << std::chrono::duration_cast<std::chrono::microseconds>(dauer).count() << " µs\n";
+```
+--- hint Platztabelle
+Eine `const std::map<std::string, int> platzbedarf = {{"Drone", 1}, ...};` ist dein Nachschlagewerk.
+--- scaffold
+#include <chrono>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+const std::map<std::string, int> platzbedarf = {
+    {"Drone", 1}, {"Zergling", 1}, {"Baneling", 1}, {"Queen", 2}, {"Roach", 2},
+    {"Hydralisk", 2}, {"Mutalisk", 2}, {"Corruptor", 2}, {"Infestor", 2},
+    {"Broodlord", 2}, {"Swarmhost", 3}, {"Viper", 3}, {"Ultralisk", 6}
+};
+
+class Armee {
+    // TODO
+};
+
+int main() {
+    // TODO
+}
+--- tests
+Nach `push("Zergling")` sind 2 Zerglinge (2 Platz) belegt; `push("Ultralisk")` bei 196 belegtem Platz wird abgelehnt.
+--- solution
+#include <cassert>
+#include <chrono>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+const std::map<std::string, int> platzbedarf = {
+    {"Drone", 1}, {"Zergling", 1}, {"Baneling", 1}, {"Queen", 2}, {"Roach", 2},
+    {"Hydralisk", 2}, {"Mutalisk", 2}, {"Corruptor", 2}, {"Infestor", 2},
+    {"Broodlord", 2}, {"Swarmhost", 3}, {"Viper", 3}, {"Ultralisk", 6}
+};
+
+class Armee {
+public:
+    Armee() {
+        for(int i = 0; i < 12; i++) {
+            einheiten_.push_back("Drone");
+        }
+        belegt_ = 12;
+    }
+
+    bool push(const std::string& einheit, bool ausgabe = true) {
+        int anzahl = (einheit == "Zergling") ? 2 : 1;
+        int bedarf = platzbedarf.at(einheit) * anzahl;
+        if(belegt_ + bedarf > verfuegbar()) {
+            if(ausgabe) {
+                std::cout << "Nicht genug Versorgung fuer " << einheit << "!" << std::endl;
+            }
+            return false;
+        }
+        for(int i = 0; i < anzahl; i++) {
+            einheiten_.push_back(einheit);
+        }
+        belegt_ += bedarf;
+        if(ausgabe) {
+            std::cout << "+" << einheit << " -> " << belegt_ << "/" << verfuegbar() << std::endl;
+        }
+        return true;
+    }
+
+    void pop(bool ausgabe = true) {
+        if(einheiten_.empty()) {
+            return;
+        }
+        belegt_ -= platzbedarf.at(einheiten_.back());
+        einheiten_.pop_back();
+        if(ausgabe) {
+            std::cout << "-1 Einheit -> " << belegt_ << "/" << verfuegbar() << std::endl;
+        }
+    }
+
+    void overlord() { overlords_++; }
+
+    int verfuegbar() const { return std::min(200, 14 + 8 * overlords_); }
+    int belegt() const { return belegt_; }
+
+private:
+    std::vector<std::string> einheiten_;
+    int belegt_ = 0;
+    int overlords_ = 0;
+};
+
+class GruppierteArmee {
+public:
+    void push(const std::string& einheit) { anzahl_[einheit]++; }
+    void pop(const std::string& einheit) {
+        if(anzahl_[einheit] > 0) {
+            anzahl_[einheit]--;
+        }
+    }
+    int anzahl(const std::string& einheit) const {
+        auto it = anzahl_.find(einheit);
+        return it == anzahl_.end() ? 0 : it->second;
+    }
+private:
+    std::map<std::string, int> anzahl_;
+};
+
+int main() {
+    Armee armee;
+    armee.push("Queen");      // 14/14
+    armee.push("Zergling");   // zu wenig Platz
+    armee.overlord();
+    armee.push("Zergling");   // 16/22
+    armee.pop();              // 15/22
+    assert(armee.belegt() == 15);
+
+    for(int i = 0; i < 30; i++) {
+        armee.overlord();
+    }
+    while(armee.push("Drone", false)) {
+    }
+    assert(armee.belegt() == 200);
+    assert(!armee.push("Ultralisk"));
+
+    GruppierteArmee gruppiert;
+    gruppiert.push("Roach");
+    gruppiert.push("Roach");
+    assert(gruppiert.anzahl("Roach") == 2);
+
+    // Aufgabe 3: Laufzeitvergleich
+    const int n = 100000;
+    auto t0 = std::chrono::steady_clock::now();
+    std::vector<std::string> stapel;
+    for(int i = 0; i < n; i++) { stapel.push_back("Drone"); }
+    for(int i = 0; i < n; i++) { stapel.pop_back(); }
+    auto t1 = std::chrono::steady_clock::now();
+    GruppierteArmee g;
+    for(int i = 0; i < n; i++) { g.push("Drone"); }
+    for(int i = 0; i < n; i++) { g.pop("Drone"); }
+    auto t2 = std::chrono::steady_clock::now();
+    using us = std::chrono::microseconds;
+    std::cout << "vector: " << std::chrono::duration_cast<us>(t1 - t0).count() << " us, map: "
+              << std::chrono::duration_cast<us>(t2 - t1).count() << " us" << std::endl;
+}
+
+=== TASK 200-cmp-1
+tier: 200
+cat: Comprehensions → Algorithmen
+title: Cyber-Algorithm-Collection
+orig: Cyber-Comprehension-Collection
+skript: 10.2.2 | 14.5.1 | 5.3.4 | 10.3.7
+terms: Bereich|range; Sicht|view; Lambda-Funktion|lambda; transformieren|transform; filtern|filter; Hexadezimal|hexadecimal
+--- desc
+Python hat **Comprehensions** wie `[x**2 for x in range(18)]`. In C++ erreichst du dasselbe mit Schleifen, Algorithmen aus `<algorithm>` oder **Ranges/Views** aus `<ranges>` (C++20). Löse jede Aufgabe zuerst mit einer normalen Schleife und dann – wo möglich – mit `std::views`.
+
+1. Array mit allen Zahlen 0 bis einschließlich 17.
+2. Array mit den Quadratzahlen von 0 bis 17.
+3. Array mit allen durch 3 teilbaren Zahlen von 1 bis 33.
+4. Aus `{"cool", "toll", "nice", "klasse"}` ein Array mit Präfix `"cyber-"`.
+5. Map, die 21 bis 32 auf ihre Kubikzahl abbildet.
+6. 5×5-Matrix aus Nullen (ein einziger Konstruktoraufruf!).
+7. Map, die 7 bis 21 auf ihre **Hexadezimaldarstellung** abbildet (`std::format("{:#x}", n)` → `"0x7"`).
+
+**Bonus:** 4×4-Matrix mit 1–16 zeilenweise.
+--- hint Views in C++20
+```cpp
+#include <ranges>
+for(int x : std::views::iota(0, 18)
+          | std::views::filter([](int x) { return x % 3 == 0; })
+          | std::views::transform([](int x) { return x * x; })) {
+    ...
+}
+```
+Eine **View** ist „faul“ (*lazy*): Sie berechnet erst beim Durchlaufen. In einen `std::vector` bekommst du sie mit einer Schleife + `push_back` (oder in C++23 mit `std::ranges::to<std::vector>()`).
+--- hint Matrix aus Nullen
+`std::vector<std::vector<int>> m(5, std::vector<int>(5, 0));`
+--- scaffold
+#include <format>
+#include <iostream>
+#include <map>
+#include <ranges>
+#include <string>
+#include <vector>
+
+int main() {
+    // TODO 1-7
+}
+--- tests
+```
+2) 0 1 4 9 16 ... 289
+3) 3 6 9 ... 33 (11 Zahlen)
+7) 7 -> 0x7, ..., 21 -> 0x15
+```
+--- solution
+#include <cassert>
+#include <format>
+#include <iostream>
+#include <map>
+#include <ranges>
+#include <string>
+#include <vector>
+
+template <typename R>
+auto als_vector(R&& bereich) {
+    std::vector<std::ranges::range_value_t<R>> ergebnis;
+    for(auto&& x : bereich) {
+        ergebnis.push_back(x);
+    }
+    return ergebnis;
+}
+
+int main() {
+    // 1
+    auto eins = als_vector(std::views::iota(0, 18));
+    // 2
+    auto zwei = als_vector(std::views::iota(0, 18) | std::views::transform([](int x) { return x * x; }));
+    // 3
+    auto drei = als_vector(std::views::iota(1, 34) | std::views::filter([](int x) { return x % 3 == 0; }));
+    // 4
+    std::vector<std::string> woerter = {"cool", "toll", "nice", "klasse"};
+    auto vier = als_vector(woerter | std::views::transform([](const std::string& w) { return "cyber-" + w; }));
+    // 5
+    std::map<int, int> fuenf;
+    for(int x : std::views::iota(21, 33)) {
+        fuenf[x] = x * x * x;
+    }
+    // 6
+    std::vector<std::vector<int>> sechs(5, std::vector<int>(5, 0));
+    // 7
+    std::map<int, std::string> sieben;
+    for(int x : std::views::iota(7, 22)) {
+        sieben[x] = std::format("{:#x}", x);
+    }
+    // Bonus
+    std::vector<std::vector<int>> bonus(4, std::vector<int>(4));
+    for(int z = 0; z < 4; z++) {
+        for(int s = 0; s < 4; s++) {
+            bonus[z][s] = z * 4 + s + 1;
+        }
+    }
+
+    assert(eins.size() == 18 && zwei.back() == 289 && drei.size() == 11);
+    assert(vier[0] == "cyber-cool" && fuenf.at(32) == 32768 && sechs[4][4] == 0);
+    assert(sieben.at(21) == "0x15" && bonus[3][3] == 16);
+    for(const auto& w : vier) { std::cout << w << ' '; }
+    std::cout << std::endl;
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 200-fun-1
+tier: 200
+cat: Funktionen
+title: Money, Money, Money
+orig: Money, Money, Money
+skript: 5.4 | 5.4.4 | 5.2.1 | 5.6
+terms: Greedy-Algorithmus|greedy algorithm; Stückelung|denomination; Rundungsfehler|rounding error; Überladung|overloading; Festkommadarstellung|fixed-point representation
+--- desc
+1. Schreibe `std::vector<std::string> berechne_geld(int euro)`, die für einen ganzen Eurobetrag die nötigen Scheine/Münzen liefert (größte zuerst).
+   `berechne_geld(42)` → `{"20 Euro", "20 Euro", "2 Euro"}`
+2. Schreibe `std::vector<std::string> geld_kompakt(const std::vector<std::string>& geld)`, die gleiche Einträge zusammenfasst:
+   `{"2 mal 20 Euro", "1 mal 2 Euro"}` (Reihenfolge wie in der Eingabe!)
+3. **Knifflig:** Überlade `berechne_geld(double betrag)` für Beträge mit Cent:
+   `berechne_geld(42.99)` → `{"20 Euro", "20 Euro", "2 Euro", "50 Cent", "20 Cent", "20 Cent", "5 Cent", "2 Cent", "2 Cent"}`
+
+**Wichtig:** `0.1 + 0.2 == 0.3` ist auch in C++ `false`! Rechne deshalb intern in **Cent als Ganzzahl**: `std::lround(betrag * 100)`.
+--- hint Stückelung
+`const std::vector<int> werte_cent = {50000, 20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5, 2, 1};`
+--- hint Überladen statt isinstance
+Python prüft mit `isinstance`, ob ein float übergeben wurde. In C++ wählt der Compiler anhand des Parametertyps die passende **Überladung** (Skript 5.4.4) – zur Kompilierzeit.
+--- scaffold
+#include <cassert>
+#include <cmath>
+#include <iostream>
+#include <string>
+#include <vector>
+
+std::vector<std::string> berechne_geld(int euro) {
+    // TODO
+    return {};
+}
+
+int main() {
+    assert((berechne_geld(42) == std::vector<std::string>{"20 Euro", "20 Euro", "2 Euro"}));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert((berechne_geld(42) == std::vector<std::string>{"20 Euro", "20 Euro", "2 Euro"}));
+assert((geld_kompakt(berechne_geld(42)) == std::vector<std::string>{"2 mal 20 Euro", "1 mal 2 Euro"}));
+assert(berechne_geld(42.99).size() == 9);
+```
+--- solution
+#include <cassert>
+#include <cmath>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+const std::vector<int> werte_cent = {50000, 20000, 10000, 5000, 2000, 1000, 500, 200, 100,
+                                     50, 20, 10, 5, 2, 1};
+
+std::string bezeichnung(int cent) {
+    if(cent >= 100) {
+        return std::to_string(cent / 100) + " Euro";
+    }
+    return std::to_string(cent) + " Cent";
+}
+
+std::vector<std::string> berechne_cent(long rest) {
+    std::vector<std::string> ergebnis;
+    for(const auto& wert : werte_cent) {
+        while(rest >= wert) {
+            ergebnis.push_back(bezeichnung(wert));
+            rest -= wert;
+        }
+    }
+    return ergebnis;
+}
+
+std::vector<std::string> berechne_geld(int euro) {
+    return berechne_cent(static_cast<long>(euro) * 100);
+}
+
+std::vector<std::string> berechne_geld(double betrag) {
+    return berechne_cent(std::lround(betrag * 100));
+}
+
+std::vector<std::string> geld_kompakt(const std::vector<std::string>& geld) {
+    std::vector<std::string> reihenfolge;
+    std::map<std::string, int> anzahl;
+    for(const auto& g : geld) {
+        if(anzahl[g] == 0) {
+            reihenfolge.push_back(g);
+        }
+        anzahl[g]++;
+    }
+    std::vector<std::string> ergebnis;
+    for(const auto& g : reihenfolge) {
+        ergebnis.push_back(std::to_string(anzahl[g]) + " mal " + g);
+    }
+    return ergebnis;
+}
+
+int main() {
+    assert((berechne_geld(42) == std::vector<std::string>{"20 Euro", "20 Euro", "2 Euro"}));
+    assert((geld_kompakt(berechne_geld(42)) == std::vector<std::string>{"2 mal 20 Euro", "1 mal 2 Euro"}));
+    auto mit_cent = berechne_geld(42.99);
+    assert(mit_cent.size() == 9 && mit_cent.back() == "2 Cent");
+    for(const auto& s : geld_kompakt(mit_cent)) {
+        std::cout << s << std::endl;
+    }
+    std::cout << std::boolalpha << "0.1 + 0.2 == 0.3? " << (0.1 + 0.2 == 0.3) << std::endl;
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 200-fun-2
+tier: 200
+cat: Funktionen
+title: Pascalsches Dreieck
+orig: Pascalsches Dreieck
+skript: 5.4 | 1.2.1 | 5.3.3
+terms: Pascalsches Dreieck|Pascal's triangle; Binomialkoeffizient|binomial coefficient; Rekursion|recursion; Iteration|iteration
+stdin: 6
+--- desc
+1. Schreibe `std::vector<long long> naechste_zeile(const std::vector<long long>& zeile)`, die zur gegebenen Zeile des **Pascalschen Dreiecks** die nächste berechnet. Jede Zeile beginnt und endet mit 1; jede innere Zahl ist die Summe der beiden darüber.
+2. Schreibe `void pascal(int n)`, die die ersten `n` Zeilen ausgibt.
+
+```
+[1]
+[1, 1]
+[1, 2, 1]
+[1, 3, 3, 1]
+[1, 4, 6, 4, 1]
+```
+
+**Bonus:** Zentriere die Ausgabe zu einem echten Dreieck. **Bonus 2:** Schreibe `long long binom(int n, int k)` rekursiv über `binom(n-1, k-1) + binom(n-1, k)` (Skript 1.2.1). Warum ist das für große n langsam?
+--- hint Neue Zeile bauen
+Starte mit `{1}`, hänge für jedes benachbarte Paar `zeile[i] + zeile[i + 1]` an, und am Ende noch eine `1`.
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <vector>
+
+std::vector<long long> naechste_zeile(const std::vector<long long>& zeile) {
+    // TODO
+    return {};
+}
+
+void pascal(int n) {
+    // TODO
+}
+
+int main() {
+    assert((naechste_zeile({1, 3, 3, 1}) == std::vector<long long>{1, 4, 6, 4, 1}));
+    pascal(5);
+}
+--- tests
+```cpp
+assert((naechste_zeile({1}) == std::vector<long long>{1, 1}));
+assert((naechste_zeile({1, 3, 3, 1}) == std::vector<long long>{1, 4, 6, 4, 1}));
+```
+--- solution
+#include <cassert>
+#include <iostream>
+#include <string>
+#include <vector>
+
+std::vector<long long> naechste_zeile(const std::vector<long long>& zeile) {
+    std::vector<long long> neu = {1};
+    for(std::size_t i = 0; i + 1 < zeile.size(); i++) {
+        neu.push_back(zeile[i] + zeile[i + 1]);
+    }
+    neu.push_back(1);
+    return neu;
+}
+
+void pascal(int n) {
+    std::vector<long long> zeile = {1};
+    for(int i = 0; i < n; i++) {
+        std::cout << std::string(static_cast<std::size_t>(2 * (n - i - 1)), ' ');
+        for(const auto& x : zeile) {
+            std::string zahl = std::to_string(x);
+            std::cout << zahl << std::string(4 - std::min<std::size_t>(zahl.size(), 3), ' ');
+        }
+        std::cout << std::endl;
+        zeile = naechste_zeile(zeile);
+    }
+}
+
+// Rekursiv: berechnet dieselben Teilprobleme immer wieder -> exponentielle Laufzeit
+long long binom(int n, int k) {
+    if(k == 0 || k == n) {
+        return 1;
+    }
+    return binom(n - 1, k - 1) + binom(n - 1, k);
+}
+
+int main() {
+    assert((naechste_zeile({1}) == std::vector<long long>{1, 1}));
+    assert((naechste_zeile({1, 3, 3, 1}) == std::vector<long long>{1, 4, 6, 4, 1}));
+    assert(binom(4, 2) == 6);
+    int n = 5;
+    std::cin >> n;
+    pascal(n);
+}

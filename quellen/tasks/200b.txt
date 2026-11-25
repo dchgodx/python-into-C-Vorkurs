@@ -1,0 +1,1684 @@
+=== TASK 200-kla-1
+tier: 200
+cat: Klassen
+title: Eine Klasse für sich
+orig: Eine Klasse für sich
+skript: 14.1.4 | 14.1.6.2 | 14.1.12 | 5.3.5
+terms: Datentyp|data type; Kalender|calendar; Zeitpunkt|time point; Schaltjahr|leap year; Klasseninvariante|class invariant
+--- desc
+**Teil 1 – Datentyp `Geburtstag`:** Der Konstruktor nimmt Tag, Monat, Jahr. Ungültige Daten (z. B. 31.02.) werfen eine `std::invalid_argument` – so ist jedes Objekt immer gültig (**Klasseninvariante**, *class invariant*). Überlade `operator<<` für die Ausgabe `15. Januar 2022`.
+
+**Teil 2 – `int tage_bis_geburtstag(heute) const`:** Gibt die Tage bis zum nächsten Geburtstag zurück (0, wenn heute). Übergib das heutige Datum als Parameter – so bleibt die Methode testbar. Eine zweite Überladung ohne Parameter nutzt das Systemdatum.
+
+**Bonus:** Wer am 29. Februar geboren ist, feiert in Nicht-Schaltjahren am 28. Februar.
+
+C++20 bringt dafür einen Kalender mit: `std::chrono::year_month_day` und `std::chrono::sys_days` aus `<chrono>`. Die Differenz zweier `sys_days` ist eine Dauer in Tagen. Du darfst es aber auch komplett selbst rechnen!
+--- hint chrono-Kalender
+```cpp
+using namespace std::chrono;
+year_month_day d{year{2024}, month{2}, day{29}};
+bool gueltig = d.ok();
+auto heute = year_month_day{floor<days>(system_clock::now())};
+int differenz = (sys_days{d} - sys_days{heute}).count();
+```
+--- hint Monatsnamen
+`const std::array<std::string, 12> monate = {"Januar", "Februar", ...};` und `monate[monat - 1]`.
+--- scaffold
+#include <array>
+#include <cassert>
+#include <chrono>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+class Geburtstag {
+public:
+    Geburtstag(int tag, int monat, int jahr) {
+        // TODO: prüfen und speichern
+    }
+    // TODO
+
+private:
+    std::chrono::year_month_day datum_;
+};
+
+int main() {
+    Geburtstag g(15, 1, 2022);
+    std::cout << g << std::endl;
+}
+--- tests
+```cpp
+using namespace std::chrono;
+Geburtstag g(15, 1, 2000);
+assert(g.tage_bis_geburtstag(year{2024}/1/10) == 5);
+assert(g.tage_bis_geburtstag(year{2024}/1/15) == 0);
+assert(g.tage_bis_geburtstag(year{2023}/1/16) == 364);
+Geburtstag schalt(29, 2, 2004);
+assert(schalt.tage_bis_geburtstag(year{2023}/2/27) == 1);   // 28.02.2023
+// Geburtstag(31, 2, 2020) wirft std::invalid_argument
+```
+--- solution
+#include <array>
+#include <cassert>
+#include <chrono>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+class Geburtstag {
+public:
+    Geburtstag(int tag, int monat, int jahr)
+        : datum_(std::chrono::year{jahr}, std::chrono::month{static_cast<unsigned>(monat)},
+                 std::chrono::day{static_cast<unsigned>(tag)}) {
+        if(!datum_.ok()) {
+            throw std::invalid_argument("Ungueltiges Datum");
+        }
+    }
+
+    int tage_bis_geburtstag(std::chrono::year_month_day heute) const {
+        using namespace std::chrono;
+        year_month_day naechster = in_jahr(heute.year());
+        if(sys_days{naechster} < sys_days{heute}) {
+            naechster = in_jahr(heute.year() + years{1});
+        }
+        return (sys_days{naechster} - sys_days{heute}).count();
+    }
+
+    int tage_bis_geburtstag() const {
+        using namespace std::chrono;
+        return tage_bis_geburtstag(year_month_day{floor<days>(system_clock::now())});
+    }
+
+    friend std::ostream& operator<<(std::ostream& out, const Geburtstag& g) {
+        static const std::array<std::string, 12> monate = {
+            "Januar", "Februar", "März", "April", "Mai", "Juni",
+            "Juli", "August", "September", "Oktober", "November", "Dezember"};
+        return out << static_cast<unsigned>(g.datum_.day()) << ". "
+                   << monate[static_cast<unsigned>(g.datum_.month()) - 1] << " "
+                   << static_cast<int>(g.datum_.year());
+    }
+
+private:
+    // Geburtstag im gegebenen Jahr; 29.02. wird in Nicht-Schaltjahren zum 28.02.
+    std::chrono::year_month_day in_jahr(std::chrono::year jahr) const {
+        using namespace std::chrono;
+        year_month_day d{jahr, datum_.month(), datum_.day()};
+        if(!d.ok()) {
+            d = year_month_day{jahr, February, day{28}};
+        }
+        return d;
+    }
+
+    std::chrono::year_month_day datum_;
+};
+
+int main() {
+    using namespace std::chrono;
+    Geburtstag g(15, 1, 2022);
+    std::cout << g << std::endl;
+
+    Geburtstag t(15, 1, 2000);
+    assert(t.tage_bis_geburtstag(year{2024} / 1 / 10) == 5);
+    assert(t.tage_bis_geburtstag(year{2024} / 1 / 15) == 0);
+    assert(t.tage_bis_geburtstag(year{2023} / 1 / 16) == 364);
+    Geburtstag schalt(29, 2, 2004);
+    assert(schalt.tage_bis_geburtstag(year{2023} / 2 / 27) == 1);
+    assert(schalt.tage_bis_geburtstag(year{2024} / 2 / 27) == 2);
+    try {
+        Geburtstag kaputt(31, 2, 2020);
+        assert(false);
+    } catch(const std::invalid_argument&) {
+    }
+    std::cout << "Noch " << g.tage_bis_geburtstag() << " Tage bis zum naechsten 15. Januar." << std::endl;
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 200-kla-2
+tier: 200
+cat: Klassen
+title: Catch the Bug (Klassen-Edition)
+orig: Catch the Python
+skript: 14.1.1 | 14.1.3 | 14.1.11 | 14.1.12 | 14.1.4
+terms: Compilerfehlermeldung|compiler error message; Instanzreferenz|this pointer; Memberfunktion|member function; Initialisierungsliste|initializer list
+--- desc
+Die Klasse `Hefter` soll Blätter verwalten. Der Code ist voller Fehler. Lies die **Compilermeldungen** genau (immer den **ersten** Fehler zuerst beheben!) und korrigiere alles.
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+class Hefter {
+public:
+    // Nimmt eine Liste von Blaettern entgegen
+    Hefter(std::vector<std::string> blaetter) {
+        std::vector<std::string> blaetter_ = blaetter;
+    }
+
+    // Fuegt ein Blatt am Ende hinzu
+    void blatt_hinzufuegen(std::string blatt) const {
+        blaetter_.push_back(blatt);
+    }
+
+    // Entfernt das erste Blatt
+    void blatt_entfernen();
+
+    // Gibt alle Blaetter aus
+    void zeige_alle_blaetter() {
+        for(const auto& blatt : blaetter_) {
+            std::cout << this.blatt << std::endl;
+        }
+    }
+
+private:
+    std::vector<std::string> blaetter_;
+}
+
+void blatt_entfernen() {
+    blaetter_.erase(blaetter_.begin());
+}
+
+int main() {
+    hefter h({"Blatt 1", "Blatt 2"});
+    blatt_entfernen(h);
+    h.blatt_hinzufuegen("Neues Blatt");
+    h.zeige_alle_blaetter;
+}
+```
+
+Ziel: Ein Hefter mit „Blatt 1“ und „Blatt 2“ wird erstellt, das **erste** Blatt entfernt, „Neues Blatt“ hinzugefügt und alles ausgegeben.
+--- hint Fehlerliste (Spoiler!)
+Es sind 9 Fehler: lokale Variable statt Attribut im Konstruktor, `const` an einer verändernden Methode, `this.` statt richtigem Zugriff, fehlendes `;` nach der Klasse, Methode außerhalb ohne `Hefter::`, falscher Klassenname, Aufruf ohne Objekt, fehlende `()`, und `blatt_entfernen` sollte bei leerem Hefter nicht abstürzen.
+--- hint this
+`this` ist in C++ ein **Zeiger** (Skript 14.1.11): `this->blaetter_`. Meist kann man es ganz weglassen.
+--- scaffold
+// Kopiere den fehlerhaften Code aus der Aufgabenstellung und korrigiere ihn.
+--- tests
+Erwartete Ausgabe:
+```
+Blatt 2
+Neues Blatt
+```
+--- solution
+#include <iostream>
+#include <string>
+#include <vector>
+
+class Hefter {
+public:
+    // Nimmt eine Liste von Blaettern entgegen
+    explicit Hefter(std::vector<std::string> blaetter) : blaetter_(blaetter) {}
+
+    // Fuegt ein Blatt am Ende hinzu (nicht const: veraendert das Objekt)
+    void blatt_hinzufuegen(const std::string& blatt) {
+        blaetter_.push_back(blatt);
+    }
+
+    // Entfernt das erste Blatt
+    void blatt_entfernen();
+
+    // Gibt alle Blaetter aus
+    void zeige_alle_blaetter() const {
+        for(const auto& blatt : blaetter_) {
+            std::cout << blatt << std::endl;
+        }
+    }
+
+private:
+    std::vector<std::string> blaetter_;
+};
+
+void Hefter::blatt_entfernen() {
+    if(!blaetter_.empty()) {
+        blaetter_.erase(blaetter_.begin());
+    }
+}
+
+int main() {
+    Hefter h({"Blatt 1", "Blatt 2"});
+    h.blatt_entfernen();
+    h.blatt_hinzufuegen("Neues Blatt");
+    h.zeige_alle_blaetter();
+}
+
+=== TASK 200-kla-3
+tier: 200
+cat: Klassen
+title: Turn Based Dark Souls
+orig: Turn Based Dark Souls
+skript: 14.2 | 12.5.5 | 14.3 | 13.5.3 | 14.1.4
+terms: Vererbung|inheritance; Basisklasse|base class; abgeleitete Klasse|derived class; virtuelle Methode|virtual method; überschreiben|override; Polymorphie|polymorphism
+--- desc
+Erweiterung von **DOOM** – ein Schritt näher an den Traum der Spieleentwicklung.
+
+Basis: die Klasse `Player` aus DOOM. Damit abgeleitete Klassen Methoden **überschreiben** können, müssen diese in `Player` `virtual` sein (Skript 14.2, 12.5.5). Mache außerdem die Attribute `protected`, damit Unterklassen darauf zugreifen dürfen.
+
+**1. Klasse `Skill`** mit `name`, `typ`, `power_scaling` (`double`), `mana_cost` (`int`, darf 0 sein). `typ` ist ein `enum class SkillTyp { ZAUBER, WUNDER, PHYSISCH }`.
+
+**2. Klasse `AdvancedPlayer : public Player`**
+- neue Attribute: `skill_set_` (`std::vector<Skill>`), `max_health_`, `mana_`, `max_mana_`
+- `receive_damage` **überschreiben** (`override`): Leben bleibt immer zwischen 0 und `max_health_`
+- `use_mana(int menge)`: verbraucht Mana; negative Menge füllt auf – Grenzen 0 bis `max_mana_`
+- `level_up` überschreiben: Spieler wählt, ob `max_health`, `power` oder `max_mana` steigt; danach Leben und Mana voll
+- `add_skill(const Skill&)`
+
+**3. Klasse `AdvancedMonster : public AdvancedPlayer`**
+- neues Attribut `art_` (`enum class MonsterArt { GEWOEHNLICH, BOSS }`)
+- `const Skill& calculate_turn() const`: die KI wählt einen Skill aus `skill_set_` (zufällig oder klug) und beachtet die Mana-Kosten
+
+**Bonus – Konsolenspiel:** Klassenwahl zu Beginn (Sorcerer, Knight, Cleric, Deprived – je anderes Start-Skillset), Kampf rundenweise mit Skillauswahl, besiegte Bosse belohnen mit neuen Skills.
+--- hint virtual & override
+```cpp
+class Player {
+public:
+    virtual ~Player() = default;          // wichtig bei Vererbung!
+    virtual void receive_damage(int d);
+protected:
+    int health_ = 3;
+};
+
+class AdvancedPlayer : public Player {
+public:
+    void receive_damage(int d) override;  // override prüft der Compiler
+};
+```
+--- hint Werte begrenzen
+`std::clamp(wert, 0, max)` aus `<algorithm>`.
+--- hint Konstruktor der Basisklasse
+Die Basisklasse wird in der Initialisierungsliste zuerst konstruiert: `AdvancedPlayer(std::string name) : Player(name), max_health_(10) {}` (Skript 14.1.4).
+--- scaffold
+#include <algorithm>
+#include <iostream>
+#include <random>
+#include <string>
+#include <vector>
+
+enum class SkillTyp { ZAUBER, WUNDER, PHYSISCH };
+
+struct Skill {
+    std::string name;
+    SkillTyp typ;
+    double power_scaling;
+    int mana_cost;
+};
+
+class Player {
+public:
+    explicit Player(std::string name) : name_(name) {}
+    virtual ~Player() = default;
+    // TODO: virtual receive_damage, level_up, ...
+
+protected:
+    std::string name_;
+    int level_ = 1;
+    int health_ = 3;
+    int power_ = 1;
+};
+
+// TODO: AdvancedPlayer, AdvancedMonster
+
+int main() {
+}
+--- tests
+```cpp
+AdvancedPlayer p("Ritter", 10, 5);
+p.receive_damage(20);  assert(p.health() == 0);
+p.receive_damage(-50); assert(p.health() == 10);
+p.use_mana(3);         assert(p.mana() == 2);
+p.use_mana(-99);       assert(p.mana() == 5);
+```
+--- solution
+#include <algorithm>
+#include <cassert>
+#include <iostream>
+#include <random>
+#include <string>
+#include <vector>
+
+enum class SkillTyp { ZAUBER, WUNDER, PHYSISCH };
+enum class MonsterArt { GEWOEHNLICH, BOSS };
+enum class Attribut { LEBEN, KRAFT, MANA };
+
+struct Skill {
+    std::string name;
+    SkillTyp typ;
+    double power_scaling;
+    int mana_cost;
+};
+
+class Player {
+public:
+    explicit Player(std::string name) : name_(name) {}
+    virtual ~Player() = default;
+
+    virtual void receive_damage(int damage) { health_ -= damage; }
+    virtual void level_up() { level_++; power_++; }
+
+    bool is_alive() const { return health_ > 0; }
+    int health() const { return health_; }
+    int power() const { return power_; }
+    const std::string& name() const { return name_; }
+
+protected:
+    std::string name_;
+    int level_ = 1;
+    int health_ = 3;
+    int power_ = 1;
+};
+
+class AdvancedPlayer : public Player {
+public:
+    AdvancedPlayer(std::string name, int max_health, int max_mana)
+        : Player(name), max_health_(max_health), mana_(max_mana), max_mana_(max_mana) {
+        health_ = max_health;
+    }
+
+    void receive_damage(int damage) override {
+        health_ = std::clamp(health_ - damage, 0, max_health_);
+    }
+
+    // Gibt false zurueck, wenn nicht genug Mana da ist.
+    bool use_mana(int menge) {
+        if(menge > mana_) {
+            return false;
+        }
+        mana_ = std::clamp(mana_ - menge, 0, max_mana_);
+        return true;
+    }
+
+    void level_up(Attribut wahl) {
+        level_++;
+        switch(wahl) {
+            case Attribut::LEBEN: max_health_ += 5; break;
+            case Attribut::KRAFT: power_ += 1; break;
+            case Attribut::MANA: max_mana_ += 5; break;
+        }
+        health_ = max_health_;
+        mana_ = max_mana_;
+    }
+
+    void level_up() override { level_up(Attribut::LEBEN); }
+
+    void add_skill(const Skill& skill) { skill_set_.push_back(skill); }
+    const std::vector<Skill>& skills() const { return skill_set_; }
+    int mana() const { return mana_; }
+
+    int schaden_mit(const Skill& s) const {
+        return static_cast<int>(power_ * s.power_scaling);
+    }
+
+protected:
+    std::vector<Skill> skill_set_;
+    int max_health_;
+    int mana_;
+    int max_mana_;
+};
+
+class AdvancedMonster : public AdvancedPlayer {
+public:
+    AdvancedMonster(std::string name, int max_health, int max_mana, MonsterArt art)
+        : AdvancedPlayer(name, max_health, max_mana), art_(art) {}
+
+    // Einfache KI: der staerkste Skill, den das Mana noch erlaubt.
+    const Skill& calculate_turn() const {
+        const Skill* bester = &skill_set_.front();
+        for(const auto& s : skill_set_) {
+            if(s.mana_cost <= mana_ && s.power_scaling > bester->power_scaling) {
+                bester = &s;
+            }
+        }
+        if(bester->mana_cost > mana_) {
+            for(const auto& s : skill_set_) {
+                if(s.mana_cost == 0) {
+                    return s;
+                }
+            }
+        }
+        return *bester;
+    }
+
+    MonsterArt art() const { return art_; }
+
+private:
+    MonsterArt art_;
+};
+
+int main() {
+    AdvancedPlayer p("Ritter", 10, 5);
+    p.receive_damage(20);
+    assert(p.health() == 0);
+    p.receive_damage(-50);
+    assert(p.health() == 10);
+    p.use_mana(3);
+    assert(p.mana() == 2);
+    p.use_mana(-99);
+    assert(p.mana() == 5);
+
+    // Polymorphie: Aufruf ueber Basisklassen-Referenz nutzt die ueberschriebene Methode
+    Player& als_basis = p;
+    als_basis.receive_damage(100);
+    assert(p.health() == 0);
+    p.level_up(Attribut::KRAFT);
+
+    // Mini-Kampf
+    p.add_skill({"Schwerthieb", SkillTyp::PHYSISCH, 2.0, 0});
+    p.add_skill({"Feuerball", SkillTyp::ZAUBER, 4.0, 3});
+    AdvancedMonster boss("Asylum-Daemon", 12, 4, MonsterArt::BOSS);
+    boss.add_skill({"Keulenschlag", SkillTyp::PHYSISCH, 1.5, 0});
+    boss.add_skill({"Bodenstampfer", SkillTyp::PHYSISCH, 3.0, 2});
+
+    int runde = 1;
+    while(p.is_alive() && boss.is_alive()) {
+        const Skill& wahl = (p.mana() >= 3) ? p.skills()[1] : p.skills()[0];
+        p.use_mana(wahl.mana_cost);
+        boss.receive_damage(p.schaden_mit(wahl));
+        std::cout << "Runde " << runde << ": " << wahl.name << " -> Boss " << boss.health() << " HP" << std::endl;
+        if(boss.is_alive()) {
+            const Skill& zug = boss.calculate_turn();
+            boss.use_mana(zug.mana_cost);
+            p.receive_damage(boss.schaden_mit(zug));
+            std::cout << "         " << zug.name << " -> Ritter " << p.health() << " HP" << std::endl;
+        }
+        runde++;
+    }
+    std::cout << (p.is_alive() ? "VICTORY ACHIEVED" : "YOU DIED") << std::endl;
+}
+
+=== TASK 200-kla-4
+tier: 200
+cat: Klassen
+title: Ring der Macht
+orig: Ring der Macht
+skript: 10.3.4 | 11.2.2 | 11.2.5 | 12.6.1 | 14.6
+terms: Ringpuffer|ring buffer / circular buffer; Warteschlange|queue; FIFO|first in, first out; generische Klasse|generic class / class template; Modulo-Arithmetik|modular arithmetic
+--- desc
+Sauron hat nur begrenzt Platz für Untergebene und verwaltet sie in einem **Ringpuffer** (*ring buffer*):
+
+- Untergebene werden in Eintrittsreihenfolge gespeichert (eine **Queue**, Skript 10.3.4).
+- Beim Entfernen geht immer der Dienstälteste zuerst.
+- Ist der Puffer voll, verdrängt ein Neuer automatisch den Ältesten.
+
+Implementiere eine **generische Klasse** (Template, Skript 12.6.1) `RingBuffer<T>`:
+
+| Methode | Verhalten |
+|---|---|
+| `RingBuffer(std::size_t capacity)` | Puffer mit fester Kapazität |
+| `void push(const T& e)` | `e` als neuestes Element einfügen; wenn voll, ältestes verdrängen |
+| `std::optional<T> pop()` | ältestes zurückgeben und entfernen; leer → `std::nullopt` |
+| `std::optional<T> peek() const` | ältestes zurückgeben, ohne zu entfernen |
+| `std::size_t size() const` | aktuelle Anzahl |
+| `std::size_t capacity() const` | Kapazität |
+
+Nutze intern einen `std::vector<T>` fester Größe und zwei Indizes – **kein** `erase` am Anfang (das wäre Θ(n))! Alle Operationen sollen O(1) sein.
+--- hint Indizes
+Speichere `kopf_` (Index des ältesten) und `anzahl_`. Das nächste freie Feld ist `(kopf_ + anzahl_) % capacity`. Beim Überlauf rückt `kopf_` um eins weiter.
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <optional>
+#include <vector>
+
+template <typename T>
+class RingBuffer {
+public:
+    explicit RingBuffer(std::size_t capacity) : puffer_(capacity) {}
+
+    void push(const T& e) {
+        // TODO
+    }
+    std::optional<T> pop() {
+        // TODO
+        return std::nullopt;
+    }
+    std::optional<T> peek() const {
+        // TODO
+        return std::nullopt;
+    }
+    std::size_t size() const { return anzahl_; }
+    std::size_t capacity() const { return puffer_.size(); }
+
+private:
+    std::vector<T> puffer_;
+    std::size_t kopf_ = 0;
+    std::size_t anzahl_ = 0;
+};
+
+void test() {
+    RingBuffer<int> rb(3);
+    assert(rb.capacity() == 3 && rb.size() == 0);
+    rb.push(1); rb.push(3); rb.push(4);
+    assert(rb.peek() == 1 && rb.size() == 3);
+    assert(rb.pop() == 1); assert(rb.pop() == 3); assert(rb.pop() == 4);
+    assert(!rb.pop().has_value());
+
+    for(int x : {10, 20, 30, 40, 50}) { rb.push(x); }
+    assert(rb.pop() == 30); assert(rb.pop() == 40); assert(rb.pop() == 50);
+    assert(!rb.pop().has_value());
+}
+
+int main() {
+    test();
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+Siehe Funktion `test()` im Code-Gerüst (Kapazität 3: ohne und mit Überschreiben).
+--- solution
+#include <cassert>
+#include <iostream>
+#include <optional>
+#include <string>
+#include <vector>
+
+template <typename T>
+class RingBuffer {
+public:
+    explicit RingBuffer(std::size_t capacity) : puffer_(capacity) {}
+
+    void push(const T& e) {
+        if(puffer_.empty()) {
+            return;
+        }
+        std::size_t frei = (kopf_ + anzahl_) % puffer_.size();
+        puffer_[frei] = e;
+        if(anzahl_ < puffer_.size()) {
+            anzahl_++;
+        } else {
+            kopf_ = (kopf_ + 1) % puffer_.size();  // aeltestes verdraengt
+        }
+    }
+
+    std::optional<T> pop() {
+        if(anzahl_ == 0) {
+            return std::nullopt;
+        }
+        T aeltestes = puffer_[kopf_];
+        kopf_ = (kopf_ + 1) % puffer_.size();
+        anzahl_--;
+        return aeltestes;
+    }
+
+    std::optional<T> peek() const {
+        if(anzahl_ == 0) {
+            return std::nullopt;
+        }
+        return puffer_[kopf_];
+    }
+
+    std::size_t size() const { return anzahl_; }
+    std::size_t capacity() const { return puffer_.size(); }
+
+private:
+    std::vector<T> puffer_;
+    std::size_t kopf_ = 0;
+    std::size_t anzahl_ = 0;
+};
+
+void test() {
+    RingBuffer<int> rb(3);
+    assert(rb.capacity() == 3 && rb.size() == 0);
+    rb.push(1); rb.push(3); rb.push(4);
+    assert(rb.peek() == 1 && rb.size() == 3);
+    assert(rb.pop() == 1); assert(rb.pop() == 3); assert(rb.pop() == 4);
+    assert(!rb.pop().has_value());
+
+    for(int x : {10, 20, 30, 40, 50}) { rb.push(x); }
+    assert(rb.pop() == 30); assert(rb.pop() == 40); assert(rb.pop() == 50);
+    assert(!rb.pop().has_value());
+
+    RingBuffer<std::string> heer(2);
+    heer.push("Ork 1"); heer.push("Ork 2"); heer.push("Nazgul");
+    assert(heer.peek() == "Ork 2");
+}
+
+int main() {
+    test();
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 200-str-1
+tier: 200
+cat: Strings
+title: Das Geheimnis des Caesars
+orig: Das Geheimnis des Caesars
+skript: 5.2.1 | 5.2.4 | 5.4 | 5.6
+terms: Verschlüsselung|encryption; Klartext|plaintext; Geheimtext|ciphertext; Verschiebung|shift; ASCII|ASCII; zyklisch|cyclic
+--- desc
+1. **Caesar-Verschlüsselung:** `std::string caesar(const std::string& klartext)` bildet Kleinbuchstaben auf Großbuchstaben ab, jeweils um 3 Stellen verschoben (`a` → `D`, zyklisch: `z` → `C`).
+   `caesar("caesar")` → `"FDHVDU"`
+2. Erweitere um einen Parameter `int verschiebung` (Standardwert 3).
+3. **Bonus:** `std::string entschluessle(const std::string& geheim, int verschiebung = 3)` liefert Kleinbuchstaben zurück.
+
+Andere Zeichen (Leerzeichen, Satzzeichen) bleiben unverändert.
+--- hint Rechnen mit Zeichen
+In C++ ist `char` ein Ganzzahltyp – kein `ord()`/`chr()` nötig: `'c' - 'a'` ist `2`, `'A' + 2` ist `'C'`.
+--- hint Zyklisch
+`(c - 'a' + verschiebung) % 26 + 'A'`. Für negative Verschiebungen beim Entschlüsseln: `((x % 26) + 26) % 26` – in C++ kann `%` negativ werden!
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <string>
+
+std::string caesar(const std::string& klartext, int verschiebung = 3) {
+    std::string geheim;
+    // TODO
+    return geheim;
+}
+
+int main() {
+    assert(caesar("caesar") == "FDHVDU");
+    assert(caesar("xyz") == "ABC");
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert(caesar("caesar") == "FDHVDU");
+assert(caesar("xyz") == "ABC");
+assert(caesar("hallo welt!", 1) == "IBMMP XFMU!");
+assert(entschluessle(caesar("geheim", 7), 7) == "geheim");
+```
+--- solution
+#include <cassert>
+#include <iostream>
+#include <string>
+
+int modulo(int a, int n) {
+    return ((a % n) + n) % n;  // in C++ kann a % n negativ sein
+}
+
+std::string caesar(const std::string& klartext, int verschiebung = 3) {
+    std::string geheim;
+    for(const auto& c : klartext) {
+        if(c >= 'a' && c <= 'z') {
+            geheim += static_cast<char>(modulo(c - 'a' + verschiebung, 26) + 'A');
+        } else {
+            geheim += c;
+        }
+    }
+    return geheim;
+}
+
+std::string entschluessle(const std::string& geheim, int verschiebung = 3) {
+    std::string klar;
+    for(const auto& c : geheim) {
+        if(c >= 'A' && c <= 'Z') {
+            klar += static_cast<char>(modulo(c - 'A' - verschiebung, 26) + 'a');
+        } else {
+            klar += c;
+        }
+    }
+    return klar;
+}
+
+int main() {
+    assert(caesar("caesar") == "FDHVDU");
+    assert(caesar("xyz") == "ABC");
+    assert(caesar("hallo welt!", 1) == "IBMMP XFMU!");
+    assert(entschluessle(caesar("geheim", 7), 7) == "geheim");
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 200-str-2
+tier: 200
+cat: Strings
+title: Finger vom Lichtschalter
+orig: Finger vom Lichtschalter
+skript: 10.3.7 | 10.3.9 | 5.4.2 | 5.3.5
+terms: Morsecode|Morse code; Umkehrabbildung|inverse map; Trennzeichen|delimiter; Zeichenstrom|string stream
+--- desc
+**Teil 1:** `std::string morse_verschluesseln(const std::string& wort)` wandelt ein Wort in Morsecode um. Buchstaben werden durch Leerzeichen getrennt.
+`morse_verschluesseln("CYBER")` → `"-.-. -.-- -... . .-."`
+
+**Teil 2:** `std::string morse_entschluesseln(const std::string& code)` macht es rückgängig.
+
+Gegeben:
+```cpp
+const std::map<char, std::string> morse_alphabet = {
+    {'A', ".-"}, {'B', "-..."}, {'C', "-.-."}, {'D', "-.."}, {'E', "."},
+    {'F', "..-."}, {'G', "--."}, {'H', "...."}, {'I', ".."}, {'J', ".---"},
+    {'K', "-.-"}, {'L', ".-.."}, {'M', "--"}, {'N', "-."}, {'O', "---"},
+    {'P', ".--."}, {'Q', "--.-"}, {'R', ".-."}, {'S', "..."}, {'T', "-"},
+    {'U', "..-"}, {'V', "...-"}, {'W', ".--"}, {'X', "-..-"}, {'Y', "-.--"},
+    {'Z', "--.."}, {'1', ".----"}, {'2', "..---"}, {'3', "...--"}, {'4', "....-"},
+    {'5', "....."}, {'6', "-...."}, {'7', "--..."}, {'8', "---.."}, {'9', "----."},
+    {'0', "-----"}, {',', "--..--"}, {'.', ".-.-.-"}, {'?', "..--.."},
+    {'/', "-..-."}, {'-', "-....-"}, {'(', "-.--."}, {')', "-.--.-"}
+};
+```
+
+**Bonus:** Wandle Kleinbuchstaben automatisch in Großbuchstaben um; unbekannte Zeichen werfen `std::invalid_argument`. Wie trennst du **Wörter** (Tipp: ` / `)?
+--- hint Rückwärts nachschlagen
+Baue einmal eine Umkehr-Map `std::map<std::string, char>` – sonst musst du für jeden Code alle Einträge durchsuchen.
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <map>
+#include <sstream>
+#include <string>
+
+const std::map<char, std::string> morse_alphabet = {
+    {'A', ".-"}, {'B', "-..."}, {'C', "-.-."}, {'D', "-.."}, {'E', "."},
+    {'F', "..-."}, {'G', "--."}, {'H', "...."}, {'I', ".."}, {'J', ".---"},
+    {'K', "-.-"}, {'L', ".-.."}, {'M', "--"}, {'N', "-."}, {'O', "---"},
+    {'P', ".--."}, {'Q', "--.-"}, {'R', ".-."}, {'S', "..."}, {'T', "-"},
+    {'U', "..-"}, {'V', "...-"}, {'W', ".--"}, {'X', "-..-"}, {'Y', "-.--"},
+    {'Z', "--.."}, {'1', ".----"}, {'2', "..---"}, {'3', "...--"}, {'4', "....-"},
+    {'5', "....."}, {'6', "-...."}, {'7', "--..."}, {'8', "---.."}, {'9', "----."},
+    {'0', "-----"}, {',', "--..--"}, {'.', ".-.-.-"}, {'?', "..--.."},
+    {'/', "-..-."}, {'-', "-....-"}, {'(', "-.--."}, {')', "-.--.-"}
+};
+
+std::string morse_verschluesseln(const std::string& wort) {
+    // TODO
+    return "";
+}
+
+std::string morse_entschluesseln(const std::string& code) {
+    // TODO
+    return "";
+}
+
+int main() {
+    assert(morse_verschluesseln("CYBER") == "-.-. -.-- -... . .-.");
+    assert(morse_entschluesseln("-.-. -.-- -... . .-.") == "CYBER");
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert(morse_verschluesseln("CYBER") == "-.-. -.-- -... . .-.");
+assert(morse_entschluesseln("-.-. -.-- -... . .-.") == "CYBER");
+assert(morse_verschluesseln("sos") == "... --- ...");
+```
+--- solution
+#include <cassert>
+#include <cctype>
+#include <iostream>
+#include <map>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+
+const std::map<char, std::string> morse_alphabet = {
+    {'A', ".-"}, {'B', "-..."}, {'C', "-.-."}, {'D', "-.."}, {'E', "."},
+    {'F', "..-."}, {'G', "--."}, {'H', "...."}, {'I', ".."}, {'J', ".---"},
+    {'K', "-.-"}, {'L', ".-.."}, {'M', "--"}, {'N', "-."}, {'O', "---"},
+    {'P', ".--."}, {'Q', "--.-"}, {'R', ".-."}, {'S', "..."}, {'T', "-"},
+    {'U', "..-"}, {'V', "...-"}, {'W', ".--"}, {'X', "-..-"}, {'Y', "-.--"},
+    {'Z', "--.."}, {'1', ".----"}, {'2', "..---"}, {'3', "...--"}, {'4', "....-"},
+    {'5', "....."}, {'6', "-...."}, {'7', "--..."}, {'8', "---.."}, {'9', "----."},
+    {'0', "-----"}, {',', "--..--"}, {'.', ".-.-.-"}, {'?', "..--.."},
+    {'/', "-..-."}, {'-', "-....-"}, {'(', "-.--."}, {')', "-.--.-"}
+};
+
+std::map<std::string, char> baue_umkehrung() {
+    std::map<std::string, char> umkehr;
+    for(const auto& [zeichen, code] : morse_alphabet) {
+        umkehr[code] = zeichen;
+    }
+    return umkehr;
+}
+
+std::string morse_verschluesseln(const std::string& wort) {
+    std::string ergebnis;
+    for(const auto& c : wort) {
+        char gross = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+        auto it = morse_alphabet.find(gross);
+        if(it == morse_alphabet.end()) {
+            throw std::invalid_argument(std::string("Kein Morsezeichen fuer: ") + c);
+        }
+        if(!ergebnis.empty()) {
+            ergebnis += ' ';
+        }
+        ergebnis += it->second;
+    }
+    return ergebnis;
+}
+
+std::string morse_entschluesseln(const std::string& code) {
+    static const std::map<std::string, char> umkehr = baue_umkehrung();
+    std::istringstream stream(code);
+    std::string teil;
+    std::string ergebnis;
+    while(stream >> teil) {
+        ergebnis += umkehr.at(teil);
+    }
+    return ergebnis;
+}
+
+int main() {
+    assert(morse_verschluesseln("CYBER") == "-.-. -.-- -... . .-.");
+    assert(morse_entschluesseln("-.-. -.-- -... . .-.") == "CYBER");
+    assert(morse_verschluesseln("sos") == "... --- ...");
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 200-str-3
+tier: 200
+cat: Strings
+title: Sarcastic Text Generator
+orig: Sarcastic Text Generator
+skript: 5.4 | 5.4.2 | 5.2.4
+terms: Zufallsgenerator|random number generator; Wahrscheinlichkeit|probability; Standardargument|default argument; Seed|seed
+--- desc
+Schreibe `std::string sarkasmus(const std::string& text, int faktor = 50, unsigned seed = std::random_device{}())`:
+
+- Jeder Buchstabe wird **zufällig** groß oder klein geschrieben.
+- `faktor` ist die Wahrscheinlichkeit für Großbuchstaben in Prozent: `0` → nur klein, `100` → nur groß.
+
+Die Python-Version musste mit `from random import randint as zufallszahl` beginnen. In C++ legst du dir einen Generator `std::mt19937` und eine Verteilung `std::uniform_int_distribution<int>(1, 100)` an.
+
+**Warum der `seed`-Parameter?** Mit festem Seed liefert der Generator immer dieselbe Folge – dadurch wird die Funktion **testbar**.
+--- hint Entscheidung pro Zeichen
+`if(zahl(gen) <= faktor) { groß } else { klein }` – mit `zahl` aus 1 bis 100 ergibt `faktor = 0` nie und `faktor = 100` immer groß.
+--- scaffold
+#include <cassert>
+#include <cctype>
+#include <iostream>
+#include <random>
+#include <string>
+
+std::string sarkasmus(const std::string& text, int faktor = 50, unsigned seed = std::random_device{}()) {
+    std::mt19937 gen(seed);
+    std::uniform_int_distribution<int> zahl(1, 100);
+    std::string ergebnis;
+    // TODO
+    return ergebnis;
+}
+
+int main() {
+    assert(sarkasmus("Hallo Welt", 0) == "hallo welt");
+    assert(sarkasmus("Hallo Welt", 100) == "HALLO WELT");
+    std::cout << sarkasmus("C++ ist total einfach") << std::endl;
+}
+--- tests
+```cpp
+assert(sarkasmus("Hallo Welt", 0) == "hallo welt");
+assert(sarkasmus("Hallo Welt", 100) == "HALLO WELT");
+assert(sarkasmus("abc", 50, 42) == sarkasmus("abc", 50, 42));  // gleicher Seed
+```
+--- solution
+#include <cassert>
+#include <cctype>
+#include <iostream>
+#include <random>
+#include <string>
+
+std::string sarkasmus(const std::string& text, int faktor = 50, unsigned seed = std::random_device{}()) {
+    std::mt19937 gen(seed);
+    std::uniform_int_distribution<int> zahl(1, 100);
+    std::string ergebnis;
+    for(const auto& c : text) {
+        auto u = static_cast<unsigned char>(c);
+        if(zahl(gen) <= faktor) {
+            ergebnis += static_cast<char>(std::toupper(u));
+        } else {
+            ergebnis += static_cast<char>(std::tolower(u));
+        }
+    }
+    return ergebnis;
+}
+
+int main() {
+    assert(sarkasmus("Hallo Welt", 0) == "hallo welt");
+    assert(sarkasmus("Hallo Welt", 100) == "HALLO WELT");
+    assert(sarkasmus("abc", 50, 42) == sarkasmus("abc", 50, 42));
+    std::cout << sarkasmus("C++ ist total einfach") << std::endl;
+}
+
+=== TASK 200-str-4
+tier: 200
+cat: Strings
+title: Palindrom mordnilaP
+orig: Palindrom mordnilaP
+skript: 5.4.2 | 5.3.3 | 1.2.1
+terms: Palindrom|palindrome; zwei Zeiger|two pointers; Groß-/Kleinschreibung ignorieren|case-insensitive; rekursiv|recursive
+--- desc
+Schreibe `bool ist_palindrom(const std::string& s)`: `true`, wenn `s` vorwärts und rückwärts gelesen gleich ist (z. B. „Anna“, „neben“), Groß-/Kleinschreibung egal.
+
+Vorgabe: **ohne** einen umgedrehten String zu bauen. Laufe mit zwei Indizes von außen zur Mitte.
+
+**Bonus 1:** Ignoriere auch Leerzeichen und Satzzeichen („Trug Tim eine so helle Hose nie mit Gurt?“).
+**Bonus 2:** Löse es rekursiv (Skript 1.2.1).
+--- hint Zwei Zeiger
+```cpp
+std::size_t links = 0, rechts = s.size();
+while(links < rechts) {
+    rechts--;
+    ... vergleiche s[links] und s[rechts] ...
+    links++;
+}
+```
+--- scaffold
+#include <cassert>
+#include <cctype>
+#include <iostream>
+#include <string>
+
+bool ist_palindrom(const std::string& s) {
+    // TODO
+    return false;
+}
+
+int main() {
+    assert(ist_palindrom("Anna"));
+    assert(ist_palindrom("neben"));
+    assert(!ist_palindrom("Python"));
+    assert(ist_palindrom(""));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert(ist_palindrom("Anna"));
+assert(ist_palindrom("neben"));
+assert(!ist_palindrom("Python"));
+assert(ist_palindrom(""));
+assert(ist_satz_palindrom("Trug Tim eine so helle Hose nie mit Gurt?"));
+```
+--- solution
+#include <cassert>
+#include <cctype>
+#include <iostream>
+#include <string>
+
+char klein(char c) {
+    return static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+}
+
+bool ist_palindrom(const std::string& s) {
+    if(s.empty()) {
+        return true;
+    }
+    std::size_t links = 0;
+    std::size_t rechts = s.size() - 1;
+    while(links < rechts) {
+        if(klein(s[links]) != klein(s[rechts])) {
+            return false;
+        }
+        links++;
+        rechts--;
+    }
+    return true;
+}
+
+bool ist_satz_palindrom(const std::string& s) {
+    std::string nur_buchstaben;
+    for(const auto& c : s) {
+        if(std::isalnum(static_cast<unsigned char>(c))) {
+            nur_buchstaben += klein(c);
+        }
+    }
+    return ist_palindrom(nur_buchstaben);
+}
+
+bool ist_palindrom_rekursiv(const std::string& s, std::size_t links, std::size_t rechts) {
+    if(links >= rechts) {
+        return true;
+    }
+    return klein(s[links]) == klein(s[rechts]) && ist_palindrom_rekursiv(s, links + 1, rechts - 1);
+}
+
+int main() {
+    assert(ist_palindrom("Anna"));
+    assert(ist_palindrom("neben"));
+    assert(!ist_palindrom("Python"));
+    assert(ist_palindrom(""));
+    assert(ist_satz_palindrom("Trug Tim eine so helle Hose nie mit Gurt?"));
+    assert(ist_palindrom_rekursiv("Reliefpfeiler", 0, 12));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 200-str-5
+tier: 200
+cat: Strings
+title: Einfach zählen!
+orig: Einfach zählen!
+skript: 5.2.1 | 5.3.3 | 1.2.1 | 5.6
+terms: Binärdarstellung|binary representation; Bit|bit; niederwertigstes Bit|least significant bit; Bitoperationen|bitwise operations
+--- desc
+Python hat `bin(3)` → `'0b11'`. C++ hat (noch) keine solche Funktion für Strings – du baust sie selbst.
+
+1. `std::string binaer(unsigned int n)` gibt die Binärdarstellung **ohne** Präfix zurück: `binaer(20)` → `"10100"`.
+2. `std::string binaer_umgekehrt(unsigned int n)`: `"00101"`.
+3. `int erste_eins(unsigned int n)`: Index der ersten `1` im umgekehrten String: `erste_eins(20)` → `2`.
+
+**Vergleiche danach** mit den C++-Werkzeugen: `std::bitset<8>(20).to_string()`, `std::format("{:b}", 20)` und `std::countr_zero(20u)` aus `<bit>` (C++20). Was zählt `countr_zero` eigentlich?
+
+**Bonus (Türme von Hanoi):** Bei der optimalen Lösung bewegt man im Zug `k` (ab 1) genau die Scheibe `erste_eins(k)` (kleinste Scheibe = 0). Gib so die ersten 15 Züge für 4 Scheiben aus.
+--- hint Binär umwandeln
+Wiederhole: `n % 2` ist das letzte Bit, `n / 2` schiebt nach rechts. Die Bits kommen dabei **von hinten** – praktisch für Teil 2!
+--- hint Bitoperatoren
+`n & 1` ist das letzte Bit, `n >> 1` teilt durch 2.
+--- scaffold
+#include <bit>
+#include <bitset>
+#include <cassert>
+#include <format>
+#include <iostream>
+#include <string>
+
+std::string binaer(unsigned int n) {
+    // TODO
+    return "";
+}
+
+int main() {
+    assert(binaer(20) == "10100");
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert(binaer(20) == "10100");
+assert(binaer(0) == "0");
+assert(binaer_umgekehrt(20) == "00101");
+assert(erste_eins(20) == 2);
+assert(erste_eins(20) == std::countr_zero(20u));
+```
+--- solution
+#include <algorithm>
+#include <bit>
+#include <bitset>
+#include <cassert>
+#include <format>
+#include <iostream>
+#include <string>
+
+std::string binaer_umgekehrt(unsigned int n) {
+    if(n == 0) {
+        return "0";
+    }
+    std::string bits;
+    while(n > 0) {
+        bits += (n & 1) ? '1' : '0';
+        n >>= 1;
+    }
+    return bits;
+}
+
+std::string binaer(unsigned int n) {
+    std::string bits = binaer_umgekehrt(n);
+    std::reverse(bits.begin(), bits.end());
+    return bits;
+}
+
+int erste_eins(unsigned int n) {
+    return static_cast<int>(binaer_umgekehrt(n).find('1'));
+}
+
+int main() {
+    assert(binaer(20) == "10100");
+    assert(binaer(0) == "0");
+    assert(binaer_umgekehrt(20) == "00101");
+    assert(erste_eins(20) == 2);
+    assert(erste_eins(20) == std::countr_zero(20u));  // Anzahl Nullen von rechts
+    assert(std::format("{:b}", 20) == "10100");
+    std::cout << std::bitset<8>(20).to_string() << std::endl;
+
+    // Bonus: Scheibe pro Zug bei 4 Scheiben (2^4 - 1 = 15 Zuege)
+    for(unsigned k = 1; k <= 15; k++) {
+        std::cout << erste_eins(k) << ' ';
+    }
+    std::cout << std::endl;
+}
+
+=== TASK 200-str-6
+tier: 200
+cat: Strings
+title: No life, therefore time for Elden Ring
+orig: No life therefore time for elden ring
+skript: 10.3.7 | 10.3.1 | 5.3.3 | 12.5.2
+terms: Vorlage|template (string template); Platzhalter|placeholder; Kategorie|category; interaktives Menü|interactive menu
+stdin: 0\n1\n0\n1\n0\n0\n0\n
+--- desc
+Baue das (stark vereinfachte) Nachrichtensystem der Souls-Spiele nach. Eine Nachricht besteht aus:
+
+- **Vorlagen** der Form `"**** ahead"` – der Platzhalter `****` wird durch ein Wort ersetzt,
+- **Wörtern** in **Kategorien** (Gegner, Gegenstände, Taktik …),
+- **Verbindungen**, die zwei Sätze verknüpfen (`" therefore "`, `" but "`, …).
+
+Beispiel: „Sorcerer required ahead therefore seek Sorcerer“.
+
+1. **Daten:** Lege eigene Vorlagen, Wörter (gruppiert nach Kategorie) und Verbindungen an. Welche Container passen? (`std::vector<std::string>`, `std::map<std::string, std::vector<std::string>>` …)
+2. **Ersetzen:** `std::string fuelle(const std::string& vorlage, const std::string& wort)` ersetzt `****`.
+3. **Konsolenprogramm:** Der Nutzer baut per Menü (Nummern eingeben) eine Nachricht aus Vorlage → Kategorie → Wort, optional Verbindung + zweiter Satz.
+--- hint Ersetzen
+`std::string::replace(pos, länge, neu)` zusammen mit `find("****")`.
+--- hint Menü
+Schreibe eine Hilfsfunktion `std::size_t waehle(const std::vector<std::string>& optionen)`, die nummeriert ausgibt und eine gültige Zahl einliest.
+--- scaffold
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+std::string fuelle(const std::string& vorlage, const std::string& wort) {
+    // TODO
+    return vorlage;
+}
+
+int main() {
+    // TODO
+}
+--- tests
+```cpp
+assert(fuelle("**** ahead", "Sorcerer") == "Sorcerer ahead");
+assert(fuelle("try ****", "jumping") == "try jumping");
+```
+--- solution
+#include <cassert>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+const std::vector<std::string> vorlagen = {"**** ahead", "try ****", "beware of ****", "seek ****"};
+const std::map<std::string, std::vector<std::string>> woerter = {
+    {"Gegner", {"Sorcerer", "dragon", "mimic"}},
+    {"Taktik", {"jumping", "rolling", "fashion"}},
+    {"Gegenstand", {"Estus", "ladder", "hidden path"}},
+};
+const std::vector<std::string> verbindungen = {" therefore ", " but ", " and then ", ""};
+
+std::string fuelle(const std::string& vorlage, const std::string& wort) {
+    std::string ergebnis = vorlage;
+    std::size_t pos = ergebnis.find("****");
+    if(pos != std::string::npos) {
+        ergebnis.replace(pos, 4, wort);
+    }
+    return ergebnis;
+}
+
+std::size_t waehle(const std::vector<std::string>& optionen) {
+    for(std::size_t i = 0; i < optionen.size(); i++) {
+        std::cout << "  [" << i << "] " << optionen[i] << std::endl;
+    }
+    std::size_t wahl = 0;
+    while(!(std::cin >> wahl) || wahl >= optionen.size()) {
+        if(std::cin.eof()) {
+            return 0;
+        }
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+        std::cout << "Ungueltig, nochmal: ";
+    }
+    return wahl;
+}
+
+std::string baue_satz() {
+    std::string vorlage = vorlagen[waehle(vorlagen)];
+    std::vector<std::string> kategorien;
+    for(const auto& [k, w] : woerter) {
+        kategorien.push_back(k);
+    }
+    const auto& liste = woerter.at(kategorien[waehle(kategorien)]);
+    return fuelle(vorlage, liste[waehle(liste)]);
+}
+
+int main() {
+    assert(fuelle("**** ahead", "Sorcerer") == "Sorcerer ahead");
+    assert(fuelle("try ****", "jumping") == "try jumping");
+
+    std::string nachricht = baue_satz();
+    std::cout << "Verbindung?" << std::endl;
+    std::string verbindung = verbindungen[waehle(verbindungen)];
+    if(!verbindung.empty()) {
+        nachricht += verbindung + baue_satz();
+    }
+    std::cout << "\nDeine Nachricht: \"" << nachricht << "\"" << std::endl;
+}
+
+=== TASK 200-typ-1
+tier: 200
+cat: Typen sichtbar machen
+title: Happy Cyber-Chris noises
+orig: Happy Cyber-Chris noises
+skript: 5.2.1 | 5.2.2 | 5.4 | 14.6
+terms: statische Typisierung|static typing; Typableitung|type deduction (auto); Rückgabetyp|return type; explizit|explicit
+--- desc
+In Python sind Type Hints optional – in C++ hat **jede** Variable einen festen Typ (Skript 5.2.1). Mit `auto` überlässt man es aber dem Compiler, den Typ abzuleiten. Cyber-Chris, dein neuer Chef, will, dass der Typ jeder Variable **sofort sichtbar** ist.
+
+Ersetze in diesem Programm **jedes** `auto` durch den konkreten Typ:
+
+```cpp
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+auto var_1 = 42;
+auto var_2 = 1.5;
+auto var_3 = std::string("das ist ein string!");
+auto var_4 = false;
+auto var_5 = "Achtung, Falle!";
+auto var_6 = 42u;
+auto var_7 = 3.0f;
+
+auto cool_list = std::vector<int>{1, 2, 3};
+auto cool_map = std::map<int, std::string>{{42, "Die Antwort"}};
+auto mega_cool_map = std::map<int, std::vector<int>>{{1, cool_list}};
+
+auto was_gebe_ich_wohl_zurueck(std::string text, int number, char c) {
+    return text + std::string(number, c);
+}
+
+int main() {
+    auto ergebnis = was_gebe_ich_wohl_zurueck("C++ goes b", 10, 'r');
+    std::cout << ergebnis << std::endl;
+    auto laenge = ergebnis.size();
+    return 0;
+}
+```
+
+**Fragen:** Welchen Typ hat `var_5` – Überraschung? Was bedeuten die Suffixe `u` und `f`? Wann ist `auto` sinnvoll (Tipp: Iteratoren, Lambdas)?
+--- hint Typ verraten lassen
+Ein Trick: Schreibe `int x = var_5;` – die Fehlermeldung des Compilers verrät den echten Typ.
+--- scaffold
+// Code aus der Aufgabenstellung übernehmen und jedes auto ersetzen.
+--- tests
+Ausgabe: `C++ goes brrrrrrrrrr`
+--- solution
+#include <cstddef>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+int var_1 = 42;
+double var_2 = 1.5;
+std::string var_3 = "das ist ein string!";
+bool var_4 = false;
+const char* var_5 = "Achtung, Falle!";  // String-Literal ist KEIN std::string!
+unsigned int var_6 = 42u;               // u = unsigned
+float var_7 = 3.0f;                     // f = float statt double
+
+std::vector<int> cool_list = {1, 2, 3};
+std::map<int, std::string> cool_map = {{42, "Die Antwort"}};
+std::map<int, std::vector<int>> mega_cool_map = {{1, cool_list}};
+
+std::string was_gebe_ich_wohl_zurueck(std::string text, int number, char c) {
+    return text + std::string(static_cast<std::size_t>(number), c);
+}
+
+int main() {
+    std::string ergebnis = was_gebe_ich_wohl_zurueck("C++ goes b", 10, 'r');
+    std::cout << ergebnis << std::endl;
+    std::size_t laenge = ergebnis.size();
+    (void)laenge;
+    // auto ist sinnvoll, wenn der Typ lang/offensichtlich ist:
+    // for(auto it = cool_map.begin(); ...)   statt std::map<int, std::string>::iterator
+    return 0;
+}
+
+=== TASK 200-typ-2
+tier: 200
+cat: Typen sichtbar machen
+title: Maximale Happy Cyber-Chris noises
+orig: Maximale Happy Cyber-Chris noises
+skript: 14.1.12 | 5.2.5 | 5.4.2 | A.2
+terms: const-Korrektheit|const correctness; Compilerwarnung|compiler warning; implizite Konvertierung|implicit conversion; Warnungen als Fehler|warnings as errors
+--- desc
+Cyber-Chris ist noch nicht zufrieden. In C++ erzählen nicht nur Typen, sondern auch `const` und Referenzen etwas über deinen Code:
+
+1. Gehe deine bisherigen Lösungen durch und prüfe:
+   - Wird jeder Parameter, der nicht verändert wird, als `const T&` (große Objekte) oder per Wert (kleine wie `int`) übergeben? (Skript 5.4.2)
+   - Ist jede Methode, die das Objekt nicht verändert, `const`? (Skript 14.1.12)
+   - Ist jede lokale Variable, die sich nicht ändert, `const`?
+2. Kompiliere alles mit `clang++ -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow` – das ist dein „mypy“. Behebe **alle** Warnungen.
+3. Bonus: `-Werror` macht Warnungen zu Fehlern. Kompiliert dein Code damit noch?
+
+Beispiel – was meldet der Compiler hier?
+```cpp
+#include <vector>
+int summe(std::vector<int> v) {
+    int s = 0;
+    for(int i = 0; i < v.size(); i++) {
+        s += v[i];
+    }
+    double d = 3.7;
+    int x = d;
+    return s + x;
+}
+int main() { return summe({1, 2, 3}); }
+```
+--- hint Typische Warnungen
+`comparison of integers of different signs` (int vs. size_t), `implicit conversion turns floating-point number into integer`, `declaration shadows a local variable`.
+--- scaffold
+// Wende die Regeln auf deine eigenen bisherigen Lösungen an.
+--- tests
+Ziel: Keine einzige Warnung mit den oben genannten Flags.
+--- solution
+#include <vector>
+
+// Korrigierte Version des Beispiels: const-Referenz, passender Indextyp,
+// explizite Umwandlung statt stiller Konvertierung.
+int summe(const std::vector<int>& v) {
+    int s = 0;
+    for(std::size_t i = 0; i < v.size(); i++) {
+        s += v[i];
+    }
+    const double d = 3.7;
+    const int x = static_cast<int>(d);
+    return s + x;
+}
+
+int main() {
+    return summe({1, 2, 3}) == 9 ? 0 : 1;
+}
+
+=== TASK 200-typ-3
+tier: 200
+cat: Typen sichtbar machen
+title: Mehr Happy Cyber-Chris noises
+orig: Mehr Happy Cyber-Chris noises
+skript: 14.6 | 12.6.4 | 5.4.2 | 14.1.12
+terms: Konzept|concept; Einschränkung|constraint; Template|template; statische Prüfung|static check
+--- desc
+Ein naiver Passwortprüfer – alle Typen wurden mit `auto` versteckt. Mache jeden Typ sichtbar, setze `const`/Referenzen korrekt und beantworte die Bonusfragen.
+
+```cpp
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+auto message_1 = "Passwort ist zu kurz (min. 8 Zeichen)";
+auto message_2 = "Passwort hat zu wenig Buchstaben (min. 3)";
+auto message_3 = "Passwort hat zu wenig Zahlen (min. 2)";
+auto message_4 = "Passwort hat kein Sonderzeichen (min. 1)";
+
+auto numbers = std::vector<char>{'3', '9', '4', '2'};
+auto characters = std::map<std::string, std::vector<char>>{
+    {"letters", {'a', 'b', 'e', 'h', 'l', 't', 'y', 'W'}},
+    {"special", {'!', '?', '#', '$'}}
+};
+
+auto character_counter(auto password, auto zeichen) {
+    auto anzahl = 0;
+    for(auto c : password) {
+        for(auto z : zeichen) {
+            if(c == z) {
+                anzahl++;
+            }
+        }
+    }
+    return anzahl;
+}
+
+auto naive_password_check(auto password) {
+    if(password.size() < 8) { std::cout << message_1 << std::endl; return false; }
+    if(character_counter(password, characters["letters"]) < 3) { std::cout << message_2 << std::endl; return false; }
+    if(character_counter(password, numbers) < 2) { std::cout << message_3 << std::endl; return false; }
+    if(character_counter(password, characters["special"]) < 1) { std::cout << message_4 << std::endl; return false; }
+    return true;
+}
+
+int main() {
+    if(naive_password_check(std::string("Wheatley!42"))) {
+        std::cout << "Stein starkes Passwort!" << std::endl;
+    }
+}
+```
+
+**Bonus:**
+1. `auto` als Parametertyp macht die Funktion zu einem **Template** – sie akzeptiert *alles*. Was passiert bei `naive_password_check(123)`? Vergleiche mit Python, wo erst zur Laufzeit etwas schiefgeht.
+2. Beschränke `character_counter` mit einem **Concept** (C++20), sodass nur Bereiche aus Zeichen erlaubt sind:
+   `template <std::ranges::range R> int character_counter(const std::string& password, const R& zeichen)`.
+3. Warum ist `characters["letters"]` auf einer `const` Map ein Compilerfehler? Was nimmst du stattdessen?
+--- hint Concepts
+```cpp
+#include <concepts>
+#include <ranges>
+template <std::ranges::range R>
+    requires std::same_as<std::ranges::range_value_t<R>, char>
+int character_counter(const std::string& password, const R& zeichen);
+```
+--- scaffold
+// Code aus der Aufgabenstellung übernehmen und überarbeiten.
+--- tests
+Ausgabe für `Wheatley!42`: `Stein starkes Passwort!`
+--- solution
+#include <concepts>
+#include <iostream>
+#include <map>
+#include <ranges>
+#include <string>
+#include <vector>
+
+const std::string message_1 = "Passwort ist zu kurz (min. 8 Zeichen)";
+const std::string message_2 = "Passwort hat zu wenig Buchstaben (min. 3)";
+const std::string message_3 = "Passwort hat zu wenig Zahlen (min. 2)";
+const std::string message_4 = "Passwort hat kein Sonderzeichen (min. 1)";
+
+const std::vector<char> numbers = {'3', '9', '4', '2'};
+const std::map<std::string, std::vector<char>> characters = {
+    {"letters", {'a', 'b', 'e', 'h', 'l', 't', 'y', 'W'}},
+    {"special", {'!', '?', '#', '$'}}
+};
+
+template <std::ranges::range R>
+    requires std::same_as<std::ranges::range_value_t<R>, char>
+int character_counter(const std::string& password, const R& zeichen) {
+    int anzahl = 0;
+    for(const char c : password) {
+        for(const char z : zeichen) {
+            if(c == z) {
+                anzahl++;
+            }
+        }
+    }
+    return anzahl;
+}
+
+bool naive_password_check(const std::string& password) {
+    if(password.size() < 8) { std::cout << message_1 << std::endl; return false; }
+    // characters["letters"] geht auf einer const Map nicht (operator[] koennte einfuegen) -> at()
+    if(character_counter(password, characters.at("letters")) < 3) { std::cout << message_2 << std::endl; return false; }
+    if(character_counter(password, numbers) < 2) { std::cout << message_3 << std::endl; return false; }
+    if(character_counter(password, characters.at("special")) < 1) { std::cout << message_4 << std::endl; return false; }
+    return true;
+}
+
+int main() {
+    // naive_password_check(123);  // Compilerfehler: int ist kein std::string -> Fehler VOR dem Ausfuehren
+    if(naive_password_check("Wheatley!42")) {
+        std::cout << "Stein starkes Passwort!" << std::endl;
+    }
+}
+
+=== TASK 200-exc-1
+tier: 200
+cat: Exceptions
+title: Ausnahmsweise
+orig: Ausnahmsweise
+skript: 5.3.5 | 14.1.5 | 4.3.2
+terms: Ausnahmebehandlung|exception handling; Destruktor|destructor; RAII|resource acquisition is initialization; Stack-Abbau|stack unwinding
+stdin: 7\n0\n
+--- desc
+Die Funktion `dividiere_eingaben()` soll die erste Eingabe durch die zweite teilen:
+
+```cpp
+double dividiere_eingaben() {
+    double zahl1 = std::stod(lies_zeile());
+    double zahl2 = std::stod(lies_zeile());
+    return zahl1 / zahl2;
+}
+```
+
+Ohne diese drei Zeilen zu verändern, soll sie:
+1. bei einer Eingabe, die keine Zahl ist, `Das ist keine Zahl!` ausgeben,
+2. bei Division durch 0 `Du darfst nicht durch Null teilen!` ausgeben (Achtung: Bei `double` gibt es keine Exception, sondern `inf` – du musst selbst prüfen und werfen!),
+3. am Ende **immer** `Die Funktion ist beendet.` ausgeben.
+
+Python hat dafür `finally`. **C++ hat kein `finally`!** Stattdessen nutzt man **RAII**: ein lokales Objekt, dessen **Destruktor** (*destructor*, Skript 14.1.5) beim Verlassen des Gültigkeitsbereichs garantiert ausgeführt wird – auch wenn eine Exception fliegt.
+--- hint RAII-Helfer
+```cpp
+struct AmEnde {
+    ~AmEnde() { std::cout << "Die Funktion ist beendet." << std::endl; }
+};
+
+void f() {
+    AmEnde wache;   // Destruktor läuft beim Verlassen von f – immer
+    ...
+}
+```
+--- hint Welche Exceptions?
+`std::stod` wirft `std::invalid_argument` (keine Zahl) und `std::out_of_range` (zu groß).
+--- scaffold
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+std::string lies_zeile() {
+    std::string zeile;
+    std::getline(std::cin, zeile);
+    return zeile;
+}
+
+double dividiere_eingaben() {
+    double zahl1 = std::stod(lies_zeile());
+    double zahl2 = std::stod(lies_zeile());
+    return zahl1 / zahl2;
+}
+
+int main() {
+    std::cout << dividiere_eingaben() << std::endl;
+}
+--- tests
+| Eingabe | Ausgabe |
+|---|---|
+| `7`, `2` | `3.5`, `Die Funktion ist beendet.` |
+| `7`, `0` | `Du darfst nicht durch Null teilen!`, `Die Funktion ist beendet.` |
+| `abc` | `Das ist keine Zahl!`, `Die Funktion ist beendet.` |
+--- solution
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+std::string lies_zeile() {
+    std::string zeile;
+    std::getline(std::cin, zeile);
+    return zeile;
+}
+
+struct AmEnde {
+    ~AmEnde() { std::cout << "Die Funktion ist beendet." << std::endl; }
+};
+
+double sichere_division(double a, double b) {
+    if(b == 0.0) {
+        throw std::domain_error("Division durch Null");
+    }
+    return a / b;
+}
+
+double dividiere_eingaben() {
+    AmEnde wache;  // ersetzt "finally"
+    try {
+        double zahl1 = std::stod(lies_zeile());
+        double zahl2 = std::stod(lies_zeile());
+        return sichere_division(zahl1, zahl2);
+    } catch(const std::invalid_argument&) {
+        std::cout << "Das ist keine Zahl!" << std::endl;
+    } catch(const std::domain_error&) {
+        std::cout << "Du darfst nicht durch Null teilen!" << std::endl;
+    }
+    return 0.0;
+}
+
+int main() {
+    double ergebnis = dividiere_eingaben();
+    std::cout << "Ergebnis: " << ergebnis << std::endl;
+}
+
+=== TASK 200-exc-2
+tier: 200
+cat: Exceptions
+title: Damit kannst du rechnen
+orig: Damit kannst du rechnen
+skript: 5.3.5 | 14.2 | 5.3.3
+terms: eigene Exception-Klasse|custom exception class; erben|inherit; Endlosschleife|infinite loop; Signal|signal
+stdin: 3 + 4\n6 % 2\nabc * 2\n8 / 0\n
+--- desc
+1. **Grundrechenarten:** Ein Programm liest zwei Zahlen und einen Operator (`+`, `-`, `*`, `/`) und gibt das Ergebnis aus. Eingabeformat: `3 + 4`.
+2. **Nicht unterstützte Operatoren:** Was passiert bei `%`? Definiere eine eigene Exception-Klasse `class UnbekannterOperator : public std::runtime_error` (Skript 5.3.5: eigene Exceptions erben von `std::exception`) und wirf sie.
+3. **Endlosschleife:** Frage immer wieder neue Rechnungen ab. Ungültige Zahlen → Meldung, weiter.
+4. **Division durch 0:** Fange diesen Fall ab (eigene Exception oder `std::domain_error`) und beende damit die Schleife.
+
+**Bonus:** STRG+C soll das Programm nicht beenden. In C++ ist das keine Exception, sondern ein **Signal** – mit `std::signal(SIGINT, handler)` aus `<csignal>` kannst du es abfangen.
+--- hint Eigene Exception
+```cpp
+class UnbekannterOperator : public std::runtime_error {
+public:
+    explicit UnbekannterOperator(char op)
+        : std::runtime_error(std::string("Unbekannter Operator: ") + op) {}
+};
+```
+--- hint Eingabe zerlegen
+`std::istringstream stream(zeile); stream >> a >> op >> b;` – schlägt das fehl, ist `stream` danach `false`.
+--- scaffold
+#include <csignal>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+
+double rechne(double a, char op, double b) {
+    // TODO
+    return 0.0;
+}
+
+int main() {
+    // TODO
+}
+--- tests
+Eingaben: `3 + 4` → `7`; `6 % 2` → `Unbekannter Operator: %`; `abc * 2` → `Ungueltige Eingabe`; `8 / 0` → Schleife endet.
+--- solution
+#include <csignal>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+
+class UnbekannterOperator : public std::runtime_error {
+public:
+    explicit UnbekannterOperator(char op)
+        : std::runtime_error(std::string("Unbekannter Operator: ") + op) {}
+};
+
+double rechne(double a, char op, double b) {
+    switch(op) {
+        case '+': return a + b;
+        case '-': return a - b;
+        case '*': return a * b;
+        case '/':
+            if(b == 0.0) {
+                throw std::domain_error("Division durch Null");
+            }
+            return a / b;
+    }
+    throw UnbekannterOperator(op);
+}
+
+extern "C" void ignoriere_strg_c(int) {
+    // Bonus: absichtlich leer -> STRG+C wird ignoriert
+}
+
+int main() {
+    std::signal(SIGINT, ignoriere_strg_c);
+    std::string zeile;
+    while(std::getline(std::cin, zeile)) {
+        std::istringstream stream(zeile);
+        double a, b;
+        char op;
+        if(!(stream >> a >> op >> b)) {
+            std::cout << "Ungueltige Eingabe" << std::endl;
+            continue;
+        }
+        try {
+            std::cout << rechne(a, op, b) << std::endl;
+        } catch(const UnbekannterOperator& e) {
+            std::cout << e.what() << std::endl;
+        } catch(const std::domain_error& e) {
+            std::cout << e.what() << " - Programm beendet." << std::endl;
+            break;
+        }
+    }
+}

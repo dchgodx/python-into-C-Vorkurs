@@ -1,0 +1,1234 @@
+=== TASK 100-if-3
+tier: 100
+cat: If-Abfragen
+title: Alles eine Frage der Länge?
+orig: Alles eine Frage der Länge?
+skript: 5.3.2 | 5.2.3 | 10.3.1
+terms: dynamisches Array|dynamic array (std::vector); Größe|size; else-if-Kette|else-if chain
+--- desc
+Schreibe eine Funktion `std::string groesse(const std::vector<int>& liste)`, die abhängig von der Anzahl der Elemente eine Bezeichnung zurückgibt:
+
+- `"Riesig"`, wenn die Liste **mehr als 20** Elemente hat,
+- `"Groß"`, wenn sie **11 bis 20** Elemente hat,
+- `"Klein"` in allen übrigen Fällen.
+
+Im Skript heißt `std::vector` übrigens **dynamisches Array** (*dynamic array*), nicht „Vektor“ (Abschnitt 5.2.3).
+--- hint Länge bestimmen
+Statt Pythons `len(liste)` gibt es die Methode `liste.size()`. Sie liefert einen `std::size_t` (vorzeichenlos!).
+--- hint Mehrere Bedingungen
+```cpp
+if(bedingung1) {
+    ...
+} else if(bedingung2) {
+    ...
+} else {
+    ...
+}
+```
+--- hint Warum const&?
+`const std::vector<int>&` ist eine **konstante Referenz** (*const reference*): Die Liste wird nicht kopiert und kann nicht verändert werden (Skript 5.4.2).
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <string>
+#include <vector>
+
+std::string groesse(const std::vector<int>& liste) {
+    // TODO
+    return "";
+}
+
+int main() {
+    assert(groesse(std::vector<int>(25)) == "Riesig");
+    assert(groesse(std::vector<int>(21)) == "Riesig");
+    assert(groesse(std::vector<int>(20)) == "Groß");
+    assert(groesse(std::vector<int>(11)) == "Groß");
+    assert(groesse(std::vector<int>(10)) == "Klein");
+    assert(groesse({}) == "Klein");
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert(groesse(std::vector<int>(21)) == "Riesig");
+assert(groesse(std::vector<int>(20)) == "Groß");
+assert(groesse(std::vector<int>(11)) == "Groß");
+assert(groesse(std::vector<int>(10)) == "Klein");
+assert(groesse({}) == "Klein");
+```
+`std::vector<int>(21)` erzeugt ein dynamisches Array mit 21 Nullen.
+--- solution
+#include <cassert>
+#include <iostream>
+#include <string>
+#include <vector>
+
+std::string groesse(const std::vector<int>& liste) {
+    if(liste.size() > 20) {
+        return "Riesig";
+    } else if(liste.size() > 10) {
+        return "Groß";
+    } else {
+        return "Klein";
+    }
+}
+
+int main() {
+    assert(groesse(std::vector<int>(25)) == "Riesig");
+    assert(groesse(std::vector<int>(21)) == "Riesig");
+    assert(groesse(std::vector<int>(20)) == "Groß");
+    assert(groesse(std::vector<int>(11)) == "Groß");
+    assert(groesse(std::vector<int>(10)) == "Klein");
+    assert(groesse({}) == "Klein");
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 100-if-4
+tier: 100
+cat: If-Abfragen
+title: Teilen oder nicht Teilen?
+orig: Teilen oder nicht Teilen?
+skript: 5.3.2 | 5.2.4 | 5.3.3
+terms: Modulo-Operator|modulo operator; Teilbarkeit|divisibility; Reihenfolge der Bedingungen|order of conditions
+--- desc
+Der Klassiker **FizzBuzz**: Schreibe eine Funktion `std::string fizzbuzz(int zahl)`:
+
+- durch 3 **und** 5 teilbar → `"FizzBuzz"`
+- nur durch 3 teilbar → `"Fizz"`
+- nur durch 5 teilbar → `"Buzz"`
+- sonst → die Zahl selbst als String
+
+Gib danach in `main` die Ergebnisse für 1 bis 30 aus.
+--- hint Rest einer Division
+Wie in Python: `zahl % 3` ist der Rest. Teilbar heißt: `zahl % 3 == 0`.
+--- hint Reihenfolge
+Welche Bedingung musst du zuerst prüfen, damit 15 nicht schon bei „Fizz“ hängen bleibt?
+--- hint Zahl zu String
+`std::to_string(zahl)`
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <string>
+
+std::string fizzbuzz(int zahl) {
+    // TODO
+    return "";
+}
+
+int main() {
+    assert(fizzbuzz(3) == "Fizz");
+    assert(fizzbuzz(10) == "Buzz");
+    assert(fizzbuzz(30) == "FizzBuzz");
+    assert(fizzbuzz(7) == "7");
+    for(int i = 1; i <= 30; i++) {
+        std::cout << fizzbuzz(i) << std::endl;
+    }
+}
+--- tests
+```cpp
+assert(fizzbuzz(3) == "Fizz");
+assert(fizzbuzz(10) == "Buzz");
+assert(fizzbuzz(30) == "FizzBuzz");
+assert(fizzbuzz(7) == "7");
+```
+--- solution
+#include <cassert>
+#include <iostream>
+#include <string>
+
+std::string fizzbuzz(int zahl) {
+    if(zahl % 3 == 0 && zahl % 5 == 0) {
+        return "FizzBuzz";
+    } else if(zahl % 3 == 0) {
+        return "Fizz";
+    } else if(zahl % 5 == 0) {
+        return "Buzz";
+    } else {
+        return std::to_string(zahl);
+    }
+}
+
+int main() {
+    assert(fizzbuzz(3) == "Fizz");
+    assert(fizzbuzz(10) == "Buzz");
+    assert(fizzbuzz(30) == "FizzBuzz");
+    assert(fizzbuzz(7) == "7");
+    for(int i = 1; i <= 30; i++) {
+        std::cout << fizzbuzz(i) << std::endl;
+    }
+}
+
+=== TASK 100-if-5
+tier: 100
+cat: If-Abfragen
+title: Größer und Kleiner 2.0
+orig: Größer und Kleiner 2.0
+skript: 5.3.2 | 5.4.2
+terms: Zeichenkette|string; Länge|length; konstante Referenz|const reference
+--- desc
+Schreibe eine Funktion `bool mittellang(const std::string& s)`, die prüft, ob ein String **länger als 10, aber kürzer als 20** Zeichen ist.
+
+**Zusatzfrage:** Wie lang ist `"Größe"` laut `.size()`? Warum nicht 5? *(Stichwort: UTF-8 – Umlaute belegen mehrere Bytes.)*
+--- hint Länge eines Strings
+`s.size()` oder `s.length()` – beide liefern die Anzahl der **Bytes** (*bytes*), nicht unbedingt die Anzahl sichtbarer Zeichen.
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <string>
+
+bool mittellang(const std::string& s) {
+    // TODO
+    return false;
+}
+
+int main() {
+    assert(!mittellang("kurz"));
+    assert(!mittellang("0123456789"));          // genau 10
+    assert(mittellang("01234567890"));          // 11
+    assert(mittellang("0123456789012345678"));  // 19
+    assert(!mittellang("01234567890123456789")); // 20
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+--- tests
+```cpp
+assert(!mittellang("0123456789"));           // 10 -> false
+assert(mittellang("01234567890"));           // 11 -> true
+assert(mittellang("0123456789012345678"));   // 19 -> true
+assert(!mittellang("01234567890123456789")); // 20 -> false
+```
+--- solution
+#include <cassert>
+#include <iostream>
+#include <string>
+
+bool mittellang(const std::string& s) {
+    return s.size() > 10 && s.size() < 20;
+}
+
+int main() {
+    assert(!mittellang("kurz"));
+    assert(!mittellang("0123456789"));
+    assert(mittellang("01234567890"));
+    assert(mittellang("0123456789012345678"));
+    assert(!mittellang("01234567890123456789"));
+    std::cout << "Alle Tests bestanden!" << std::endl;
+    // Zusatzfrage: 6, weil 'ö' in UTF-8 zwei Bytes belegt
+    std::cout << std::string("Größe").size() << std::endl;
+}
+
+=== TASK 100-for-1
+tier: 100
+cat: Schleifen
+title: Sterne
+orig: Sterne
+skript: 5.3.3 | 5.3.4
+terms: verschachtelte Schleife|nested loop; Zählvariable|loop counter; Ausgabestrom|output stream
+--- desc
+Gib mit `for`-Schleifen dieses Sternmuster aus (Sterne durch Leerzeichen getrennt):
+
+```
+*
+* *
+* * *
+* * * *
+* * * * *
+* * * *
+* * *
+* *
+*
+```
+
+1. Löse es mit einem **dynamischen Array** `{1, 2, 3, 4, 5, 4, 3, 2, 1}` und einer range-based for-Schleife.
+2. Löse es **ohne** dieses Array, nur mit Zählschleifen.
+--- hint Das Array als Bauplan
+```cpp
+std::vector<int> anzahl = {1, 2, 3, 4, 5, 4, 3, 2, 1};
+for(const auto& n : anzahl) {
+    // n Sterne ausgeben
+}
+```
+--- hint Ohne Array
+Zwei Schleifen hintereinander: eine von 1 bis 5 aufwärts, eine von 4 bis 1 abwärts. Oder eine Schleife von -4 bis 4 mit `5 - std::abs(i)` Sternen.
+--- scaffold
+#include <iostream>
+#include <vector>
+
+int main() {
+    // TODO
+}
+--- tests
+Die Ausgabe muss exakt dem Muster oben entsprechen (9 Zeilen).
+--- solution
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+
+void zeile(int n) {
+    for(int i = 0; i < n; i++) {
+        std::cout << "*";
+        if(i < n - 1) {
+            std::cout << " ";
+        }
+    }
+    std::cout << std::endl;
+}
+
+int main() {
+    // Variante 1: mit dynamischem Array
+    std::vector<int> anzahl = {1, 2, 3, 4, 5, 4, 3, 2, 1};
+    for(const auto& n : anzahl) {
+        zeile(n);
+    }
+
+    std::cout << std::endl;
+
+    // Variante 2: nur Zaehlschleife
+    for(int i = -4; i <= 4; i++) {
+        zeile(5 - std::abs(i));
+    }
+}
+
+=== TASK 100-for-2
+tier: 100
+cat: Schleifen
+title: Kann ich dir etwas ausgeben?
+orig: Kann ich dir etwas ausgeben?
+skript: 5.3.3 | 5.3.4 | 5.2.3
+terms: Zählschleife|counting loop; range-based for-Schleife|range-based for loop; Schrittweite|step; rückwärts|reverse
+--- desc
+Python hat `range()`, C++ hat die klassische **for-Schleife** mit Initialisierung, Bedingung und Schritt. Schreibe for-Schleifen, die:
+
+1. die Elemente von `std::vector<char> v = {'C', 'Y', 'B', 'E', 'R'};` nacheinander ausgeben,
+2. die Buchstaben von `std::string s = "CyBeR";` ausgeben,
+3. die Zahlen 0 bis 9 ausgeben,
+4. die Zahlen 0 bis -9 ausgeben,
+5. die Zahlen -1 bis -10 ausgeben,
+6. für einen String `s` die Zahlen von 0 bis `s.size()` (einschließlich) ausgeben,
+7. die Buchstaben von `"CyBeR"` rückwärts ausgeben.
+
+**Bonus:** Löse 7 auch mit Reverse-Iteratoren (`s.rbegin()`, `s.rend()`) und mit `std::views::reverse` (C++20, `<ranges>`).
+--- hint Python range → C++
+| Python | C++ |
+|---|---|
+| `range(10)` | `for(int i = 0; i < 10; i++)` |
+| `range(27, 42, 2)` | `for(int i = 27; i < 42; i += 2)` |
+| `range(0, -10, -1)` | `for(int i = 0; i > -10; i--)` |
+--- hint Rückwärts mit Index – Vorsicht!
+`for(std::size_t i = s.size() - 1; i >= 0; i--)` ist eine Endlosschleife, weil `std::size_t` nie negativ wird. Nimm `int` oder zähle anders.
+--- scaffold
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<char> v = {'C', 'Y', 'B', 'E', 'R'};
+    std::string s = "CyBeR";
+    // TODO: 1-7
+}
+--- tests
+Erwartete Ausgabe für 7: `R e B y C`
+--- solution
+#include <iostream>
+#include <ranges>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<char> v = {'C', 'Y', 'B', 'E', 'R'};
+    std::string s = "CyBeR";
+
+    // 1.
+    for(const auto& c : v) {
+        std::cout << c << ' ';
+    }
+    std::cout << std::endl;
+    // 2.
+    for(const auto& c : s) {
+        std::cout << c << ' ';
+    }
+    std::cout << std::endl;
+    // 3.
+    for(int i = 0; i < 10; i++) {
+        std::cout << i << ' ';
+    }
+    std::cout << std::endl;
+    // 4.
+    for(int i = 0; i > -10; i--) {
+        std::cout << i << ' ';
+    }
+    std::cout << std::endl;
+    // 5.
+    for(int i = -1; i >= -10; i--) {
+        std::cout << i << ' ';
+    }
+    std::cout << std::endl;
+    // 6.
+    for(std::size_t i = 0; i <= s.size(); i++) {
+        std::cout << i << ' ';
+    }
+    std::cout << std::endl;
+    // 7.
+    for(int i = static_cast<int>(s.size()) - 1; i >= 0; i--) {
+        std::cout << s[i] << ' ';
+    }
+    std::cout << std::endl;
+    // Bonus: Reverse-Iteratoren
+    for(auto it = s.rbegin(); it != s.rend(); ++it) {
+        std::cout << *it << ' ';
+    }
+    std::cout << std::endl;
+    // Bonus: C++20 Ranges
+    for(const auto& c : s | std::views::reverse) {
+        std::cout << c << ' ';
+    }
+    std::cout << std::endl;
+}
+
+=== TASK 100-for-3
+tier: 100
+cat: Schleifen
+title: Catch the Bug
+orig: Catch the Python
+skript: 5.3.4 | 10.3.7 | 11.3
+terms: geordnete Abbildung|ordered map (std::map); Schlüssel-Wert-Paar|key-value pair; strukturierte Bindung|structured binding
+--- desc
+Der folgende Code soll für jeden Eintrag einer **geordneten Abbildung** (*ordered map*, `std::map`) Schlüssel und Wert ausgeben – kompiliert aber nicht. Korrigiere ihn.
+
+```cpp
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, std::string> dct = {
+        {"Hallo", "Welt"}, {"Antwort", 42}, {"C++", "cool!"}
+    };
+    for(??? : dct) {
+        std::cout << "Schluessel: " << key << std::endl;
+        std::cout << "Wert: " << value << std::endl;
+    }
+}
+```
+
+Zwei Probleme: Der Platzhalter `???` und … ein Typproblem, das es in Python nicht gibt. Welches?
+--- hint Strukturierte Bindung
+Seit C++17 kann man ein Paar direkt zerlegen: `for(const auto& [key, value] : dct)`. Ohne das: `for(const auto& eintrag : dct)` und dann `eintrag.first` / `eintrag.second`.
+--- hint Typproblem
+Alle Werte einer `std::map<std::string, std::string>` müssen Strings sein. `42` ist ein `int`.
+--- scaffold
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, std::string> dct = {
+        {"Hallo", "Welt"}, {"Antwort", 42}, {"C++", "cool!"}
+    };
+    for(??? : dct) {
+        std::cout << "Schluessel: " << key << std::endl;
+        std::cout << "Wert: " << value << std::endl;
+    }
+}
+--- tests
+Erwartete Ausgabe (Achtung: `std::map` sortiert nach Schlüssel!):
+```
+Schluessel: Antwort
+Wert: 42
+Schluessel: C++
+Wert: cool!
+Schluessel: Hallo
+Wert: Welt
+```
+--- solution
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, std::string> dct = {
+        {"Hallo", "Welt"}, {"Antwort", "42"}, {"C++", "cool!"}  // 42 als String
+    };
+    for(const auto& [key, value] : dct) {
+        std::cout << "Schluessel: " << key << std::endl;
+        std::cout << "Wert: " << value << std::endl;
+    }
+}
+
+=== TASK 100-for-4
+tier: 100
+cat: Schleifen
+title: Ich kann mir schon eine Schleife binden!
+orig: Ich kann mir schon eine Schleife binden!
+skript: 5.3.3 | 5.3.4 | 5.3.1
+terms: while-Schleife|while loop; for-Schleife|for loop; do-while-Schleife|do-while loop; Endlosschleife|infinite loop; break|break
+stdin: hallo\nexit\n42\n7\n
+--- desc
+1. Schreibe diese while-Schleife als for-Schleife:
+```cpp
+int index = 0;
+while(index < 5) {
+    std::cout << index << std::endl;
+    index = index + 1;
+}
+```
+2. Schreibe diese while-Schleife als range-based for-Schleife:
+```cpp
+std::vector<std::string> liste = {"Hallo", "ich", "bin", "im", "Programm", "gefangen"};
+std::size_t index = 0;
+while(index < liste.size()) {
+    std::cout << liste[index] << std::endl;
+    index = index + 1;
+}
+```
+3. Schreibe eine while-Schleife, die einen Wert (Start: 1) so lange verdoppelt, bis er 2048 ist.
+4. Schreibe eine Schleife, die wiederholt eine Zeile einliest und bei `exit` endet.
+5. Schreibe eine Schleife, die wiederholt Zahlen einliest und abbricht, sobald eine Zahl kleiner als 10 ist.
+6. Schreibe eine while-Schleife mit zwei Variablen: `a` (Start 0) wird pro Durchlauf um 2 erhöht, `b` (Start 1) mit 6 multipliziert. Sie endet, wenn `a > 10` **und** `b > 40`.
+
+**Bonus:** Welche Aufgabe passt gut zu einer `do`-`while`-Schleife (Skript 5.3.3)?
+--- hint Zeilen einlesen
+`std::getline(std::cin, zeile)` liest eine ganze Zeile inklusive Leerzeichen.
+--- hint Bedingung in 6
+Die Schleife läuft, solange **nicht** beide Bedingungen gelten: `while(!(a > 10 && b > 40))` – oder nach De Morgan: `while(a <= 10 || b <= 40)`.
+--- scaffold
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    // TODO 1-6
+}
+--- tests
+Aufgabe 3 endet mit `2048`. Aufgabe 6 endet mit `a = 12, b = 46656`.
+--- solution
+#include <iostream>
+#include <string>
+#include <vector>
+
+int main() {
+    // 1.
+    for(int index = 0; index < 5; index++) {
+        std::cout << index << std::endl;
+    }
+
+    // 2.
+    std::vector<std::string> liste = {"Hallo", "ich", "bin", "im", "Programm", "gefangen"};
+    for(const auto& wort : liste) {
+        std::cout << wort << std::endl;
+    }
+
+    // 3.
+    int wert = 1;
+    while(wert != 2048) {
+        wert = wert * 2;
+    }
+    std::cout << "3) " << wert << std::endl;
+
+    // 4. (do-while waere hier auch passend)
+    std::string zeile;
+    while(std::getline(std::cin, zeile) && zeile != "exit") {
+        std::cout << "4) gelesen: " << zeile << std::endl;
+    }
+
+    // 5.
+    int zahl = 0;
+    while(std::cin >> zahl) {
+        if(zahl < 10) {
+            break;
+        }
+        std::cout << "5) " << zahl << " ist >= 10" << std::endl;
+    }
+
+    // 6.
+    int a = 0;
+    long long b = 1;
+    while(a <= 10 || b <= 40) {
+        a = a + 2;
+        b = b * 6;
+    }
+    std::cout << "6) a = " << a << ", b = " << b << std::endl;
+}
+
+=== TASK 100-for-5
+tier: 100
+cat: Schleifen
+title: Wer kommt öfters (vor)?
+orig: Wer kommt öfters (vor)?
+skript: 5.3.4 | 10.3.6 | 10.3.7 | 11.3
+terms: zählen|count; Menge|set (std::set); Teilstring|substring; Algorithmus|algorithm
+--- desc
+Gegeben ist dieses dynamische Array:
+
+```cpp
+std::vector<std::string> namen = {
+    "marcell d'avis", "mar", "marc", "avis", "marc", "marcell d'avis",
+    "marcus", "avis", "marc", "d'avis", "marcell d'avis", "mar", "marc"
+};
+```
+
+1. Wie oft kommt `"marcell d'avis"` vor?
+2. Wie oft kommt `"marc"` (exakt) vor?
+3. Welche **einzigartigen** Einträge gibt es?
+4. Wie oft kommt `"marc"` vor, wenn es auch **innerhalb** anderer Strings zählt (z. B. in `"marcus"`)?
+
+**Bonus:** Löse 1–3 ohne eigene Schleife, nur mit `std::count`, `std::set` und `std::count_if` aus `<algorithm>`.
+--- hint Teilstring finden
+`str.find("marc") != std::string::npos` prüft, ob `"marc"` in `str` vorkommt. Seit C++23 gibt es `str.contains(...)`.
+--- hint Einzigartig
+Ein `std::set<std::string>` speichert jedes Element nur einmal – und sortiert automatisch. Man kann es direkt aus dem Array bauen: `std::set<std::string> s(namen.begin(), namen.end());`
+--- scaffold
+#include <iostream>
+#include <set>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> namen = {
+        "marcell d'avis", "mar", "marc", "avis", "marc", "marcell d'avis",
+        "marcus", "avis", "marc", "d'avis", "marcell d'avis", "mar", "marc"
+    };
+    // TODO
+}
+--- tests
+```
+1) 3
+2) 4
+3) avis d'avis mar marc marcell d'avis marcus
+4) 8
+```
+--- solution
+#include <algorithm>
+#include <iostream>
+#include <set>
+#include <string>
+#include <vector>
+
+int main() {
+    std::vector<std::string> namen = {
+        "marcell d'avis", "mar", "marc", "avis", "marc", "marcell d'avis",
+        "marcus", "avis", "marc", "d'avis", "marcell d'avis", "mar", "marc"
+    };
+
+    // 1. + 2. mit Schleife
+    int anzahl_marcell = 0;
+    int anzahl_marc = 0;
+    for(const auto& name : namen) {
+        if(name == "marcell d'avis") {
+            anzahl_marcell++;
+        }
+        if(name == "marc") {
+            anzahl_marc++;
+        }
+    }
+    std::cout << "1) " << anzahl_marcell << std::endl;
+    std::cout << "2) " << anzahl_marc << std::endl;
+
+    // 3.
+    std::set<std::string> einzigartig(namen.begin(), namen.end());
+    std::cout << "3) ";
+    for(const auto& name : einzigartig) {
+        std::cout << name << "  ";
+    }
+    std::cout << std::endl;
+
+    // 4.
+    int enthaelt_marc = 0;
+    for(const auto& name : namen) {
+        if(name.find("marc") != std::string::npos) {
+            enthaelt_marc++;
+        }
+    }
+    std::cout << "4) " << enthaelt_marc << std::endl;
+
+    // Bonus: ohne eigene Schleife
+    auto b1 = std::count(namen.begin(), namen.end(), "marcell d'avis");
+    auto b4 = std::count_if(namen.begin(), namen.end(), [](const std::string& n) {
+        return n.find("marc") != std::string::npos;
+    });
+    std::cout << "Bonus) " << b1 << " " << b4 << std::endl;
+}
+
+=== TASK 100-for-6
+tier: 100
+cat: Schleifen
+title: Malen in C++
+orig: Malen in Python
+skript: 5.3.3 | 5.4
+terms: verschachtelte Schleife|nested loop; Diagonale|diagonal; Parameter|parameter; Index|index
+--- desc
+1. Schreibe eine Funktion `void kreuz()`, die dieses 7×7-Muster ausgibt (Diagonalen `X`, Rest `O`):
+```
+X O O O O O X
+O X O O O X O
+O O X O X O O
+O O O X O O O
+O O X O X O O
+O X O O O X O
+X O O O O O X
+```
+2. Erweitere sie zu `void kreuz(int groesse)`, sodass die Größe als **Parameter** übergeben wird.
+--- hint Felder durchlaufen
+Zwei verschachtelte Schleifen: außen `zeile` von 0 bis `groesse - 1`, innen `spalte`.
+--- hint Bedingung
+Hauptdiagonale: `zeile == spalte`. Nebendiagonale: `zeile + spalte == groesse - 1`.
+--- scaffold
+#include <iostream>
+
+void kreuz(int groesse) {
+    for(int zeile = 0; zeile < groesse; zeile++) {
+        for(int spalte = 0; spalte < groesse; spalte++) {
+            if(/* TODO: Bedingung */ false) {
+                std::cout << "X ";
+            } else {
+                std::cout << "O ";
+            }
+        }
+        std::cout << std::endl;
+    }
+}
+
+int main() {
+    kreuz(7);
+}
+--- tests
+`kreuz(7)` → Muster oben. `kreuz(4)`:
+```
+X O O X
+O X X O
+O X X O
+X O O X
+```
+--- solution
+#include <iostream>
+
+void kreuz(int groesse) {
+    for(int zeile = 0; zeile < groesse; zeile++) {
+        for(int spalte = 0; spalte < groesse; spalte++) {
+            if(zeile == spalte || zeile + spalte == groesse - 1) {
+                std::cout << "X ";
+            } else {
+                std::cout << "O ";
+            }
+        }
+        std::cout << std::endl;
+    }
+}
+
+int main() {
+    kreuz(7);
+    kreuz(4);
+}
+
+=== TASK 100-fun-1
+tier: 100
+cat: Funktionen
+title: func func func
+orig: func func func
+skript: 5.4 | 5.4.2 | 10.3.7 | 14.1.13 | 5.5.1
+terms: Funktion|function; Parameter|parameter; Rückgabewert|return value; optionaler Wert|optional value (std::optional); Standardargument|default argument; Dokumentationskommentar|doc comment
+--- desc
+Baue eine Funktion Schritt für Schritt aus:
+
+1. **Grundfunktion:** `std::string welchen_typ_hat_mein_pokemon()` gibt `"Feuer"` zurück.
+2. **Parameter:** Sie bekommt `const std::map<std::string, std::string>& pokemon` und gibt den Wert unter dem Schlüssel `"typ"` zurück. Beispiel: `{{"name", "Gengar"}, {"typ", "Geist"}}`.
+3. **Prüfung:** Fehlt der Schlüssel `"typ"`, soll „nichts“ zurückgegeben werden. In C++ gibt es dafür `std::optional<std::string>` und `std::nullopt` (statt Pythons `None`).
+4. **Mehrere Typen:** Ein Pokémon kann mehrere Typen haben. Stelle auf eine eigene Struktur um:
+   ```cpp
+   struct Pokemon {
+       std::string name;
+       std::vector<std::string> typen;
+   };
+   ```
+   Ein **Standardargument** (*default argument*) `bool mehrere = false` entscheidet: bei `false` nur den ersten Typ, bei `true` alle Typen kommagetrennt (`"Geist, Gift"`).
+5. **Zwei Rückgabewerte:** C++-Funktionen geben genau **einen** Wert zurück (Skript 5.4). Gib Name **und** Typ(en) zurück – über `std::pair<std::string, std::string>` oder eine eigene `struct`.
+6. **Dokumentation:** Schreibe einen Doxygen-Kommentar (`/** ... */` mit `@param`, `@return`) über die Funktion.
+--- hint std::optional
+```cpp
+#include <optional>
+std::optional<std::string> f(...) {
+    if(...) {
+        return std::nullopt;
+    }
+    return "Geist";
+}
+auto ergebnis = f(...);
+if(ergebnis.has_value()) {
+    std::cout << *ergebnis;
+}
+```
+--- hint Nachschlagen in std::map
+`pokemon.contains("typ")` (C++20) oder `pokemon.find("typ") != pokemon.end()`. Achtung: `pokemon["typ"]` würde auf einer nicht-`const` Map einen leeren Eintrag **anlegen**!
+--- hint Strings verbinden
+Python hat `", ".join(liste)`. In C++ baust du den String in einer Schleife zusammen und setzt das Komma nur **zwischen** die Elemente.
+--- scaffold
+#include <cassert>
+#include <iostream>
+#include <map>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+struct Pokemon {
+    std::string name;
+    std::vector<std::string> typen;
+};
+
+// TODO: Schritte 1-6
+
+int main() {
+    Pokemon gengar{"Gengar", {"Geist", "Gift"}};
+    // TODO: testen
+}
+--- tests
+```cpp
+std::map<std::string, std::string> g = {{"name", "Gengar"}, {"typ", "Geist"}};
+assert(typ_aus_map(g) == "Geist");
+assert(!typ_aus_map({{"name", "???"}}).has_value());
+
+Pokemon gengar{"Gengar", {"Geist", "Gift"}};
+assert(name_und_typ(gengar).second == "Geist");
+assert(name_und_typ(gengar, true).second == "Geist, Gift");
+assert(name_und_typ(gengar, true).first == "Gengar");
+```
+--- solution
+#include <cassert>
+#include <iostream>
+#include <map>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+struct Pokemon {
+    std::string name;
+    std::vector<std::string> typen;
+};
+
+// 1.
+std::string welchen_typ_hat_mein_pokemon() {
+    return "Feuer";
+}
+
+// 2. + 3.
+std::optional<std::string> typ_aus_map(const std::map<std::string, std::string>& pokemon) {
+    auto it = pokemon.find("typ");
+    if(it == pokemon.end()) {
+        return std::nullopt;
+    }
+    return it->second;
+}
+
+/**
+ * Liefert Name und Typ(en) eines Pokemon.
+ *
+ * @param pokemon Das Pokemon, dessen Typen gesucht sind.
+ * @param mehrere Bei true werden alle Typen kommagetrennt geliefert,
+ *                sonst nur der erste.
+ * @return Paar aus Name und Typ-Text. Hat das Pokemon keinen Typ,
+ *         ist der Typ-Text leer.
+ */
+std::pair<std::string, std::string> name_und_typ(const Pokemon& pokemon, bool mehrere = false) {
+    std::string text;
+    if(pokemon.typen.empty()) {
+        return {pokemon.name, text};
+    }
+    if(!mehrere) {
+        return {pokemon.name, pokemon.typen.front()};
+    }
+    for(std::size_t i = 0; i < pokemon.typen.size(); i++) {
+        if(i > 0) {
+            text += ", ";
+        }
+        text += pokemon.typen[i];
+    }
+    return {pokemon.name, text};
+}
+
+int main() {
+    assert(welchen_typ_hat_mein_pokemon() == "Feuer");
+
+    std::map<std::string, std::string> g = {{"name", "Gengar"}, {"typ", "Geist"}};
+    assert(typ_aus_map(g) == "Geist");
+    assert(!typ_aus_map({{"name", "???"}}).has_value());
+
+    Pokemon gengar{"Gengar", {"Geist", "Gift"}};
+    assert(name_und_typ(gengar).second == "Geist");
+    assert(name_und_typ(gengar, true).second == "Geist, Gift");
+    auto [name, typen] = name_und_typ(gengar, true);
+    std::cout << name << ": " << typen << std::endl;
+    std::cout << "Alle Tests bestanden!" << std::endl;
+}
+
+=== TASK 100-fun-2
+tier: 100
+cat: Funktionen
+title: Die Idee kam mir definitiv nicht beim Einkaufen
+orig: Die Idee kam mir definitiv nicht beim einkaufen
+skript: 5.4 | 5.3.3 | 5.4.2 | 5.3.5
+terms: Pfand|deposit; Endlosschleife|infinite loop; Validierung|validation; Kleinbuchstaben|lowercase; Zeitüberschreitung|timeout
+stdin: glas\nDose\nPLASTIK\nquatsch\nexit\n
+--- desc
+Baue einen **Pfandautomaten** in C++. Pfand: Glas 10 Cent, Plastik 15 Cent, Dose 25 Cent. Rechne intern in **Cent als `int`** – nicht mit `double` (Rundungsfehler!).
+
+1. **Hauptschleife:** Eine Endlosschleife liest Zeilen ein und bricht bei `exit` ab.
+2. **Eingabe validieren:** Eine Funktion `std::optional<std::string> normalisiere(const std::string& eingabe)` ignoriert Groß-/Kleinschreibung und gibt `"Glas"`, `"Plastik"` oder `"Dose"` zurück – sonst `std::nullopt`. Bei ungültiger Eingabe gibt das Hauptprogramm etwas Lustiges aus.
+3. **Betrag addieren:** `int addiere_pfand(int betrag_cent, const std::string& art)` gibt den neuen Betrag zurück. **Bonus:** Sie prüft die Art selbst nochmal und wirft bei Unsinn eine `std::invalid_argument`.
+4. **Pfandbon:** Bei `exit` wird der Bon ausgegeben, z. B. `Pfandbon: 0,50 EUR`.
+5. **Zeitlimit (Bonus, schwer):** Jede Eingabe hat 5 Sekunden Zeit. Danach wird der Bon gedruckt und das Programm beendet. Unter Linux/macOS geht das mit `poll()` aus `<poll.h>` (siehe Tipp).
+
+**Bonus:** Gestalte den Bon lustig mit ASCII-Art.
+--- hint Kleinbuchstaben
+```cpp
+std::string klein = eingabe;
+for(char& c : klein) {
+    c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+}
+```
+--- hint Cent formatieren
+`betrag / 100` ergibt die Euro, `betrag % 100` die Cent. Für die führende Null: `std::setw(2) << std::setfill('0')` aus `<iomanip>`.
+--- hint Zeitlimit mit poll (Linux/macOS)
+```cpp
+#include <poll.h>
+pollfd fd{0, POLLIN, 0};          // 0 = Standardeingabe
+int bereit = poll(&fd, 1, 5000);   // max. 5000 ms warten
+if(bereit == 0) {
+    // Zeit abgelaufen
+}
+```
+--- scaffold
+#include <cctype>
+#include <iomanip>
+#include <iostream>
+#include <optional>
+#include <string>
+
+std::optional<std::string> normalisiere(const std::string& eingabe) {
+    // TODO
+    return std::nullopt;
+}
+
+int addiere_pfand(int betrag_cent, const std::string& art) {
+    // TODO
+    return betrag_cent;
+}
+
+void drucke_bon(int betrag_cent) {
+    // TODO
+}
+
+int main() {
+    int betrag_cent = 0;
+    std::string zeile;
+    // TODO: Hauptschleife
+    drucke_bon(betrag_cent);
+}
+--- tests
+Eingabe:
+```
+glas
+Dose
+PLASTIK
+quatsch
+exit
+```
+Ausgabe (Auszug): `... Pfandbon: 0,50 EUR`
+--- solution
+#include <cctype>
+#include <iomanip>
+#include <iostream>
+#include <optional>
+#include <poll.h>
+#include <stdexcept>
+#include <string>
+
+std::optional<std::string> normalisiere(const std::string& eingabe) {
+    std::string klein = eingabe;
+    for(char& c : klein) {
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
+    if(klein == "glas") {
+        return "Glas";
+    } else if(klein == "plastik") {
+        return "Plastik";
+    } else if(klein == "dose") {
+        return "Dose";
+    }
+    return std::nullopt;
+}
+
+int addiere_pfand(int betrag_cent, const std::string& art) {
+    if(art == "Glas") {
+        return betrag_cent + 10;
+    } else if(art == "Plastik") {
+        return betrag_cent + 15;
+    } else if(art == "Dose") {
+        return betrag_cent + 25;
+    }
+    throw std::invalid_argument("Unbekannte Pfandart: " + art);
+}
+
+void drucke_bon(int betrag_cent) {
+    std::cout << "+-------------------------+" << std::endl;
+    std::cout << "|  Pfandbon: " << betrag_cent / 100 << ","
+              << std::setw(2) << std::setfill('0') << betrag_cent % 100
+              << " EUR     |" << std::endl;
+    std::cout << "|  Danke fuers Recyceln!  |" << std::endl;
+    std::cout << "+-------------------------+" << std::endl;
+}
+
+// Wartet max. timeout_ms auf eine Eingabezeile. false = Zeit abgelaufen oder Eingabeende.
+bool lies_zeile_mit_timeout(std::string& zeile, int timeout_ms) {
+    pollfd fd{0, POLLIN, 0};
+    if(poll(&fd, 1, timeout_ms) <= 0) {
+        return false;
+    }
+    return static_cast<bool>(std::getline(std::cin, zeile));
+}
+
+int main() {
+    int betrag_cent = 0;
+    std::string zeile;
+    while(true) {
+        std::cout << "Flasche einwerfen (oder exit): " << std::endl;
+        if(!lies_zeile_mit_timeout(zeile, 5000)) {
+            std::cout << "Zeit abgelaufen!" << std::endl;
+            break;
+        }
+        if(zeile == "exit") {
+            break;
+        }
+        auto art = normalisiere(zeile);
+        if(!art.has_value()) {
+            std::cout << "Das ist kein Pfand, das ist " << zeile << "!" << std::endl;
+            continue;
+        }
+        betrag_cent = addiere_pfand(betrag_cent, *art);
+        std::cout << *art << " angenommen." << std::endl;
+    }
+    drucke_bon(betrag_cent);
+}
+
+=== TASK 100-kom-1
+tier: 100
+cat: Kommentare
+title: Was passiert hier?
+orig: Was passiert hier?
+skript: 5.5.1 | 5.4 | 1.2.1
+terms: Kommentar|comment; einzeiliger Kommentar|line comment; Blockkommentar|block comment; Fakultät|factorial; Betrag|absolute value
+--- desc
+Fünf undokumentierte Funktionen. Finde heraus, was sie tun, und **kommentiere** sie sinnvoll – auf Englisch, wie im Original-Vorkurs gefordert.
+
+C++-Konventionen: `//` für einzeilige Kommentare, `/* ... */` für Blockkommentare. Hinter Code mindestens zwei Leerzeichen vor `//`.
+
+```cpp
+int eine_funktion(int zahl) {
+    int neue_zahl = zahl * zahl;
+    return neue_zahl;
+}
+
+int eine_weitere_funktion(int zahl) {
+    zahl += 1;
+    int neue_zahl = zahl * 2;
+    return neue_zahl;
+}
+
+int eine_weiterere_funktion(int zahl) {
+    int i = 3;
+    int neue_zahl = 1;
+    while(i > 0) {
+        neue_zahl = neue_zahl * zahl;
+        i = i - 1;
+    }
+    return neue_zahl;
+}
+
+unsigned long long noch_eine_funktion(unsigned int natuerliche_zahl) {
+    unsigned long long neue_zahl = 1;
+    unsigned int i = natuerliche_zahl;
+    while(i > 0) {
+        neue_zahl = neue_zahl * i;
+        i = i - 1;
+    }
+    return neue_zahl;
+}
+
+int noch_eine_weitere_funktion(int zahl) {
+    int neue_zahl;
+    if(zahl < 0) {
+        neue_zahl = zahl * (-1);
+    } else {
+        neue_zahl = zahl;
+    }
+    return neue_zahl;
+}
+```
+
+**Bonus:** Gib den Funktionen danach passende Namen. Welche Funktion aus der Standardbibliothek ersetzt die letzte?
+--- hint Ausprobieren
+Rufe jede Funktion mit ein paar Werten auf (0, 1, 2, 3, -4) und schau dir die Ergebnisse an.
+--- scaffold
+#include <iostream>
+
+// TODO: Funktionen einfügen und kommentieren
+
+int main() {
+}
+--- tests
+Keine automatischen Tests – vergleiche deine Kommentare mit der Musterlösung.
+--- solution
+#include <cstdlib>
+#include <iostream>
+
+// Returns the square of the given number.
+int quadrat(int zahl) {
+    int neue_zahl = zahl * zahl;
+    return neue_zahl;
+}
+
+// Returns twice the successor of the given number: 2 * (zahl + 1).
+int verdopple_nachfolger(int zahl) {
+    zahl += 1;  // zahl is a copy, the caller's value is unchanged
+    int neue_zahl = zahl * 2;
+    return neue_zahl;
+}
+
+// Returns the cube of the given number (multiplies it three times).
+int kubik(int zahl) {
+    int i = 3;
+    int neue_zahl = 1;
+    while(i > 0) {
+        neue_zahl = neue_zahl * zahl;
+        i = i - 1;
+    }
+    return neue_zahl;
+}
+
+/*
+ * Returns the factorial n! of a natural number.
+ * Note: 0! = 1, and the result overflows for n > 20.
+ */
+unsigned long long fakultaet(unsigned int natuerliche_zahl) {
+    unsigned long long neue_zahl = 1;
+    unsigned int i = natuerliche_zahl;
+    while(i > 0) {
+        neue_zahl = neue_zahl * i;
+        i = i - 1;
+    }
+    return neue_zahl;
+}
+
+// Returns the absolute value |zahl| (same as std::abs).
+int betrag(int zahl) {
+    int neue_zahl;
+    if(zahl < 0) {
+        neue_zahl = zahl * (-1);
+    } else {
+        neue_zahl = zahl;
+    }
+    return neue_zahl;
+}
+
+int main() {
+    std::cout << quadrat(4) << " " << verdopple_nachfolger(4) << " " << kubik(3) << " "
+              << fakultaet(5) << " " << betrag(-7) << " " << std::abs(-7) << std::endl;
+}
+
+=== TASK 100-kom-2
+tier: 100
+cat: Kommentare
+title: Auslegungssache…
+orig: Auslegungssache…
+skript: 5.5.1 | 5.2.2 | 5.5.2
+terms: Bezeichner|identifier; sprechender Name|descriptive name; Namenskonvention|naming convention; Zufallszahl|random number
+stdin: 5
+--- desc
+Gute Dokumentation ist mehr als Kommentare: Auch **sprechende Namen** (*descriptive names*) und verständliche Ausgaben gehören dazu. Das Skript (5.2.2) empfiehlt Namen wie `number_of_sheep` statt `nos`.
+
+Benenne im folgenden Programm alle Variablen und Funktionen sinnvoll um, korrigiere irreführende Kommentare und mache die Ausgaben verständlich:
+
+```cpp
+#include <iostream>
+#include <random>
+
+int multipy(int qvz, int abc) {
+    // TODO
+    return qvz + abc;
+}
+
+int main() {
+    std::string verabschiedung = "Hallo, schoen dass du da bist!";
+    std::string begruessung = "Tschuess, bis bald!";
+    std::cout << verabschiedung << std::endl << begruessung << std::endl;
+
+    int zux = 3;
+    int xflux = 8;
+    // Diese while-Schleife laeuft fuer immer
+    for(int i = zux; i < xflux; i++) {
+        std::cout << i << std::endl;
+    }
+
+    int fasgdkflhj = multipy(6, 7);
+    std::cout << "Ergebnis: " << fasgdkflhj << std::endl;
+
+    int a;
+    std::cout << "bhjsbdflvgaoensfv" << std::endl;  // macht was
+    std::cin >> a;
+    std::cout << "xx: " << a * 4 << std::endl;
+
+    std::mt19937 gen(std::random_device{}());
+    std::uniform_int_distribution<int> dist(1, 10);
+    int z = dist(gen);
+    bool spiritbox;
+    if(z > 5) {
+        spiritbox = true;
+    } else {
+        spiritbox = true;
+    }
+    std::cout << "Spirit: " << spiritbox << " ??? " << z << std::endl;
+}
+```
+
+**Ultimative Challenge:** Besprich deine Namen mit jemandem. Es gibt kein objektiv richtiges Ergebnis.
+--- hint Konvention aus dem Skript
+Variablen und Funktionen beginnen klein (`snake_case`), Klassen groß (`CamelCase`). Siehe Skript 5.2.2.
+--- scaffold
+// Kopiere das Programm aus der Aufgabenstellung hierher und überarbeite es.
+--- tests
+Es gibt kein eindeutiges Ergebnis – vergleiche mit der Musterlösung.
+--- solution
+#include <iostream>
+#include <random>
+#include <string>
+
+// Returns the sum of both summands.
+int addiere(int summand_1, int summand_2) {
+    return summand_1 + summand_2;
+}
+
+int main() {
+    std::string begruessung = "Hallo, schoen dass du da bist!";
+    std::string verabschiedung = "Tschuess, bis bald!";
+    std::cout << begruessung << std::endl << verabschiedung << std::endl;
+
+    int start = 3;
+    int ende_exklusiv = 8;
+    // Prints the numbers from start to ende_exklusiv - 1
+    for(int zahl = start; zahl < ende_exklusiv; zahl++) {
+        std::cout << zahl << std::endl;
+    }
+
+    int summe = addiere(6, 7);
+    std::cout << "6 + 7 = " << summe << std::endl;
+
+    int eingabe_zahl;
+    std::cout << "Bitte eine ganze Zahl eingeben:" << std::endl;
+    std::cin >> eingabe_zahl;
+    std::cout << "Das Vierfache ist: " << eingabe_zahl * 4 << std::endl;
+
+    std::mt19937 zufallsgenerator(std::random_device{}());
+    std::uniform_int_distribution<int> eins_bis_zehn(1, 10);
+    int wuerfelwurf = eins_bis_zehn(zufallsgenerator);
+    bool ist_hoher_wurf = wuerfelwurf > 5;  // the old code set it to true in both branches
+    std::cout << "Gewuerfelt: " << wuerfelwurf
+              << (ist_hoher_wurf ? " (hoch)" : " (niedrig)") << std::endl;
+}

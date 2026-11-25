@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="background:#1e1e2e"
+ viewBox="0.00 0.00 680.98 611.80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 597.4)">
+
+
+<g id="node1" class="node">
+
+<path fill="#313244" stroke="#cba6f7" stroke-width="1.6" d="M146.77,-583C146.77,-583 116.77,-583 116.77,-583 110.77,-583 104.77,-577 104.77,-571 104.77,-571 104.77,-559 104.77,-559 104.77,-553 110.77,-547 116.77,-547 116.77,-547 146.77,-547 146.77,-547 152.77,-547 158.77,-553 158.77,-559 158.77,-559 158.77,-571 158.77,-571 158.77,-577 152.77,-583 146.77,-583"/>
+<text text-anchor="middle" x="131.77" y="-561.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Start</text>
+</g>
+
+<g id="node2" class="node">
+
+<polygon fill="#313244" stroke="#89b4fa" stroke-width="1.6" points="251.22,-516 61.2,-516 12.32,-448 202.34,-448 251.22,-516"/>
+<text text-anchor="middle" x="131.77" y="-485.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Lies Integer n</text>
+<text text-anchor="middle" x="131.77" y="-472.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">und String name</text>
+</g>
+
+<g id="edge1" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M131.77,-546.82C131.77,-539.93 131.77,-531.66 131.77,-523.4"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="134.22,-523.18 131.77,-516.18 129.32,-523.18 134.22,-523.18"/>
+</g>
+
+<g id="node3" class="node">
+
+<polygon fill="#313244" stroke="#fab387" stroke-width="1.6" points="131.77,-417 70.15,-399 131.77,-381 193.39,-399 131.77,-417"/>
+<text text-anchor="middle" x="131.77" y="-395.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">n == 2 ?</text>
+</g>
+
+<g id="edge2" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M131.77,-447.59C131.77,-439.74 131.77,-431.53 131.77,-424.18"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="134.22,-424.17 131.77,-417.17 129.32,-424.17 134.22,-424.17"/>
+</g>
+
+<g id="node4" class="node">
+
+<polygon fill="#313244" stroke="#89b4fa" stroke-width="1.6" points="189.31,-288 38.92,-288 0.23,-252 150.62,-252 189.31,-288"/>
+<text text-anchor="middle" x="94.77" y="-266.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Gib &quot;Juhu&quot; aus</text>
+</g>
+
+<g id="edge3" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M127.16,-382.17C120.78,-360.29 109.22,-320.62 101.78,-295.06"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="104.1,-294.28 99.79,-288.25 99.4,-295.65 104.1,-294.28"/>
+<text text-anchor="middle" x="127.77" y="-357.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">ja</text>
+</g>
+
+<g id="node5" class="node">
+
+<polygon fill="#313244" stroke="#fab387" stroke-width="1.6" points="219.77,-339 165.82,-321 219.77,-303 273.72,-321 219.77,-339"/>
+<text text-anchor="middle" x="219.77" y="-317.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">n &lt; 2 ?</text>
+</g>
+
+<g id="edge4" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M146.7,-385.11C161.28,-372.51 183.59,-353.25 199.72,-339.32"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="201.66,-340.88 205.35,-334.45 198.45,-337.17 201.66,-340.88"/>
+<text text-anchor="middle" x="192.77" y="-357.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">nein</text>
+</g>
+
+<g id="node10" class="node">
+
+<path fill="#313244" stroke="#cba6f7" stroke-width="1.6" d="M238.77,-36C238.77,-36 208.77,-36 208.77,-36 202.77,-36 196.77,-30 196.77,-24 196.77,-24 196.77,-12 196.77,-12 196.77,-6 202.77,0 208.77,0 208.77,0 238.77,0 238.77,0 244.77,0 250.77,-6 250.77,-12 250.77,-12 250.77,-24 250.77,-24 250.77,-30 244.77,-36 238.77,-36"/>
+<text text-anchor="middle" x="223.77" y="-14.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Ende</text>
+</g>
+
+<g id="edge9" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M93.34,-251.55C91.73,-222.18 91.82,-161.8 114.77,-118 132.12,-84.88 165.23,-57.28 190.42,-39.72"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="191.92,-41.66 196.32,-35.69 189.16,-37.61 191.92,-41.66"/>
+</g>
+
+<g id="node6" class="node">
+
+<polygon fill="#313244" stroke="#89b4fa" stroke-width="1.6" points="314.42,-154 160.67,-154 121.12,-118 274.87,-118 314.42,-154"/>
+<text text-anchor="middle" x="217.77" y="-132.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Gib &quot;Yeah&quot; aus</text>
+</g>
+
+<g id="edge5" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M219.58,-302.78C219.22,-270 218.44,-198.55 218.03,-161.06"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="220.48,-161.01 217.96,-154.04 215.58,-161.06 220.48,-161.01"/>
+<text text-anchor="middle" x="223.77" y="-267.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">ja</text>
+</g>
+
+<g id="node7" class="node">
+
+<polygon fill="#313244" stroke="#fab387" stroke-width="1.6" points="381.77,-237 257.77,-203 381.77,-169 505.77,-203 381.77,-237"/>
+<text text-anchor="middle" x="381.77" y="-206.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">n &gt; 10 ODER</text>
+<text text-anchor="middle" x="381.77" y="-193.4" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">name == &quot;Felix&quot; ?</text>
+</g>
+
+<g id="edge6" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M236.19,-308.24C260.91,-290.54 308.38,-256.55 342.4,-232.19"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="343.89,-234.13 348.16,-228.07 341.04,-230.15 343.89,-234.13"/>
+<text text-anchor="middle" x="321.77" y="-267.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">nein</text>
+</g>
+
+<g id="edge10" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M212.03,-117.91C210.69,-113.14 209.45,-107.92 208.77,-103 206.58,-87.15 206.36,-82.82 208.77,-67 210,-58.94 212.33,-50.37 214.79,-42.74"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="217.14,-43.45 217.06,-36.03 212.5,-41.88 217.14,-43.45"/>
+</g>
+
+<g id="node8" class="node">
+
+<polygon fill="#313244" stroke="#89b4fa" stroke-width="1.6" points="412.61,-103 260.15,-103 220.92,-67 373.39,-67 412.61,-103"/>
+<text text-anchor="middle" x="316.77" y="-81.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Gib &quot;Jippi&quot; aus</text>
+</g>
+
+<g id="edge7" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M365.7,-173.33C354.72,-153.73 340.34,-128.06 330.02,-109.64"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="331.97,-108.11 326.41,-103.2 327.69,-110.51 331.97,-108.11"/>
+<text text-anchor="middle" x="357.77" y="-133.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">ja</text>
+</g>
+
+<g id="node9" class="node">
+
+<polygon fill="#313244" stroke="#89b4fa" stroke-width="1.6" points="652.08,-103 481.37,-103 437.46,-67 608.17,-67 652.08,-103"/>
+<text text-anchor="middle" x="544.77" y="-81.9" font-family="Inter,Helvetica,Arial" font-size="12.00" fill="#cdd6f4">Gib &quot;Hmm...&quot; aus</text>
+</g>
+
+<g id="edge8" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M415.54,-177.96C444.79,-157.15 486.71,-127.32 514.79,-107.33"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="516.28,-109.28 520.56,-103.23 513.44,-105.29 516.28,-109.28"/>
+<text text-anchor="middle" x="507.77" y="-133.2" font-family="Inter,Helvetica,Arial" font-size="11.00" fill="#a6adc8">nein</text>
+</g>
+
+<g id="edge11" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M292.33,-66.92C280.68,-58.78 266.62,-48.95 254.27,-40.32"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="255.51,-38.19 248.36,-36.19 252.7,-42.21 255.51,-38.19"/>
+</g>
+
+<g id="edge12" class="edge">
+
+<path fill="none" stroke="#9399b2" stroke-width="1.2" d="M460.43,-66.92C394.35,-53.54 305.85,-35.62 257.98,-25.93"/>
+<polygon fill="#9399b2" stroke="#9399b2" stroke-width="1.2" points="258.29,-23.49 250.94,-24.5 257.31,-28.29 258.29,-23.49"/>
+</g>
+</g>
+</svg>

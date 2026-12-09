@@ -8,29 +8,29 @@ terms: Klasse|class; Objekt / Instanz|object / instance; Attribut|attribute / me
 --- desc
 Erster Kontakt mit **Klassen** (*classes*) in C++.
 
-1. Erstelle eine Klasse `Mensch` mit den privaten **Attributen** `name_`, `geburtsdatum_` und `geschlecht_` (alle `std::string`). Ein **Konstruktor** mit **Initialisierungsliste** setzt sie.
+1. Erstelle eine Klasse `Mensch` mit den privaten **Attributen** `name_`, `geburtsdatum_` und `lieblingssprache_` (alle `std::string`). Ein **Konstruktor** mit **Initialisierungsliste** setzt sie.
 2. Schreibe eine **Methode** `void vorstellen() const`, mit der sich ein Objekt formal vorstellt:
-   `Guten Tag, ich heiße Ferris, bin am 15.05.2015 geboren und mein Geschlecht ist Krabbe.`
+   `Guten Tag, ich heiße Ferris, bin am 15.05.2015 geboren und meine Lieblingssprache ist Rust.`
 3. **Bonus:** Überlade den **Ausgabeoperator** `operator<<`, damit `std::cout << chell;` die wichtigsten Daten übersichtlich ausgibt:
 ```
 Name: Chell
 Geburtsdatum: unbekannt
-Geschlecht: weiblich
+Lieblingssprache: C++
 ```
 (Python: `__str__`, C++: `operator<<`, siehe Skript 14.1.6.2.)
 --- hint Klassengerüst nach Skript
 ```cpp
 class Mensch {
 public:
-    Mensch(std::string name, std::string geburtsdatum, std::string geschlecht)
-        : name_(name), geburtsdatum_(geburtsdatum), geschlecht_(geschlecht) {}
+    Mensch(std::string name, std::string geburtsdatum, std::string lieblingssprache)
+        : name_(name), geburtsdatum_(geburtsdatum), lieblingssprache_(lieblingssprache) {}
 
     void vorstellen() const;
 
 private:
     std::string name_;
     std::string geburtsdatum_;
-    std::string geschlecht_;
+    std::string lieblingssprache_;
 };
 ```
 Attribute sind laut Skript (14.1.2) stets `private`.
@@ -52,22 +52,22 @@ public:
 private:
     std::string name_;
     std::string geburtsdatum_;
-    std::string geschlecht_;
+    std::string lieblingssprache_;
 };
 
 int main() {
-    Mensch ferris("Ferris", "15.05.2015", "Krabbe");
+    Mensch ferris("Ferris", "15.05.2015", "Rust");
     ferris.vorstellen();
 
-    Mensch chell("Chell", "unbekannt", "weiblich");
+    Mensch chell("Chell", "unbekannt", "C++");
     // Bonus: std::cout << chell << std::endl;
 }
 --- tests
 ```
-Guten Tag, ich heiße Ferris, bin am 15.05.2015 geboren und mein Geschlecht ist Krabbe.
+Guten Tag, ich heiße Ferris, bin am 15.05.2015 geboren und meine Lieblingssprache ist Rust.
 Name: Chell
 Geburtsdatum: unbekannt
-Geschlecht: weiblich
+Lieblingssprache: C++
 ```
 --- solution
 #include <iostream>
@@ -75,12 +75,12 @@ Geschlecht: weiblich
 
 class Mensch {
 public:
-    Mensch(std::string name, std::string geburtsdatum, std::string geschlecht)
-        : name_(name), geburtsdatum_(geburtsdatum), geschlecht_(geschlecht) {}
+    Mensch(std::string name, std::string geburtsdatum, std::string lieblingssprache)
+        : name_(name), geburtsdatum_(geburtsdatum), lieblingssprache_(lieblingssprache) {}
 
     void vorstellen() const {
         std::cout << "Guten Tag, ich heiße " << name_ << ", bin am " << geburtsdatum_
-                  << " geboren und mein Geschlecht ist " << geschlecht_ << "." << std::endl;
+                  << " geboren und meine Lieblingssprache ist " << lieblingssprache_ << "." << std::endl;
     }
 
     friend std::ostream& operator<<(std::ostream& out, const Mensch& m);
@@ -88,21 +88,21 @@ public:
 private:
     std::string name_;
     std::string geburtsdatum_;
-    std::string geschlecht_;
+    std::string lieblingssprache_;
 };
 
 std::ostream& operator<<(std::ostream& out, const Mensch& m) {
     out << "Name: " << m.name_ << "\n"
         << "Geburtsdatum: " << m.geburtsdatum_ << "\n"
-        << "Geschlecht: " << m.geschlecht_;
+        << "Lieblingssprache: " << m.lieblingssprache_;
     return out;
 }
 
 int main() {
-    Mensch ferris("Ferris", "15.05.2015", "Krabbe");
+    Mensch ferris("Ferris", "15.05.2015", "Rust");
     ferris.vorstellen();
 
-    Mensch chell("Chell", "unbekannt", "weiblich");
+    Mensch chell("Chell", "unbekannt", "C++");
     std::cout << chell << std::endl;
 }
 

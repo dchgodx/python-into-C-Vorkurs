@@ -6,14 +6,14 @@
 
 Erster Kontakt mit **Klassen** (*classes*) in C++.
 
-1. Erstelle eine Klasse `Mensch` mit den privaten **Attributen** `name_`, `geburtsdatum_` und `geschlecht_` (alle `std::string`). Ein **Konstruktor** mit **Initialisierungsliste** setzt sie.
+1. Erstelle eine Klasse `Mensch` mit den privaten **Attributen** `name_`, `geburtsdatum_` und `lieblingssprache_` (alle `std::string`). Ein **Konstruktor** mit **Initialisierungsliste** setzt sie.
 2. Schreibe eine **Methode** `void vorstellen() const`, mit der sich ein Objekt formal vorstellt:
-   `Guten Tag, ich heiße Ferris, bin am 15.05.2015 geboren und mein Geschlecht ist Krabbe.`
+   `Guten Tag, ich heiße Ferris, bin am 15.05.2015 geboren und meine Lieblingssprache ist Rust.`
 3. **Bonus:** Überlade den **Ausgabeoperator** `operator<<`, damit `std::cout << chell;` die wichtigsten Daten übersichtlich ausgibt:
 ```
 Name: Chell
 Geburtsdatum: unbekannt
-Geschlecht: weiblich
+Lieblingssprache: C++
 ```
 (Python: `__str__`, C++: `operator<<`, siehe Skript 14.1.6.2.)
 
@@ -43,15 +43,15 @@ Geschlecht: weiblich
 ```cpp
 class Mensch {
 public:
-    Mensch(std::string name, std::string geburtsdatum, std::string geschlecht)
-        : name_(name), geburtsdatum_(geburtsdatum), geschlecht_(geschlecht) {}
+    Mensch(std::string name, std::string geburtsdatum, std::string lieblingssprache)
+        : name_(name), geburtsdatum_(geburtsdatum), lieblingssprache_(lieblingssprache) {}
 
     void vorstellen() const;
 
 private:
     std::string name_;
     std::string geburtsdatum_;
-    std::string geschlecht_;
+    std::string lieblingssprache_;
 };
 ```
 Attribute sind laut Skript (14.1.2) stets `private`.
@@ -76,10 +76,10 @@ friend std::ostream& operator<<(std::ostream& out, const Mensch& m);
 ## Tests
 
 ```
-Guten Tag, ich heiße Ferris, bin am 15.05.2015 geboren und mein Geschlecht ist Krabbe.
+Guten Tag, ich heiße Ferris, bin am 15.05.2015 geboren und meine Lieblingssprache ist Rust.
 Name: Chell
 Geburtsdatum: unbekannt
-Geschlecht: weiblich
+Lieblingssprache: C++
 ```
 
 ## Loslegen

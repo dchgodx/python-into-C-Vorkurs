@@ -8,7 +8,7 @@ Schreibe `bool ist_palindrom(const std::string& s)`: `true`, wenn `s` vorwärts 
 
 Vorgabe: **ohne** einen umgedrehten String zu bauen. Laufe mit zwei Indizes von außen zur Mitte.
 
-**Bonus 1:** Ignoriere auch Leerzeichen und Satzzeichen („Trug Tim eine so helle Hose nie mit Gurt?“).
+**Bonus 1:** Ignoriere auch Leerzeichen und Satzzeichen, z. B. bei „Trug Tim eine so helle Hose nie mit Gurt?“ oder „Erika feuert nur untreue Fakire“.
 **Bonus 2:** Löse es rekursiv (Skript 1.2.1).
 
 ## Fachbegriffe
